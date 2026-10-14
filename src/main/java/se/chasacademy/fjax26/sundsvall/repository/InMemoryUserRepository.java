@@ -13,7 +13,6 @@ public class InMemoryUserRepository implements UserRepository {
         return users.get(id);
     }
 
-
     public void saveUser(User user) {
         UUID id = UUID.randomUUID();
         users.put(user.getId(), user);
