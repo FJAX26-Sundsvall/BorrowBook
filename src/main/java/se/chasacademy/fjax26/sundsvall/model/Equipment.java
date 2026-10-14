@@ -19,5 +19,8 @@ public class Equipment {
         this.categoryService = categoryService;
     }
 
+    public UUID getId(){
+        return id;
+    }
 
 }

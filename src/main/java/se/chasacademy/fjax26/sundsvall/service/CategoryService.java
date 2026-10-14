@@ -1,5 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
+
 import java.util.HashMap;
 import java.util.Map;
 
