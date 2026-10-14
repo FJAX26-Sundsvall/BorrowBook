@@ -1,0 +1,20 @@
+package se.chasacademy.fjax26.sundsvall.repository;
+
+import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.User;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+public class InMemoryEquipmentRepository implements EquipmentRepository {
+    Map<UUID, Equipment> equipment = new HashMap<>();
+
+    public Equipment getEquipmentById(UUID id) {
+        return equipment.get(id);
+    }
+
+    public void saveEquipment(Equipment equipment) {
+        this.equipment.put(equipment.getId(), equipment);
+    }
+}

@@ -7,15 +7,18 @@ public class Equipment {
     private String name;
     private String description;
     private boolean available;
-    private Category category;
+    private String category;
 
-    public Equipment(String name, String description, Category category) {
-        this.id = UUID.randomUUID();
+    public Equipment(UUID id, String name, String description, String category) {
+        this.id = id;
         this.name = name;
         this.description = description;
         this.available = true;
         this.category = category;
     }
 
+    public UUID getId(){
+        return id;
+    }
 
 }
