@@ -1,5 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
+import se.chasacademy.fjax26.sundsvall.service.CategoryService;
+
 import java.util.UUID;
 
 public class Equipment {
@@ -7,14 +9,14 @@ public class Equipment {
     private String name;
     private String description;
     private boolean available;
-    private Category category;
+    private CategoryService categoryService;
 
-    public Equipment(String name, String description, Category category) {
+    public Equipment(String name, String description, CategoryService categoryService) {
         this.id = UUID.randomUUID();
         this.name = name;
         this.description = description;
         this.available = true;
-        this.category = category;
+        this.categoryService = categoryService;
     }
 
 
