@@ -1,12 +1,11 @@
-package se.chasacademy.fjax26.sundsvall.model;
+package se.chasacademy.fjax26.sundsvall.service;
 
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
-public class Category {
+public class CategoryService {
     // ex: "VEHICLE", "Fordon"
     private final Map<String, String> categories = new HashMap<>();
 
