@@ -5,9 +5,7 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
-import java.lang.reflect.Executable;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class UserServiceTest {
 
@@ -18,7 +16,7 @@ public class UserServiceTest {
         UserService userService = new UserService(repo);
 
         // Act
-        userService.createUser("Testo", "gemälj.com");
+        userService.createUser("Testo", "gemälj.com", UserRole.LEADER);
 
 
         // Assert
