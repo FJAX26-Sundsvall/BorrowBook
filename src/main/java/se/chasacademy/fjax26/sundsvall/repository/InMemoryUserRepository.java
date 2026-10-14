@@ -1,0 +1,15 @@
+package se.chasacademy.fjax26.sundsvall.repository;
+
+import se.chasacademy.fjax26.sundsvall.model.User;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+public class InMemoryUserRepository implements UserRepository {
+    Map<UUID, User> users = new HashMap<>();
+
+    public User getUserById(UUID id) {
+        return users.get(id);
+    }
+}
