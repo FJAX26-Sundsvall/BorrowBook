@@ -66,7 +66,7 @@ public class DemoItems {
         categoryService.getCategoryByName("Musik Instrument")
                 .stream()
                 .findFirst()
-                .ifPresent(category -> categoryService.removeCategory(category.id())
+                .ifPresent(category -> categoryService.removeCategory(category.idName())
                 );
     }
 }
