@@ -12,7 +12,7 @@ public class CategoryService {
     }
 
     public void createCategory(String name) {
-        categoryRepository.addCategory(name);
+        categoryRepository.saveCategory(name);
     }
 
     public Set<String> getCategories() {

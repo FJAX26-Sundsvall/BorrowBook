@@ -12,35 +12,17 @@ public class InMemoryCategoryRepository implements CategoryRepository {
     }
 
     @Override
-    public Set<String> getCategories()
-            throws
-            NullPointerException {
-
+    public Set<String> getCategories(){
         return Set.copyOf(categories);
     }
 
     @Override
-    public void addCategory(String name)
-            throws
-            IllegalArgumentException,
-            UnsupportedOperationException,
-            NullPointerException,
-            ClassCastException {
-
+    public void saveCategory(String name) {
         categories.add(name);
     }
 
     @Override
-    public void deleteCategory(String name)
-            throws
-            IllegalArgumentException,
-            UnsupportedOperationException {
-
+    public void removeCategory(String name) {
         categories.remove(name);
-    }
-
-    @Override
-    public void removeCategory(String trummor) {
-        categories.remove(trummor);
     }
 }
