@@ -5,7 +5,7 @@ import se.chasacademy.fjax26.sundsvall.model.Category;
 import java.util.*;
 
 public class InMemoryCategoryRepository implements CategoryRepository {
-    private final Map<String, Category> categories;
+    private final Map<UUID, Category> categories;
 
     public InMemoryCategoryRepository() {
         this.categories = new HashMap<>();
@@ -17,7 +17,7 @@ public class InMemoryCategoryRepository implements CategoryRepository {
     }
 
     @Override
-    public Optional<Category> findById(String id) {
+    public Optional<Category> findById(UUID id) {
         return Optional.ofNullable(categories.get(id));
     }
 
@@ -27,12 +27,12 @@ public class InMemoryCategoryRepository implements CategoryRepository {
     }
 
     @Override
-    public boolean existsById(String id) {
+    public boolean existsById(UUID id) {
         return categories.containsKey(id);
     }
 
     @Override
-    public boolean removeCategory(String id) {
+    public boolean removeCategory(UUID id) {
         return (categories.remove(id) != null);
     }
 }

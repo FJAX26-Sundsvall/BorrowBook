@@ -4,7 +4,6 @@ import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 public class CategoryService {
@@ -14,15 +13,15 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
 
-    public void createCategory(String id, String displayName, UUID createdBy) {
-        categoryRepository.saveCategory(new Category(id, displayName, createdBy));
+    public void createCategory(String name, String displayName, UUID createdBy) {
+        categoryRepository.saveCategory(new Category(categoryRepository.generateRandomId(), name, displayName, createdBy));
     }
 
     public List<Category> getCategories() {
         return categoryRepository.getCategories();
     }
 
-    public Category getCategoryById(String id) {
+    public Category getCategoryById(UUID id) {
 
         if (categoryRepository.findById(id).isEmpty()) {
             throw new IllegalArgumentException("Category not found");
@@ -35,7 +34,15 @@ public class CategoryService {
         return categoryRepository.getCategories();
     }
 
-    public void removeCategory(String trummor) {
-        categoryRepository.removeCategory(trummor);
+    public void removeCategory(UUID name) {
+        categoryRepository.removeCategory(name);
+    }
+
+    public List<Category> getCategoryByName(String name) {
+        return categoryRepository.getCategories()
+                .stream()
+                .filter(category -> category.getDisplayName()
+                        .equals(name))
+                .toList();
     }
 }

@@ -6,11 +6,11 @@ import se.chasacademy.fjax26.sundsvall.service.UserService;
 
 public class PrintOutAllThroughServicesFromRepositories {
     public static void printOutAll(EquipmentService equipmentService, UserService userService, CategoryService categoryService) {
-        IO.println("Equipment:");
+        IO.println("Utrustning:");
         equipmentService.getAll().forEach(IO::println);
-        IO.println("Users:");
+        IO.println("Registrerade Användare:");
         userService.getAll().forEach(IO::println);
-        IO.println("Categories:");
+        IO.println("Kategorier:");
         categoryService.getAll().forEach(IO::println);
     }
 }
