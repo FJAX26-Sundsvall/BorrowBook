@@ -13,10 +13,10 @@ public class InMemoryCategoryRepository implements CategoryRepository {
 
     @Override
     public void saveCategory(Category category) {
-        categories.put(Category.id(), category);
+        categories.put(category.id(), category);
     }
 
-    Override
+    @Override
     public Optional<Category> findById(String id) {
         return Optional.ofNullable(categories.get(id));
     }
