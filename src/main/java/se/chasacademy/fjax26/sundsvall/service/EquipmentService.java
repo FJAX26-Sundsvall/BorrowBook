@@ -1,5 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
@@ -16,8 +17,8 @@ public class EquipmentService {
         this.categoryService = categoryService;
     }
 
-    public void createEquipment(String name, String description, String category) {
-        repository.saveEquipment(new Equipment(repository.generateRandomId(),name, description, category, categoryService));
+    public void createEquipment(String name, String description, String categoryId) {
+        repository.saveEquipment(new Equipment(repository.generateRandomId(), name, description, categoryId));
     }
 
     public List<Equipment> getAll() {

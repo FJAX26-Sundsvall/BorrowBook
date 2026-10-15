@@ -1,12 +1,14 @@
 package se.chasacademy.fjax26.sundsvall.repository;
 
-import java.util.Set;
+import se.chasacademy.fjax26.sundsvall.model.Category;
 
+import java.util.List;
+import java.util.Optional;
 
 public interface CategoryRepository {
-    Set<String> getCategories();
-
-    void saveCategory(String name);
-
-    void removeCategory(String name);
+    void saveCategory(Category category);
+    Optional<Category> findById(String id);
+    public List<Category> getCategories();
+    boolean existsById(String id);
+    boolean removeCategory(String id);
 }

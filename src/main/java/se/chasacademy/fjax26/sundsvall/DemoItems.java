@@ -8,6 +8,7 @@ import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
 import java.util.List;
+import java.util.UUID;
 
 public class DemoItems {
     EquipmentService equipmentService;
@@ -26,13 +27,14 @@ public class DemoItems {
 
     public void demoItems() {
 
-        categoryService.createCategory("Boll");
-        categoryService.createCategory("Bil");
-        categoryService.createCategory("Trummor");
 
-        equipmentService.createEquipment("Fotboll", "rund", "Ball");
-        equipmentService.createEquipment("Mazda", "Zoomzoom", "Bil");
-        equipmentService.createEquipment("Yamaha trummor", "Bangbang", "Trummor");
+        categoryService.createCategory("BALL", "Boll", UUID.randomUUID());
+        categoryService.createCategory("VEHICLE", "Bil", UUID.randomUUID());
+        categoryService.createCategory("MUSIC_INSTRUMENTS", "Trummor", UUID.randomUUID());
+
+        equipmentService.createEquipment("Fotboll", "rund", "BALL");
+        equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
+        equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS");
 
         userService.createUser("Kalle", "gemäjl.com, 0701234567", UserRole.MEMBER);
         userService.createUser("Mr Admin", "gemäjl.com, 0701234567", UserRole.ADMIN);

@@ -1,28 +1,38 @@
 package se.chasacademy.fjax26.sundsvall.repository;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import se.chasacademy.fjax26.sundsvall.model.Category;
+
+import java.util.*;
 
 public class InMemoryCategoryRepository implements CategoryRepository {
-    private final List<String> categories;
+    private final Map<String, Category> categories;
 
     public InMemoryCategoryRepository() {
-        this.categories = new ArrayList<>();
+        this.categories = new HashMap<>();
     }
 
     @Override
-    public Set<String> getCategories(){
-        return Set.copyOf(categories);
+    public void saveCategory(Category category) {
+        categories.put(category.id(), category);
     }
 
     @Override
-    public void saveCategory(String name) {
-        categories.add(name);
+    public Optional<Category> findById(String id) {
+        return Optional.ofNullable(categories.get(id));
     }
 
     @Override
-    public void removeCategory(String name) {
-        categories.remove(name);
+    public List<Category> getCategories(){
+        return List.copyOf(categories.values());
+    }
+
+    @Override
+    public boolean existsById(String id) {
+        return categories.containsKey(id);
+    }
+
+    @Override
+    public boolean removeCategory(String id) {
+        return (categories.remove(id) != null);
     }
 }
