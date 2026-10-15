@@ -1,20 +1,42 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.model.User;
-import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
-import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
+
+import java.util.List;
+import java.util.UUID;
 
 public class EquipmentService {
 
     EquipmentRepository repository;
-    public EquipmentService(EquipmentRepository repository) {
+    CategoryService categoryService;
+
+    public EquipmentService(EquipmentRepository repository, CategoryService categoryService) {
         this.repository = repository;
+        this.categoryService = categoryService;
     }
 
     public void createEquipment(String name, String description, String category) {
-        repository.saveEquipment(new Equipment(repository.generateRandomId(), name, description, category));
+        repository.saveEquipment(new Equipment(repository.generateRandomId(),name, description, category, categoryService));
+    }
+
+    public List<Equipment> getAll() {
+        return repository.getAll();
+    }
+
+    public List<Equipment> getEquipmentByName(String name) {
+        List<Equipment> equipments = getAll();
+
+        return equipments.stream()
+                .filter(equipment -> equipment.getName().equals(name))
+                .toList();
+    }
+
+    public Equipment getEquipmentById(UUID id) {
+        return repository.getEquipmentById(id);
+    }
+
+    public void removeEquipment(UUID id) {
+        repository.removeEquipment(id);
     }
 }

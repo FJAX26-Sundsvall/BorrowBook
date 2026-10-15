@@ -19,8 +19,15 @@ public class User {
 
 
     public UUID getId() { return id; }
+
     public String getName() { return name; }
+
     public String getContactInfo() { return contactInfo; }
+
     public UserRole getRole() { return role; }
 
+    @Override
+    public String toString() {
+        return String.format("Användare: %s\n\tKontaktinfo: %s\n\tRoll: %s", name, contactInfo, role);
+    }
 }

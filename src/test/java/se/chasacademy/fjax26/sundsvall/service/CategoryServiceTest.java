@@ -1,22 +1,25 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 
-import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CategoryServiceTest {
     @Test
-    public void shouldReturnImmutableMap() {
+    public void shouldReturnImmutableSet() {
         // Arrange
-        CategoryService categoryService = new CategoryService();
+        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
 
         // Act
-        Map<String, String> immutableMap = categoryService.getCategories();
+        Set<String> immutableMap = categoryService.getCategories();
     
         // Assert
-        assertThrows(UnsupportedOperationException.class, () -> immutableMap.put("key", "value"));
+        assertThrows(UnsupportedOperationException.class, () -> immutableMap.remove("name"));
     
     }
       
