@@ -7,7 +7,7 @@ public class Equipment {
     private final UUID    id;
     private final String  name;
     private final String  description;
-    private       boolean available;
+    private boolean available;
     private final String  categoryId;
 
     public Equipment(UUID id, String name, String description, String categoryId) {
@@ -22,10 +22,10 @@ public class Equipment {
 
     @Override
     public String toString() {
-        return String.format("Material: %s\n\tBeskrivning: %s\n\tTillgänglig: %s\n\tKategori: %s",
+        return String.format("Equipment: %s\n\tDescription: %s\n\tAvailable: %s\n\tCategory: %s",
                 name,
                 description,
-                available ? "Tillgänlig" : "Ej tillgänglig",
+                available ? "For rent" : "Not in stock",
                 categoryId);
     }
 
