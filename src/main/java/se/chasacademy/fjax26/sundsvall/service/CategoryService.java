@@ -1,27 +1,37 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
+import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Set;
 
 public class CategoryService {
-    // ex: "VEHICLE", "Fordon"
-    private final Map<String, String> categories = new HashMap<>();
+    private final CategoryRepository categoryRepository;
 
-    public void addCategory(String key, String name) {
-        categories.put(key, name);
+    public CategoryService(CategoryRepository categoryRepository) {
+        this.categoryRepository = categoryRepository;
     }
 
-    public void removeCategoryByKey(String key) {
-        categories.remove(key);
+    public void createCategory(String name) {
+        categoryRepository.saveCategory(name);
     }
 
-    public Map<String, String> getCategories() {
-        return Map.copyOf(categories);
+    public Set<String> getCategories() {
+        return categoryRepository.getCategories();
     }
 
-    public String getCategoryByKey(String key) {
-        return categories.get(key);
+    public String getCategory(String name) {
+        Set<String> categories = categoryRepository.getCategories();
+        return categories.stream()
+                .filter(value -> value.equals(name))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public Set<String> getAll() {
+        return Set.copyOf(categoryRepository.getCategories());
+    }
+
+    public void removeCategory(String trummor) {
+        categoryRepository.removeCategory(trummor);
     }
 }

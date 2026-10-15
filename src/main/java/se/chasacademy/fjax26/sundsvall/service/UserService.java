@@ -4,6 +4,9 @@ import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
+import java.util.List;
+import java.util.UUID;
+
 public class UserService {
 
     UserRepository repository;
@@ -14,5 +17,21 @@ public class UserService {
 
     public void createUser(String name, String contactInfo, UserRole role) {
         repository.saveUser(new User(repository.generateRandomId(), name, contactInfo, role));
+    }
+
+    public List<User> getAll() {
+        return List.copyOf(repository.getAll());
+    }
+
+    public void removeUser(UUID id) {
+        repository.removeUser(id);
+    }
+
+    public List<User> getUsersByName(String name) {
+        List<User> users = getAll();
+
+        return users.stream()
+                .filter(user -> user.getName().equals(name))
+                .toList();
     }
 }
