@@ -13,12 +13,12 @@ public class InMemoryCategoryRepository implements CategoryRepository {
 
     @Override
     public void saveCategory(Category category) {
-        categories.put(category.id(), category);
+        categories.put(category.idName(), category);
     }
 
     @Override
-    public Optional<Category> findById(String id) {
-        return Optional.ofNullable(categories.get(id));
+    public Optional<Category> findById(String idName) {
+        return Optional.ofNullable(categories.get(idName));
     }
 
     @Override
@@ -27,12 +27,12 @@ public class InMemoryCategoryRepository implements CategoryRepository {
     }
 
     @Override
-    public boolean existsById(String id) {
-        return categories.containsKey(id);
+    public boolean existsById(String idName) {
+        return categories.containsKey(idName);
     }
 
     @Override
-    public boolean removeCategory(String id) {
-        return (categories.remove(id) != null);
+    public boolean removeCategory(String idName) {
+        return (categories.remove(idName) != null);
     }
 }
