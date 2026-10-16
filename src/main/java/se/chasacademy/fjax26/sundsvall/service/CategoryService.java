@@ -4,7 +4,6 @@ import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 public class CategoryService {
@@ -14,28 +13,36 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
 
-    public void createCategory(String id, String displayName, UUID createdBy) {
-        categoryRepository.saveCategory(new Category(id, displayName, createdBy));
+    public void createCategory(String idName, String displayName, UUID createdBy) {
+        categoryRepository.saveCategory(new Category(idName, displayName, createdBy));
     }
 
     public List<Category> getCategories() {
         return categoryRepository.getCategories();
     }
 
-    public Category getCategoryById(String id) {
+    public Category getCategoryById(String idName) {
 
-        if (categoryRepository.findById(id).isEmpty()) {
+        if (categoryRepository.findById(idName).isEmpty()) {
             throw new IllegalArgumentException("Category not found");
         }
 
-        return categoryRepository.findById(id).get();
+        return categoryRepository.findById(idName).get();
     }
 
     public List<Category> getAll() {
         return categoryRepository.getCategories();
     }
 
-    public void removeCategory(String trummor) {
-        categoryRepository.removeCategory(trummor);
+    public void removeCategory(String idName) {
+        categoryRepository.removeCategory(idName);
+    }
+
+    public List<Category> getCategoryByName(String idName) {
+        return categoryRepository.getCategories()
+                .stream()
+                .filter(category -> category.displayName()
+                        .equals(idName))
+                .toList();
     }
 }

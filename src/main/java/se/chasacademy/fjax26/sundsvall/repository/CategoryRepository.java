@@ -6,9 +6,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CategoryRepository {
+
     void saveCategory(Category category);
-    Optional<Category> findById(String id);
-    public List<Category> getCategories();
-    boolean existsById(String id);
-    boolean removeCategory(String id);
+    Optional<Category> findById(String idName);
+    List<Category> getCategories();
+    boolean existsById(String idName);
+    boolean removeCategory(String idName);
 }

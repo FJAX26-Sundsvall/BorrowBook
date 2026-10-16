@@ -1,7 +1,8 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
 public enum BookingStatus {
-    BOOKED,
+    PENDING,
+    SHIPPED,
     CANCELED,
     RETURNED
 }

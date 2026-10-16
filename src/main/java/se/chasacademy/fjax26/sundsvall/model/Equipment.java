@@ -7,7 +7,7 @@ public class Equipment {
     private final UUID    id;
     private final String  name;
     private final String  description;
-    private       boolean available;
+    private boolean available;
     private final String  categoryId;
 
     public Equipment(UUID id, String name, String description, String categoryId) {

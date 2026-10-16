@@ -13,7 +13,6 @@ import java.util.UUID;
 public class DemoItems {
     EquipmentService equipmentService;
     CategoryService categoryService;
-    PrintOutAllThroughServicesFromRepositories printOutAllServiceFromRepository;
     UserService userService;
 
     public DemoItems(EquipmentService equipmentService,
@@ -27,14 +26,17 @@ public class DemoItems {
 
     public void demoItems() {
 
+        UUID fakeId = UUID.randomUUID();
+        UUID fakeId2 = UUID.randomUUID();
+        UUID fakeId3 = UUID.randomUUID();
 
-        categoryService.createCategory("BALL", "Boll", UUID.randomUUID());
-        categoryService.createCategory("VEHICLE", "Bil", UUID.randomUUID());
-        categoryService.createCategory("MUSIC_INSTRUMENTS", "Trummor", UUID.randomUUID());
+        categoryService.createCategory("BALL", "Ball", fakeId);
+        categoryService.createCategory("VEHICLE", "Vehicle", fakeId2);
+        categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", fakeId3);
 
-        equipmentService.createEquipment("Fotboll", "rund", "BALL");
+        equipmentService.createEquipment("Soccer ball", "round", "BALL");
         equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
-        equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS");
+        equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS");
 
         equipmentService.getEquipmentByName("Mazda")
                 .getFirst()
@@ -47,10 +49,8 @@ public class DemoItems {
     }
 
     public void removeSome() {
-        equipmentService.getEquipmentByName("Fotboll")
+        equipmentService.getEquipmentByName("Soccer Ball")
                 .stream()
-                .filter(e -> e.getName()
-                        .equals("Fotboll"))
                 .findFirst()
                 .ifPresent(equipment -> equipmentService.removeEquipment(equipment.getId())
                 );
@@ -58,12 +58,14 @@ public class DemoItems {
 
         userService.getUsersByName("Kalle")
                 .stream()
-                .filter(user -> user.getName()
-                        .equals("Kalle"))
                 .findFirst()
                 .ifPresent(user -> userService.removeUser(user.getId())
                 );
 
-        categoryService.removeCategory("Trummor");
+        categoryService.getCategoryByName("Music Instrument")
+                .stream()
+                .findFirst()
+                .ifPresent(category -> categoryService.removeCategory(category.idName())
+                );
     }
 }
