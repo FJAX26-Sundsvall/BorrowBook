@@ -35,18 +35,16 @@ public class DemoItems {
         categoryService.createCategory("MUSIC_INSTRUMENTS", "Musik Instrument", fakeId3);
 
         equipmentService.createEquipment("Fotboll", "rund", "BALL");
+        equipmentService.createEquipment("Baseboll", "liten och hård", "BALL");
         equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
+        equipmentService.createEquipment("Volvo", "Bra bil", "VEHICLE");
         equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS");
+        equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS");
 
         userService.createUser("Kalle", "gemäjl.com, 0701234567", UserRole.MEMBER);
         userService.createUser("Mr Admin", "gemäjl.com, 0701234567", UserRole.ADMIN);
         userService.createUser("Mr Leader", "gemäjl.com, 0701234567", UserRole.LEADER);
 
-        List<User> foundUsers = userService.getUsersByName("Kalle");
-        userService.removeUser(foundUsers.getFirst().getId());
-
-        List<Equipment> foundEquipments = equipmentService.getEquipmentByName("Fotboll");
-        equipmentService.removeEquipment(foundEquipments.getFirst().getId());
     }
 
     public void removeSome() {

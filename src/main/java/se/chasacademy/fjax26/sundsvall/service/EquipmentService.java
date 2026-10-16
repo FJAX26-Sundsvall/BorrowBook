@@ -33,6 +33,14 @@ public class EquipmentService {
                 .toList();
     }
 
+    public List<Equipment> getEquipmentByCategory(String categoryId) {
+        List<Equipment> equipments = getAll();
+
+        return equipments.stream()
+                .filter(equipment -> equipment.getCategoryId().equals(categoryId))
+                .toList();
+    }
+
     public Equipment getEquipmentById(UUID id) {
         return repository.getEquipmentById(id);
     }
