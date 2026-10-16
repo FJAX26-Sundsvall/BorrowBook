@@ -16,8 +16,10 @@ public class EquipmentService {
         this.categoryService = categoryService;
     }
 
-    public void createEquipment(String name, String description, String categoryId) {
-        repository.saveEquipment(new Equipment(repository.generateRandomId(), name, description, categoryId));
+    public Equipment createEquipment(String name, String description, String categoryId) {
+        Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId);
+        repository.saveEquipment(equipment);
+        return equipment;
     }
 
     public List<Equipment> getAll() {
