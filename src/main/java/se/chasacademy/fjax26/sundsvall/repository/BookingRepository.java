@@ -1,7 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.repository;
 
 import se.chasacademy.fjax26.sundsvall.model.Booking;
-import se.chasacademy.fjax26.sundsvall.model.User;
 
 import java.util.List;
 import java.util.Optional;

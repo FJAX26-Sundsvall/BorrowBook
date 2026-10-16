@@ -30,13 +30,13 @@ public class DemoItems {
         UUID fakeId2 = UUID.randomUUID();
         UUID fakeId3 = UUID.randomUUID();
 
-        categoryService.createCategory("BALL", "Boll", fakeId);
-        categoryService.createCategory("VEHICLE", "Bil", fakeId2);
-        categoryService.createCategory("MUSIC_INSTRUMENTS", "Musik Instrument", fakeId3);
+        categoryService.createCategory("BALL", "Ball", fakeId);
+        categoryService.createCategory("VEHICLE", "Vehicle", fakeId2);
+        categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", fakeId3);
 
-        equipmentService.createEquipment("Fotboll", "rund", "BALL");
+        equipmentService.createEquipment("Soccer ball", "round", "BALL");
         equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
-        equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS");
+        equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS");
 
         userService.createUser("Kalle", "gemäjl.com, 0701234567", UserRole.MEMBER);
         userService.createUser("Mr Admin", "gemäjl.com, 0701234567", UserRole.ADMIN);
@@ -45,12 +45,12 @@ public class DemoItems {
         List<User> foundUsers = userService.getUsersByName("Kalle");
         userService.removeUser(foundUsers.getFirst().getId());
 
-        List<Equipment> foundEquipments = equipmentService.getEquipmentByName("Fotboll");
+        List<Equipment> foundEquipments = equipmentService.getEquipmentByName("Soccer ball");
         equipmentService.removeEquipment(foundEquipments.getFirst().getId());
     }
 
     public void removeSome() {
-        equipmentService.getEquipmentByName("Fotboll")
+        equipmentService.getEquipmentByName("Soccer Ball")
                 .stream()
                 .findFirst()
                 .ifPresent(equipment -> equipmentService.removeEquipment(equipment.getId())
@@ -63,7 +63,7 @@ public class DemoItems {
                 .ifPresent(user -> userService.removeUser(user.getId())
                 );
 
-        categoryService.getCategoryByName("Musik Instrument")
+        categoryService.getCategoryByName("Music Instrument")
                 .stream()
                 .findFirst()
                 .ifPresent(category -> categoryService.removeCategory(category.idName())
