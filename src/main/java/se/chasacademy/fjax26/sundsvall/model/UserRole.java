@@ -1,8 +1,8 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
 public enum UserRole {
-    MEMBER("Medlem"),
-    LEADER("Ledare"),
+    MEMBER("Member"),
+    LEADER("Leader"),
     ADMIN("Admin");
 
     private final String friendlyName;
