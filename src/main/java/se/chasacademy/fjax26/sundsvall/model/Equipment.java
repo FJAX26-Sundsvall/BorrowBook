@@ -20,14 +20,19 @@ public class Equipment {
         this.categoryId  = categoryId;
     }
 
+
     @Override
     public String toString() {
-        return String.format("Equipment: %s\n\tDescription: %s\n\tAvailable: %s\n\tCategory: %s",
+        return String.format(
+                "ID: %s\n\tEquipment: %s\n\tDescription: %s\n\tAvailability: %s\n\tCategory: %s",
+                id,
                 name,
                 description,
-                available ? "For rent" : "Not in stock",
-                categoryId);
+                available ? "Available" : "Unavailable",
+                categoryId
+        );
     }
+
 
     public UUID getId() {
         return id;

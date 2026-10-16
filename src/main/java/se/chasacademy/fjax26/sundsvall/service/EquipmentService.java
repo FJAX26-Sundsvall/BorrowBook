@@ -1,6 +1,5 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
@@ -9,8 +8,8 @@ import java.util.UUID;
 
 public class EquipmentService {
 
-    EquipmentRepository repository;
-    CategoryService categoryService;
+    private final EquipmentRepository repository;
+    private final CategoryService categoryService;
 
     public EquipmentService(EquipmentRepository repository, CategoryService categoryService) {
         this.repository = repository;

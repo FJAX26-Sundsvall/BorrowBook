@@ -38,15 +38,14 @@ public class DemoItems {
         equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
         equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS");
 
+        equipmentService.getEquipmentByName("Mazda")
+                .getFirst()
+                .setAvailable(false);
+
         userService.createUser("Kalle", "gemäjl.com, 0701234567", UserRole.MEMBER);
         userService.createUser("Mr Admin", "gemäjl.com, 0701234567", UserRole.ADMIN);
         userService.createUser("Mr Leader", "gemäjl.com, 0701234567", UserRole.LEADER);
 
-        List<User> foundUsers = userService.getUsersByName("Kalle");
-        userService.removeUser(foundUsers.getFirst().getId());
-
-        List<Equipment> foundEquipments = equipmentService.getEquipmentByName("Soccer ball");
-        equipmentService.removeEquipment(foundEquipments.getFirst().getId());
     }
 
     public void removeSome() {

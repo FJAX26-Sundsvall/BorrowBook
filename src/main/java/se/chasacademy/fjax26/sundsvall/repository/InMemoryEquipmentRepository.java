@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class InMemoryEquipmentRepository implements EquipmentRepository {
-    Map<UUID, Equipment> equipment = new HashMap<>();
+    private final Map<UUID, Equipment> equipment = new HashMap<>();
 
     public Equipment getEquipmentById(UUID id) {
         return equipment.get(id);
