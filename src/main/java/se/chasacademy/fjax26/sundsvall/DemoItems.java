@@ -34,6 +34,12 @@ public class DemoItems {
         categoryService.createCategory("VEHICLE", "Vehicle", fakeId2);
         categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", fakeId3);
 
+        equipmentService.createEquipment("Fotboll", "rund", "BALL");
+        equipmentService.createEquipment("Baseboll", "liten och hård", "BALL");
+        equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
+        equipmentService.createEquipment("Volvo", "Bra bil", "VEHICLE");
+        equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS");
+        equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS");
         equipmentService.createEquipment("Soccer ball", "round", "BALL");
         equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
         equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS");

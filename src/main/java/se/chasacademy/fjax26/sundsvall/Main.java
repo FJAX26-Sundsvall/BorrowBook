@@ -28,12 +28,16 @@ public class Main {
                 categoryService,
                 userService);
 
-
         demoItems.demoItems();
         PrintOutAllThroughServicesFromRepositories.printOutAll(equipmentService, userService, categoryService);
 
         demoItems.removeSome();
         PrintOutAllThroughServicesFromRepositories.printOutAll(equipmentService, userService, categoryService);
+
+        IO.println("\nGet equipment by category:");
+        equipmentService.getEquipmentByCategory("BALL").forEach(IO::println);
+        equipmentService.getEquipmentByCategory("VEHICLE").forEach(IO::println);
+        equipmentService.getEquipmentByCategory("MUSIC_INSTRUMENTS").forEach(IO::println);
     }
 
 }

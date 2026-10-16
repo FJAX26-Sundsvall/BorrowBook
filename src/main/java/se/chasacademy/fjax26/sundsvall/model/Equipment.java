@@ -42,6 +42,10 @@ public class Equipment {
         return name;
     }
 
+    public String getCategoryId() {
+        return categoryId;
+    }
+
     public void setAvailable(boolean available) {
         this.available = available;
     }
