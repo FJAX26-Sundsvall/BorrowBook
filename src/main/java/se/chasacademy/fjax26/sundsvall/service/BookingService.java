@@ -14,7 +14,16 @@ import java.util.UUID;
 
 public class BookingService {
 
-    BookingRepository repository = new InMemoryBookingRepository();
+    //BookingRepository repository = new InMemoryBookingRepository();
+    private final BookingRepository repository;
+
+    public BookingService() {
+        this(new InMemoryBookingRepository());
+    }
+
+    public BookingService(BookingRepository repository) {
+        this.repository = repository;
+    }
 
     public Booking createBooking(Equipment equipment, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
 
