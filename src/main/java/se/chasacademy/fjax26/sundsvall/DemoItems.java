@@ -40,7 +40,7 @@ public class DemoItems {
         equipmentService.createEquipment("Volvo", "Bra bil", "VEHICLE");
         equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS");
         equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS");
-        equipmentService.createEquipment("Soccer ball", "round", "BALL");
+        equipmentService.createEquipment("Soccer Ball", "round", "BALL");
         equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
         equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS");
 
