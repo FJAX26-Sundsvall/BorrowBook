@@ -2,9 +2,7 @@ package se.chasacademy.fjax26.sundsvall.service.searchservice;
 
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
-import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.SearchService;
 
@@ -18,8 +16,7 @@ public class EquipmentSearchServiceTest {
     void shouldGetEquipmentByName() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
         equipmentService.createEquipment("Fotball", "Round", "BALL");
 
@@ -34,8 +31,7 @@ public class EquipmentSearchServiceTest {
     void getByNameShouldMatchPartOfName() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
         equipmentService.createEquipment("Fotboll", "Round", "BALL");
         equipmentService.createEquipment("Volvo", "Bil", "VEHICLE");
@@ -52,8 +48,7 @@ public class EquipmentSearchServiceTest {
     void getByNameShouldIgnoreCase() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
         equipmentService.createEquipment("Fotboll", "Round", "BALL");
 
@@ -69,8 +64,7 @@ public class EquipmentSearchServiceTest {
     void getEquipmentByNameShouldReturnEmptyListWhenNoEquipment() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
 
         // Act
@@ -84,8 +78,7 @@ public class EquipmentSearchServiceTest {
     void getByNameShouldReturnEmptyListWhenNoMatch() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
         equipmentService.createEquipment("Fotboll", "Round", "BALL");
 
@@ -100,8 +93,7 @@ public class EquipmentSearchServiceTest {
     void getEquipmentByNameShouldReturnAllEquipmentWithSameName() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
         equipmentService.createEquipment("Fotball", "Round", "BALL");
         equipmentService.createEquipment("Fotball", "Rounder", "BALL");
@@ -117,8 +109,7 @@ public class EquipmentSearchServiceTest {
     void getByNameShouldReturnEmptyListWhenNameIsNullOrBlank() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
         equipmentService.createEquipment("Soccer Ball", "Round", "BALL");
 
@@ -132,8 +123,7 @@ public class EquipmentSearchServiceTest {
     void shouldGetEquipmentByCategory() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
         equipmentService.createEquipment("Fotball", "Round", "BALL");
         equipmentService.createEquipment("Volvo", "Bil", "VEHICLE");
@@ -151,8 +141,7 @@ public class EquipmentSearchServiceTest {
     void getByCategoryShouldMatchPartOfCategoryAndIgnoreCase() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
         equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS");
         equipmentService.createEquipment("Volvo", "Bil", "VEHICLE");
@@ -169,8 +158,7 @@ public class EquipmentSearchServiceTest {
     void getByCategoryShouldReturnEmptyListWhenCategoryIsNullOrBlank() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
         equipmentService.createEquipment("Fotball", "Round", "BALL");
 

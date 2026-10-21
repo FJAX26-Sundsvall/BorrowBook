@@ -9,11 +9,9 @@ import java.util.UUID;
 public class EquipmentService {
 
     private final EquipmentRepository repository;
-    private final CategoryService categoryService;
 
-    public EquipmentService(EquipmentRepository repository, CategoryService categoryService) {
+    public EquipmentService(EquipmentRepository repository) {
         this.repository = repository;
-        this.categoryService = categoryService;
     }
 
     public Equipment createEquipment(String name, String description, String categoryId) {

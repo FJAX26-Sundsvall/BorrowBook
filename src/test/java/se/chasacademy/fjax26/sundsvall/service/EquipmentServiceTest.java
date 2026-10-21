@@ -2,7 +2,6 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 
 import java.util.List;
@@ -15,8 +14,7 @@ public class EquipmentServiceTest {
     void shouldCreateEquipment() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
 
         // Act
         Equipment actual = equipmentService.createEquipment("Fotboll", "Round", "BALL");
@@ -32,8 +30,7 @@ public class EquipmentServiceTest {
     void createEquipmentShouldThrowExceptionWhenCategoryIsNull() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
 
         // Act & Assert
         assertThrows(NullPointerException.class, () -> equipmentService.createEquipment("Fotboll", "Round", null));
@@ -43,8 +40,7 @@ public class EquipmentServiceTest {
     void createdEquipemntShouldHavediffrentIds() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
 
         // Act
         Equipment equipment1 = equipmentService.createEquipment("Fotboll", "Round", "BALL");
@@ -58,8 +54,7 @@ public class EquipmentServiceTest {
     void shouldGetEquipmentById() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         Equipment expected = equipmentService.createEquipment("Fotboll", "Round", "BALL");
 
         // Act
@@ -73,8 +68,7 @@ public class EquipmentServiceTest {
     void shouldRemoveEquipment() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         Equipment expectedRemoved = equipmentService.createEquipment("Fotball", "Round", "BALL");
         Equipment expectedRemaining = equipmentService.createEquipment("Volvo", "Bil", "VEHICLE");
 
@@ -90,8 +84,7 @@ public class EquipmentServiceTest {
     void shouldGetAllEquipment() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
         equipmentService.createEquipment("Fotball", "Round", "BALL");
         equipmentService.createEquipment("Basketball", "Round", "BALL");
 
@@ -106,8 +99,7 @@ public class EquipmentServiceTest {
     void getAllShouldReturnEmptyListWhenNoEquipment() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository);
 
         // Act
         List<Equipment> actual = equipmentService.getAll();

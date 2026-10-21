@@ -33,7 +33,7 @@ public class Main {
         UserService userService = new UserService(userRepository);
         BookingService bookingService = new BookingService(bookingRepository);
 
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository);
         SearchService<Equipment> equipmentSearchService = new EquipmentSearchService(equipmentService);
         SearchService<User> userSearchService = new UserSearchService(userService);
         SearchService<Category> categorySearchService = new CategorySearchService(categoryService);
