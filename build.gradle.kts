@@ -32,6 +32,10 @@ dependencies {
 
 }
 
+application {
+    mainClass.set("se.chasacademy.fjax26.sundsvall.BorrowBook")
+}
+
 tasks.test {
     useJUnitPlatform()
 
