@@ -30,10 +30,6 @@ public class CategoryService {
         return categoryRepository.findById(idName).get();
     }
 
-    public List<Category> getAll() {
-        return categoryRepository.getCategories();
-    }
-
     public void removeCategory(String idName) {
         categoryRepository.removeCategory(idName);
     }

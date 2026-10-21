@@ -11,6 +11,6 @@ public class PrintOutAllThroughServicesFromRepositories {
         IO.println("\nRegistered Users:\n");
         userService.getAll().forEach(IO::println);
         IO.println("\nCategories:\n");
-        categoryService.getAll().forEach(IO::println);
+        categoryService.getCategories().forEach(IO::println);
     }
 }
