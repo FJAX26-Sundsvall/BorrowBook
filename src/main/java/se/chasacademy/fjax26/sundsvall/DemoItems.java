@@ -1,27 +1,38 @@
 package se.chasacademy.fjax26.sundsvall;
 
+import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
+import se.chasacademy.fjax26.sundsvall.service.SearchService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
-import java.util.List;
 import java.util.UUID;
 
 public class DemoItems {
     EquipmentService equipmentService;
     CategoryService categoryService;
     UserService userService;
+    SearchService<Equipment> equipmentSearchService;
+    SearchService<User> userSearchService;
+    SearchService<Category> categorySearchService;
 
     public DemoItems(EquipmentService equipmentService,
                      CategoryService categoryService,
-                     UserService userService) {
+                     UserService userService,
+                     SearchService<Equipment> equipmentSearchService,
+                     SearchService<User> userSearchService,
+                     SearchService<Category> categorySearchService)
+    {
 
         this.equipmentService = equipmentService;
         this.categoryService = categoryService;
         this.userService = userService;
+        this.equipmentSearchService = equipmentSearchService;
+        this.userSearchService = userSearchService;
+        this.categorySearchService = categorySearchService;
     }
 
     public void demoItems() {
@@ -44,7 +55,7 @@ public class DemoItems {
         equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
         equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS");
 
-        equipmentService.getEquipmentByName("Mazda")
+        equipmentSearchService.getByName("Mazda")
                 .getFirst()
                 .setAvailable(false);
 
@@ -55,20 +66,20 @@ public class DemoItems {
     }
 
     public void removeSome() {
-        equipmentService.getEquipmentByName("Soccer Ball")
+        equipmentSearchService.getByName("Soccer Ball")
                 .stream()
                 .findFirst()
                 .ifPresent(equipment -> equipmentService.removeEquipment(equipment.getId())
                 );
 
 
-        userService.getUsersByName("Kalle")
+        userSearchService.getByName("Kalle")
                 .stream()
                 .findFirst()
                 .ifPresent(user -> userService.removeUser(user.getId())
                 );
 
-        categoryService.getCategoryByName("Music Instrument")
+        categorySearchService.getByName("Music Instrument")
                 .stream()
                 .findFirst()
                 .ifPresent(category -> categoryService.removeCategory(category.idName())

@@ -87,40 +87,6 @@ public class EquipmentServiceTest {
     }
 
     @Test
-    void shouldGetEquipmentByName() {
-         // Arrange
-         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-         EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-         equipmentService.createEquipment("Fotball", "Round", "BALL");
-
-         // Act
-        String actual = equipmentService.getEquipmentByName("Fotball").get(0).getName();
-
-         // Assert
-         assertEquals("Fotball", actual);
-     }
-
-    @Test
-    void shouldGetEquipmentByCategory() {
-        // Arrange
-        InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-        equipmentService.createEquipment("Fotball", "Round", "BALL");
-        equipmentService.createEquipment("Volvo", "Bil", "VEHICLE");
-
-        // Act
-    List<Equipment> actual = equipmentService.getEquipmentByCategory("VEHICLE");
-
-        // Assert
-
-        assertEquals(1, actual.size());
-        assertEquals("Volvo", actual.get(0).getName());
-        assertEquals("VEHICLE", equipmentService.getEquipmentByCategory("VEHICLE").get(0).getCategoryId());
-    }
-
-    @Test
     void shouldGetAllEquipment() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
@@ -149,36 +115,4 @@ public class EquipmentServiceTest {
         // Assert
         assertTrue(actual.isEmpty());
     }
-
-    @Test
-    void getEquipmentByNameShouldReturnEmptyListWhenNoEquipment() {
-         // Arrange
-         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-         EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-
-         // Act
-         List<Equipment> actual = equipmentService.getEquipmentByName("Fotball");
-
-         // Assert
-         assertTrue(actual.isEmpty());
-     }
-
-     @Test
-    void getEquipmentByNameShouldReturnAllEquipmentWithSameName() {
-         // Arrange
-         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-         EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-         equipmentService.createEquipment("Fotball", "Round", "BALL");
-         equipmentService.createEquipment("Fotball", "Rounder", "BALL");
-
-         // Act
-         List<Equipment> actual = equipmentService.getEquipmentByName("Fotball");
-
-         // Assert
-         assertEquals(2, actual.size());
-     }
-
-
 }

@@ -26,12 +26,4 @@ public class UserService {
     public void removeUser(UUID id) {
         repository.removeUser(id);
     }
-
-    public List<User> getUsersByName(String name) {
-        List<User> users = getAll();
-
-        return users.stream()
-                .filter(user -> user.getName().equals(name))
-                .toList();
-    }
 }

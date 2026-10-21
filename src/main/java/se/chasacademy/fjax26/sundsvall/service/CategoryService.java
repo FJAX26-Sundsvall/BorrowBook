@@ -33,12 +33,4 @@ public class CategoryService {
     public void removeCategory(String idName) {
         categoryRepository.removeCategory(idName);
     }
-
-    public List<Category> getCategoryByName(String idName) {
-        return categoryRepository.getCategories()
-                .stream()
-                .filter(category -> category.displayName()
-                        .equals(idName))
-                .toList();
-    }
 }

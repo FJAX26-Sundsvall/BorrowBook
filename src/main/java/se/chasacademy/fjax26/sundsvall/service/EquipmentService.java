@@ -26,22 +26,6 @@ public class EquipmentService {
         return repository.getAll();
     }
 
-    public List<Equipment> getEquipmentByName(String name) {
-        List<Equipment> equipments = getAll();
-
-        return equipments.stream()
-                .filter(equipment -> equipment.getName().equals(name))
-                .toList();
-    }
-
-    public List<Equipment> getEquipmentByCategory(String categoryId) {
-        List<Equipment> equipments = getAll();
-
-        return equipments.stream()
-                .filter(equipment -> equipment.getCategoryId().equals(categoryId))
-                .toList();
-    }
-
     public Equipment getEquipmentById(UUID id) {
         return repository.getEquipmentById(id);
     }
