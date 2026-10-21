@@ -33,7 +33,7 @@ dependencies {
 }
 
 application {
-    mainClass.set("se.chasacademy.fjax26.sundsvall.BorrowBook")
+    mainClass.set("se.chasacademy.fjax26.sundsvall.Main")
 }
 
 tasks.test {
