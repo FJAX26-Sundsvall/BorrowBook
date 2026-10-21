@@ -1,5 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -10,7 +11,9 @@ public class Equipment {
     private boolean available;
     private final String  categoryId;
 
-    public Equipment(UUID id, String name, String description, String categoryId) {
+    private final Map<String, Object> attributes;
+
+    public Equipment(UUID id, String name, String description, String categoryId, Map<String, Object> attributes) {
         Objects.requireNonNull(categoryId, "Category cannot be null");
 
         this.id          = id;
@@ -18,6 +21,8 @@ public class Equipment {
         this.description = description;
         this.available   = true;
         this.categoryId  = categoryId;
+
+        this.attributes = attributes != null ? attributes : Map.of();
     }
 
 

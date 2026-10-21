@@ -1,5 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 
@@ -13,8 +14,8 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
 
-    public void createCategory(String idName, String displayName, UUID createdBy) {
-        categoryRepository.saveCategory(new Category(idName, displayName, createdBy));
+    public void createCategory(String idName, String displayName, UUID createdBy, List<AttributeDefinition> attributes) {
+        categoryRepository.saveCategory(new Category(idName, displayName, createdBy, attributes));
     }
 
     public List<Category> getCategories() {

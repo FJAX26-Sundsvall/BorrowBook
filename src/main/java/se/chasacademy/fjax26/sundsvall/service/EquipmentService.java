@@ -1,9 +1,12 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
+import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class EquipmentService {
@@ -16,8 +19,16 @@ public class EquipmentService {
         this.categoryService = categoryService;
     }
 
-    public Equipment createEquipment(String name, String description, String categoryId) {
-        Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId);
+    public Equipment createEquipment(String name, String description, String categoryId, Map<String, Object> attributes) {
+        Category category = categoryService.getCategoryById(categoryId);
+
+        for (AttributeDefinition attr : category.allowedAttributes()) {
+            if (attr.required() && !attributes.containsKey(attr.name())) {
+                throw new IllegalArgumentException("Illegal attribute: " + attr.name() + " on Category: " + category.id());
+            }
+        }
+
+        Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId, attributes);
         repository.saveEquipment(equipment);
         return equipment;
     }

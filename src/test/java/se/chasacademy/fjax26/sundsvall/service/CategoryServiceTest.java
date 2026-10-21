@@ -42,7 +42,7 @@ public class CategoryServiceTest {
         List<Category> categories = categoryService.getCategories();
 
         // Assert
-        assertEquals(idName, categories.getFirst().idName());
+        assertEquals(idName, categories.getFirst().id());
         assertEquals(displayName, categories.getFirst().displayName());
 
     }
