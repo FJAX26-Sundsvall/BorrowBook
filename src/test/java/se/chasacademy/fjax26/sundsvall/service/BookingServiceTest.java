@@ -14,9 +14,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BookingServiceTest {
+    UserService userService = new UserService();
 
     private BookingService createService() {
-        return new BookingService();
+        return new BookingService(userService);
     }
 
     private Equipment createEquipment() {

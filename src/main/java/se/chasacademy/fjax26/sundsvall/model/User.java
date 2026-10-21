@@ -8,6 +8,7 @@ public class User {
     private String name;
     private String contactInfo;
     private UserRole role;
+    private int activeLoans;
 
 
     public User(UUID id, String name, String contactInfo, UserRole role) {
@@ -15,6 +16,7 @@ public class User {
         this.name = name;
         this.contactInfo = contactInfo;
         this.role = role;
+        activeLoans = 0;
     }
 
 
@@ -25,6 +27,12 @@ public class User {
     public String getContactInfo() { return contactInfo; }
 
     public UserRole getRole() { return role; }
+
+    public int getActiveLoans(){ return activeLoans; }
+
+    public void incrementActiveLoans(){ activeLoans += 1; }
+
+    public void decrementActiveLoans(){ activeLoans -= 1; }
 
     @Override
     public String toString() {
