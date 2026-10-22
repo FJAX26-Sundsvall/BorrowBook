@@ -11,9 +11,9 @@ public class Equipment {
     private boolean available;
     private final String  categoryId;
 
-    private final Map<String, Object> attributes;
+    private final Map<String, AttributeDefinition> attributes;
 
-    public Equipment(UUID id, String name, String description, String categoryId, Map<String, Object> attributes) {
+    public Equipment(UUID id, String name, String description, String categoryId, Map<String, AttributeDefinition> attributes) {
         Objects.requireNonNull(categoryId, "Category cannot be null");
 
         this.id          = id;

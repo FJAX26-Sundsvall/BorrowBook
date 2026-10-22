@@ -19,7 +19,7 @@ public class EquipmentService {
         this.categoryService = categoryService;
     }
 
-    public Equipment createEquipment(String name, String description, String categoryId, Map<String, Object> attributes) {
+    public Equipment createEquipment(String name, String description, String categoryId, Map<String, AttributeDefinition> attributes) {
         Category category = categoryService.getCategoryById(categoryId);
 
         for (AttributeDefinition attr : category.allowedAttributes()) {
