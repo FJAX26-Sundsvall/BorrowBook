@@ -40,11 +40,16 @@ public class InMemoryCategoryRepository implements CategoryRepository {
         return (categories.remove(idName) != null);
     }
 
+
+    /// This is a temporary method; save of initial categories. It has more to do with showing how they are structured and made.
+    /// Size in SHOES take in Integer, while Size in SPORT takes String, this is because size in sport can be XL, 1, 5, 40, etc.
+    /// String for flexibility there.
+
     private void seedInitialCategories() {
         UUID user = UUID.randomUUID();
 
         Category tableCategory = new Category("TABLE", "Table", user, List.of(
-                new AttributeDefinition("length_cm", "Length", Integer.class, true),
+                new AttributeDefinition("length_cm", "Length(cm)", Integer.class, true),
                 new AttributeDefinition("width_cm", "Width", Integer.class, true),
                 new AttributeDefinition("height_cm", "Height", Integer.class, true)
             ));
@@ -60,12 +65,17 @@ public class InMemoryCategoryRepository implements CategoryRepository {
                 new AttributeDefinition("age_rating", "Age Rating", Integer.class, true)
         ));
 
-        Category sportCategory = new Category("SPORT", "Sport", user, List.of(
-                new AttributeDefinition()
+        Category sportCategory = new Category("SPORT", "Sport & Fritid", user, List.of(
+                new AttributeDefinition("size", "Size", String.class, false),
+                new AttributeDefinition("length_cm", "Length(cm)", Integer.class, false),
+                new AttributeDefinition("weight_kg", "Weight(kg)", Double.class, false),
+                new AttributeDefinition("target_group", "Target Group", String.class, false)
+
         ));
 
         saveCategory(tableCategory);
         saveCategory(shoeCategory);
         saveCategory(filmCategory);
+        saveCategory(sportCategory);
     }
 }

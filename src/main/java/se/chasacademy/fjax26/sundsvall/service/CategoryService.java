@@ -46,4 +46,20 @@ public class CategoryService {
                         .equals(idName))
                 .toList();
     }
+
+
+    /// flatMap() flattens the attributes from each category.
+    /// Instead of getting a stream of lists, it flattens them into a single stream of AttributeDefinitions.
+    /// distinct() removes all duplicates based on equals/hashCode.
+    ///
+    /// @return a list of unique attribute definitions across all categories.
+    /// Useful for front-end autocomplete when an Admin adds new categories,
+    /// avoiding the need for a dedicated attribute repository.
+
+    public List<AttributeDefinition> getExistingAttributeDefinitions() {
+        return categoryRepository.getCategories().stream()
+                .flatMap(category -> category.allowedAttributes().stream())
+                .distinct()
+                .toList();
+    }
 }
