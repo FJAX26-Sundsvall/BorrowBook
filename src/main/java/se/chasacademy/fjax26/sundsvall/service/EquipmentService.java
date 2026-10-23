@@ -3,10 +3,12 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -102,5 +104,44 @@ public class EquipmentService {
 
     public void removeEquipment(UUID id) {
         repository.removeEquipment(id);
+    }
+
+
+    /// Marks the specified equipment as under maintenance (e.g. for inspection, repair, or cleaning).
+    public void markUnderMaintenance(UUID id) {
+        updateStatus(id, EquipmentStatus.MAINTENANCE);
+    }
+
+    /// Restores the specified equipment to available status, allowing it to be booked again.
+    public void markAsAvailable(UUID id) {
+        updateStatus(id, EquipmentStatus.AVAILABLE);
+    }
+
+    /// Permanently retires the specified equipment from service.
+    public void retireEquipment(UUID id) {
+        updateStatus(id, EquipmentStatus.RETIRED);
+    }
+
+    /// Internal helper method handling status updates and state transition validations.
+    ///
+    /// Ensures business invariants:
+    /// - Retired resources cannot be modified.
+    /// - Optional transition guards can be added here centrally without duplicating code.
+    ///
+    /// @param id        Unique identifier of the target equipment.
+    /// @param newStatus The target status to apply.
+    /// @throws IllegalArgumentException if id is invalid or newStatus is null.
+    /// @throws IllegalStateException    if attempting an invalid state transition.
+    private void updateStatus(UUID id, EquipmentStatus newStatus) {
+        Objects.requireNonNull(newStatus, "New status cannot be null");
+
+        Equipment equipment = getEquipmentById(id);
+
+        if (equipment.getStatus() == EquipmentStatus.RETIRED && newStatus != EquipmentStatus.RETIRED) {
+            throw new IllegalStateException("Cannot change status on retired product");
+        }
+
+        equipment.setStatus(newStatus);
+        repository.saveEquipment(equipment);
     }
 }

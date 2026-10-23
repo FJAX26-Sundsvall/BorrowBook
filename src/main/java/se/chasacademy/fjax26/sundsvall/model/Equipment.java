@@ -42,8 +42,8 @@ public class Equipment {
                 description,
                 status,
                 categoryId,
-                manufacturer,
-                supplier
+                manufacturer != null ? manufacturer : "Unknown",
+                supplier != null ? supplier : "Unknown"
         );
     }
 
