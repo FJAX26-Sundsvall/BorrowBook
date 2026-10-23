@@ -11,9 +11,12 @@ public class Equipment {
     private boolean available;
     private final String  categoryId;
 
-    private final Map<String, AttributeDefinition> attributes;
+    private final String manufacturer;
+    private final String supplier;
 
-    public Equipment(UUID id, String name, String description, String categoryId, Map<String, AttributeDefinition> attributes) {
+    private final Map<String, Object> attributes;
+
+    public Equipment(UUID id, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
         Objects.requireNonNull(categoryId, "Category cannot be null");
 
         this.id          = id;
@@ -21,6 +24,8 @@ public class Equipment {
         this.description = description;
         this.available   = true;
         this.categoryId  = categoryId;
+        this.manufacturer = manufacturer;
+        this.supplier = supplier;
 
         this.attributes = attributes != null ? attributes : Map.of();
     }
@@ -29,12 +34,14 @@ public class Equipment {
     @Override
     public String toString() {
         return String.format(
-                "ID: %s\n\tEquipment: %s\n\tDescription: %s\n\tAvailability: %s\n\tCategory: %s",
+                "ID: %s\n\tEquipment: %s\n\tDescription: %s\n\tAvailability: %s\n\tCategory: %s\n\tManufacturer: %s\n\tSupplier: %s",
                 id,
                 name,
                 description,
                 available ? "Available" : "Unavailable",
-                categoryId
+                categoryId,
+                manufacturer,
+                supplier
         );
     }
 
@@ -50,6 +57,8 @@ public class Equipment {
     public String getCategoryId() {
         return categoryId;
     }
+
+    public String getManufacturer() { return manufacturer; }
 
     public void setAvailable(boolean available) {
         this.available = available;

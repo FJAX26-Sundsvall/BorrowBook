@@ -8,6 +8,7 @@ import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class EquipmentService {
 
@@ -19,16 +20,50 @@ public class EquipmentService {
         this.categoryService = categoryService;
     }
 
-    public Equipment createEquipment(String name, String description, String categoryId, Map<String, AttributeDefinition> attributes) {
-        Category category = categoryService.getCategoryById(categoryId);
 
-        for (AttributeDefinition attr : category.allowedAttributes()) {
-            if (attr.required() && !attributes.containsKey(attr.name())) {
-                throw new IllegalArgumentException("Illegal attribute: " + attr.name() + " on Category: " + category.id());
+    /// Creates and persists a new Equipment instance after validating its attributes against the category rules.
+    ///
+    /// The validation process runs in three steps:
+    /// 1. Verifies that the category exists via CategoryService.
+    /// 2. Rejects any unpermitted attributes not defined in the category's allowed attributes.
+    /// 3. Ensures all required attributes are present and that all provided values match their expected data types.
+    ///
+    /// @param name Name of the equipment (e.g., "Snowshovel Automatical 3000").
+    /// @param description Free-text description providing details about condition, usage, or extra context.
+    /// @param categoryId ID of the target category governing the allowed attributes.
+    /// @param manufacturer Brand or manufacturer name (e.g., "Makita", "Salomon"). Optional / can be null.
+    /// @param supplier Retailer or point of purchase (e.g., "Biltema", "Ahlsell"). Optional / can be null.
+    /// @param attributes Key-value map holding concrete attribute values (e.g., `{"length_cm": 180, "size": 43}`).
+    ///                   Can be empty or null if the category has no required attributes.
+    /// @return The saved Equipment instance with a generated unique ID.
+    /// @throws IllegalArgumentException if the category is not found, if unknown attributes are supplied,
+    ///                                  if a required attribute is missing, or if an attribute value has the wrong type.
+
+    public Equipment createEquipment(String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
+        Category category = categoryService.getCategoryById(categoryId);
+        Map<String, Object> inputAttributes = attributes != null ? attributes : Map.of();
+        Map<String, AttributeDefinition> allowedDefinitions = category.allowedAttributes().stream()
+                .collect(Collectors.toMap(AttributeDefinition::name, def ->  def));
+
+        for (String key : inputAttributes.keySet()) {
+            if (!allowedDefinitions.containsKey(key)) {
+                throw new IllegalArgumentException("Illegal attribute: " + key + " on Category: " + category.id());
             }
         }
 
-        Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId, attributes);
+        for (AttributeDefinition def : category.allowedAttributes()) {
+            Object value = inputAttributes.get(def.name());
+
+            if (def.required() && value == null) {
+                throw new IllegalArgumentException("Missing required attribute: " + def.name() + " on Category: " + category.id());
+            }
+
+            if (value != null && !def.type().isInstance(value)) {
+                throw new IllegalArgumentException("Attribute " + def.name() + " Must be of type " + def.type().getSimpleName());
+            }
+        }
+
+        Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId, manufacturer, supplier, inputAttributes);
         repository.saveEquipment(equipment);
         return equipment;
     }
@@ -50,6 +85,14 @@ public class EquipmentService {
 
         return equipments.stream()
                 .filter(equipment -> equipment.getCategoryId().equals(categoryId))
+                .toList();
+    }
+
+    public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
+        List<Equipment> equipment = getAll();
+
+        return equipment.stream()
+                .filter(e -> e.getManufacturer().equalsIgnoreCase(manufacturer))
                 .toList();
     }
 
