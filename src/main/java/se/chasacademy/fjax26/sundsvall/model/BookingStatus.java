@@ -4,5 +4,9 @@ public enum BookingStatus {
     PENDING,
     SHIPPED,
     CANCELED,
-    RETURNED
+    RETURNED;
+
+    public boolean isActive() {
+        return this == PENDING || this == SHIPPED;
+    }
 }

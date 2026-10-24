@@ -7,6 +7,9 @@ import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
+import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
+
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -14,10 +17,9 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BookingServiceTest {
-    UserService userService = new UserService();
-
+    private final BookingRepository repository = new InMemoryBookingRepository();
     private BookingService createService() {
-        return new BookingService(userService);
+        return new BookingService(repository);
     }
 
     private Equipment createEquipment() {
@@ -238,4 +240,152 @@ class BookingServiceTest {
         assertEquals(original.dueDate(), returned.dueDate());
         assertEquals(BookingStatus.RETURNED, returned.status());
     }
+
+    @Test
+    void shouldThrowExceptionWhenTryingToCreateMoreThanThreeLoansOnMember() {
+        //Arrange
+        BookingService service = createService();
+        User member = new User(UUID.randomUUID(), "Bengt", "Benkeboy69@gmail.com", UserRole.MEMBER);
+
+        //Act
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+
+        //Assert
+        assertThrows(IllegalStateException.class, () -> {
+            service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        });
+    }
+
+    @Test
+    void shouldAllowCreatingThreeLoansOnMember() {
+        //Arrange
+        BookingService service = createService();
+        User member = new User(UUID.randomUUID(), "Bengt", "Benkeboy69@gmail.com", UserRole.MEMBER);
+
+        //Act
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+
+        //Assert
+        assertEquals(3, service.getAllBookings().size());
+    }
+
+    @Test
+    void cancelingBookingShouldDecreaseActiveBookingCount() {
+        // Arrange
+        BookingService service = createService();
+        User member = new User(UUID.randomUUID(), "Bengt", "Benkeboy69@gmail.com", UserRole.MEMBER);
+
+        // Act
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        service.cancelBooking(service.getAllBookings().get(0).id());
+
+        // Assert
+        assertEquals(2, repository.countActiveLoansByCustomerId(member.getId()));
+    }
+
+    @Test
+    void returningBookingShouldDecreaseActiveBookingCount() {
+        // Arrange
+        BookingService service = createService();
+        User member = new User(UUID.randomUUID(), "Bengt", "Benkeboy69@gmail.com", UserRole.MEMBER);
+
+        // Act
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        service.returnBooking(service.getAllBookings().get(0).id());
+
+        // Assert
+        assertEquals(2, repository.countActiveLoansByCustomerId(member.getId()));
+    }
+
+    @Test
+    void shouldAllowCreatingFiveLoansOnLeader() {
+        //Arrange
+        BookingService service = createService();
+        User leader = new User(UUID.randomUUID(), "Janne", "janne.burk@gmail.com", UserRole.LEADER);
+
+        //Act
+        service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+
+        //Assert
+        assertEquals(5, service.getAllBookings().size());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCreatingMoreThanFiveLoansOnLeader() {
+        //Arrange
+        BookingService service = createService();
+        User leader = new User(UUID.randomUUID(), "Janne", "janne.burk@gmail.com", UserRole.LEADER);
+
+        //Act
+        service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+
+        //Assert
+        assertThrows(IllegalStateException.class, () -> {
+            service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+        });
+    }
+
+
+    @Test
+    void shouldAllowCreatingTenLoansOnAdmin() {
+        //Arrange
+        BookingService service = createService();
+        User admin = new User(UUID.randomUUID(), "Pelle", "pelle.påse@gmail.com", UserRole.ADMIN);
+
+        //Act
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+
+        //Assert
+        assertEquals(10, service.getAllBookings().size());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCreatingMoreThanTenLoansOnAdmin() {
+        //Arrange
+        BookingService service = createService();
+        User admin = new User(UUID.randomUUID(), "Pelle", "pelle.påse@gmail.com", UserRole.ADMIN);
+
+        //Act
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+
+        //Assert
+        assertThrows(IllegalStateException.class, () -> {
+            service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        });
+    }
+
 }

@@ -2,7 +2,6 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -11,22 +10,19 @@ import java.util.UUID;
 
 public class BookingService {
 
-    //BookingRepository repository = new InMemoryBookingRepository();
     private final BookingRepository repository;
-    private UserService userService;
-
-    public BookingService(UserService userService) {
-        this(new InMemoryBookingRepository());
-        this.userService = userService;
-    }
 
     public BookingService(BookingRepository repository) {
         this.repository = repository;
     }
 
     public Booking createBooking(Equipment equipment, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
-        if (user.getRole().equals(UserRole.MEMBER) && user.getActiveLoans() >= 3){
-            throw new IllegalArgumentException("Members can only have 3 active loans");
+        int maxActive = user.getRole().getMaxActiveBookings();
+        long activeBookings = repository.countActiveLoansByCustomerId(user.getId());
+
+        if (activeBookings >= maxActive) {
+            throw new IllegalStateException(
+                    user.getRole() + "s can only have " + maxActive + " active bookings");
         }
         Booking booking = new Booking(
                 repository.generateRandomId(),
@@ -35,7 +31,6 @@ public class BookingService {
                 bookingDate,
                 dueDate
         );
-        user.incrementActiveLoans();
         return repository.save(booking);
     }
 
@@ -62,28 +57,18 @@ public class BookingService {
     public Booking cancelBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
                         .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
-        User user = userService.getUserById(booking.customerId())
-                .orElseThrow(() -> new IllegalArgumentException("Could not find user with ID: " + booking.customerId()));
         if (booking.status() == BookingStatus.RETURNED) {
             throw new IllegalStateException("Cannot cancel an already returned order");
         }
 
-        user.decrementActiveLoans();
-        Booking updatedBooking = booking.withStatus(BookingStatus.CANCELED);
-
-        return repository.save(updatedBooking);
+        return repository.save(booking.withStatus(BookingStatus.CANCELED));
     }
 
     public Booking returnBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                        .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
-        User user = userService.getUserById(booking.customerId())
-                .orElseThrow(() -> new IllegalArgumentException("Could not find user with ID: " + booking.customerId()));
+                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
 
-        Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
-
-        user.decrementActiveLoans();
-        return repository.save(updatedBooking);
+        return repository.save(booking.withStatus(BookingStatus.RETURNED));
     }
 
     public List<Booking> getAllBookings() {
