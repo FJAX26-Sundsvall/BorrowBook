@@ -73,9 +73,21 @@ public class InMemoryCategoryRepository implements CategoryRepository {
 
         ));
 
+        Category musicCategory = new Category("MUSIC_INSTRUMENTS", "Music Instruments", user, List.of(
+                new AttributeDefinition("size", "Size", String.class, false),
+                new AttributeDefinition("type", "Type", String.class, false)
+        ));
+
+        Category vehicleCategory = new Category("VEHICLE_CAR", "Vehicle", user, List.of(
+                new AttributeDefinition("color", "Color", String.class, false),
+                new AttributeDefinition("doors", "Doors", Integer.class, false)
+        ));
+
         saveCategory(tableCategory);
         saveCategory(shoeCategory);
         saveCategory(filmCategory);
         saveCategory(sportCategory);
+        saveCategory(musicCategory);
+        saveCategory(vehicleCategory);
     }
 }

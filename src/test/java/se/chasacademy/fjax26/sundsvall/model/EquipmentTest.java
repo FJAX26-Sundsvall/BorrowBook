@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EquipmentTest {
@@ -16,14 +17,17 @@ class EquipmentTest {
                 UUID.randomUUID(),
                 "Football",
                 "Just a regular football",
-                "BALL"
+                "BALL",
+                null,
+                null,
+                null
         );
 
         // Act
         String result = equipment.toString();
 
         // Assert
-        assertTrue(result.contains("Availability: Available"));
+        assertTrue(result.contains("Status: Available"));
     }
 
     @Test
@@ -33,15 +37,18 @@ class EquipmentTest {
                 UUID.randomUUID(),
                 "Football",
                 "Just a regular football",
-                "BALL"
+                "BALL",
+                null,
+                null,
+                null
         );
-        equipment.setAvailable(false);
+        equipment.setStatus(EquipmentStatus.BOOKED);
 
         // Act
         String result = equipment.toString();
 
         // Assert
-        assertTrue(result.contains("Availability: Unavailable"));
+        assertFalse(result.contains("Status: Available"));
     }
 
     @Test
@@ -51,15 +58,18 @@ class EquipmentTest {
                 UUID.randomUUID(),
                 "Football",
                 "Just a regular football",
-                "BALL"
+                "BALL",
+                null,
+                null,
+                null
         );
-        equipment.setAvailable(false);
-        equipment.setAvailable(true);
+        equipment.setStatus(EquipmentStatus.BOOKED);
+        equipment.setStatus(EquipmentStatus.AVAILABLE);
 
         // Act
         String result = equipment.toString();
 
         // Assert
-        assertTrue(result.contains("Availability: Available"));
+        assertTrue(result.contains("Status: Available"));
     }
 }

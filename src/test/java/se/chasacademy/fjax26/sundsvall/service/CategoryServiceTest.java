@@ -1,6 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
@@ -38,12 +39,11 @@ public class CategoryServiceTest {
         String displayName = "Skor";
 
         // Act
-        categoryService.createCategory(idName, displayName, userRepository.generateRandomId());
-        List<Category> categories = categoryService.getCategories();
+        categoryService.createCategory(idName, displayName, userRepository.generateRandomId(), List.of(new AttributeDefinition("Color", "color", String.class, false)));
 
         // Assert
-        assertEquals(idName, categories.getFirst().id());
-        assertEquals(displayName, categories.getFirst().displayName());
+        assertEquals(idName, categoryService.getCategoryById(idName).id());
+        assertEquals(displayName, categoryService.getCategoryById(idName).displayName());
 
     }
 

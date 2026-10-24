@@ -117,6 +117,11 @@ public class EquipmentService {
         updateStatus(id, EquipmentStatus.AVAILABLE);
     }
 
+    /// Marks the specified equipment as booked.
+    public void markAsBooked(UUID id) {
+        updateStatus(id, EquipmentStatus.BOOKED);
+    }
+
     /// Permanently retires the specified equipment from service.
     public void retireEquipment(UUID id) {
         updateStatus(id, EquipmentStatus.RETIRED);
@@ -136,9 +141,14 @@ public class EquipmentService {
         Objects.requireNonNull(newStatus, "New status cannot be null");
 
         Equipment equipment = getEquipmentById(id);
+        EquipmentStatus currentStatus = equipment.getStatus();
 
-        if (equipment.getStatus() == EquipmentStatus.RETIRED && newStatus != EquipmentStatus.RETIRED) {
+        if (currentStatus == EquipmentStatus.RETIRED && newStatus != EquipmentStatus.RETIRED) {
             throw new IllegalStateException("Cannot change status on retired product");
+        }
+
+        if (newStatus == EquipmentStatus.BOOKED && currentStatus != EquipmentStatus.AVAILABLE) {
+            throw new IllegalStateException("Cannot only book equipment with available status");
         }
 
         equipment.setStatus(newStatus);

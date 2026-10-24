@@ -1,10 +1,13 @@
 package se.chasacademy.fjax26.sundsvall;
 
+import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class DemoItems {
@@ -23,23 +26,17 @@ public class DemoItems {
 
     public void demoItems() {
 
-        UUID fakeId = UUID.randomUUID();
-        UUID fakeId2 = UUID.randomUUID();
-        UUID fakeId3 = UUID.randomUUID();
+        // Moved and created temporary initial Categories inside InMemoryCategoryRepository: seedInitialCategories()
 
-        categoryService.createCategory("BALL", "Ball", fakeId);
-        categoryService.createCategory("VEHICLE", "Vehicle", fakeId2);
-        categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", fakeId3);
-
-        equipmentService.createEquipment("Fotboll", "rund", "BALL");
-        equipmentService.createEquipment("Baseboll", "liten och hård", "BALL");
-        equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
-        equipmentService.createEquipment("Volvo", "Bra bil", "VEHICLE");
-        equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS");
-        equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS");
-        equipmentService.createEquipment("Soccer ball", "round", "BALL");
-        equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
-        equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS");
+        equipmentService.createEquipment("Fotboll", "rund", "SPORT", "Adidas", "Unisport", Map.of("size", "M"));
+        equipmentService.createEquipment("Baseboll", "liten och hård", "SPORT", "Nike", "Sport & Frtidsgrossisten", Map.of("size", "M"));
+        equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE_CAR", "Mazda", "Auto Center", Map.of("color", "Red"));
+        equipmentService.createEquipment("Volvo", "Bra bil", "VEHICLE", "Volvo", "Auto Center", Map.of("color", "Blue"));
+        equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS", "Yamaha", "Music Store", Map.of("size", "Large"));
+        equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS", "Gibson", "Music Store", Map.of("size", "Medium"));
+        equipmentService.createEquipment("Soccer ball", "round", "SPORT", null, null, null);
+        equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE_CAR", "Mazda", null, Map.of("color", "white", "doors", 5));
+        equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS", null, null, null);
 
         equipmentService.getEquipmentByName("Mazda")
                 .getFirst()
