@@ -1,6 +1,5 @@
 package se.chasacademy.fjax26.sundsvall.repository;
 
-import org.w3c.dom.Attr;
 import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 
