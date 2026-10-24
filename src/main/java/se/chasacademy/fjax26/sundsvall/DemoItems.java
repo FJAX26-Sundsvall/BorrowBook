@@ -31,7 +31,7 @@ public class DemoItems {
         equipmentService.createEquipment("Fotboll", "rund", "SPORT", "Adidas", "Unisport", Map.of("size", "M"));
         equipmentService.createEquipment("Baseboll", "liten och hård", "SPORT", "Nike", "Sport & Frtidsgrossisten", Map.of("size", "M"));
         equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE_CAR", "Mazda", "Auto Center", Map.of("color", "Red"));
-        equipmentService.createEquipment("Volvo", "Bra bil", "VEHICLE", "Volvo", "Auto Center", Map.of("color", "Blue"));
+        equipmentService.createEquipment("Volvo", "Bra bil", "VEHICLE_CAR", "Volvo", "Auto Center", Map.of("color", "Blue"));
         equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS", "Yamaha", "Music Store", Map.of("size", "Large"));
         equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS", "Gibson", "Music Store", Map.of("size", "Medium"));
         equipmentService.createEquipment("Soccer ball", "round", "SPORT", null, null, null);
