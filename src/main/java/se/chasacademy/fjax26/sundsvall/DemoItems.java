@@ -38,9 +38,7 @@ public class DemoItems {
         equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE_CAR", "Mazda", null, Map.of("color", "white", "doors", 5));
         equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS", null, null, null);
 
-        equipmentService.getEquipmentByName("Mazda")
-                .getFirst()
-                .setAvailable(false);
+        equipmentService.markUnderMaintenance(equipmentService.getEquipmentByName("Mazda").getFirst().getId());
 
         userService.createUser("Kalle", "gemäjl.com, 0701234567", UserRole.MEMBER);
         userService.createUser("Mr Admin", "gemäjl.com, 0701234567", UserRole.ADMIN);
