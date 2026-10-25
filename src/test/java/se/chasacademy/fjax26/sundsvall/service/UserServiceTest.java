@@ -1,14 +1,5 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import org.junit.jupiter.api.Test;
-import se.chasacademy.fjax26.sundsvall.model.UserRole;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
-import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
-
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 
 public class UserServiceTest {

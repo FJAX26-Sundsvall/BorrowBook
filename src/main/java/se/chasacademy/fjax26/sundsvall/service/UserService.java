@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public class UserService implements Service<User> {
 
-    UserRepository repository;
+    private final UserRepository repository;
 
     public UserService(UserRepository repository) {
         this.repository = repository;

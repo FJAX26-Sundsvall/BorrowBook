@@ -1,9 +1,6 @@
 package se.chasacademy.fjax26.sundsvall;
 
 
-import se.chasacademy.fjax26.sundsvall.model.Category;
-import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
