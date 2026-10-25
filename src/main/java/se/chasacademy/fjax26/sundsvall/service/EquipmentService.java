@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class EquipmentService {
+public class EquipmentService implements Service<Equipment> {
 
     private final EquipmentRepository repository;
     private final CategoryService categoryService;

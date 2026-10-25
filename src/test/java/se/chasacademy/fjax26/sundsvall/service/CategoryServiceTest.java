@@ -20,7 +20,7 @@ public class CategoryServiceTest {
         CategoryService categoryService = new CategoryService(categoryRepository);
 
         // Act
-        List<Category> immutableMap = categoryService.getCategories();
+        List<Category> immutableMap = categoryService.getAll();
     
         // Assert
         assertThrows(UnsupportedOperationException.class, immutableMap::removeFirst);
@@ -39,7 +39,8 @@ public class CategoryServiceTest {
         String displayName = "Skor";
 
         // Act
-        categoryService.createCategory(idName, displayName, userRepository.generateRandomId(), List.of(new AttributeDefinition("Color", "color", String.class, false)));
+        categoryService.createCategory(idName, displayName, userRepository.generateRandomId(), null);
+        List<Category> categories = categoryService.getAll();
 
         // Assert
         assertEquals(idName, categoryService.getCategoryById(idName).id());

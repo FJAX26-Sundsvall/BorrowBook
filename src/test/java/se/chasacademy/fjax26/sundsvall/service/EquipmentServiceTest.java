@@ -32,7 +32,7 @@ public class EquipmentServiceTest {
         // Assert
         assertNotNull(actual.getId());
         assertEquals("Fotboll", actual.getName());
-        assertEquals("SPORT", actual.getCategoryId());
+        assertEquals("SPORT", actual.getCategory());
         assertEquals(actual, repository.getEquipmentById(actual.getId()));
     }
 
@@ -103,7 +103,7 @@ public class EquipmentServiceTest {
          equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
 
          // Act
-        String actual = equipmentService.getEquipmentByName("Fotball").get(0).getName();
+        String actual = SearchService.getByName(equipmentService, "Fotball").get(0).getName();
 
          // Assert
          assertEquals("Fotball", actual);
@@ -119,13 +119,13 @@ public class EquipmentServiceTest {
         equipmentService.createEquipment("Volvo", "Bil", "VEHICLE_CAR", null, null, null);
 
         // Act
-    List<Equipment> actual = equipmentService.getEquipmentByCategory("VEHICLE_CAR");
+        List<Equipment> actual = SearchService.getByCategory(equipmentService, "VEHICLE_CAR");
 
         // Assert
 
         assertEquals(1, actual.size());
         assertEquals("Volvo", actual.get(0).getName());
-        assertEquals("VEHICLE_CAR", equipmentService.getEquipmentByCategory("VEHICLE_CAR").get(0).getCategoryId());
+        assertEquals("VEHICLE_CAR", SearchService.getByCategory(equipmentService, "VEHICLE_CAR").get(0).getCategory());
     }
 
     @Test
@@ -157,7 +157,7 @@ public class EquipmentServiceTest {
         // Assert
         assertTrue(actual.isEmpty());
     }
-}
+
 
      @Test
     void getEquipmentByNameShouldReturnAllEquipmentWithSameName() {
@@ -169,7 +169,7 @@ public class EquipmentServiceTest {
          equipmentService.createEquipment("Fotball", "Rounder", "SPORT", null, null, null);
 
          // Act
-         List<Equipment> actual = equipmentService.getEquipmentByName("Fotball");
+         List<Equipment> actual = SearchService.getByName(equipmentService, "Fotball");
 
          // Assert
          assertEquals(2, actual.size());

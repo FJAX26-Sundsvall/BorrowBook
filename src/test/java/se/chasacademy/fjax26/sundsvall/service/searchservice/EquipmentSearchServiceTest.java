@@ -1,8 +1,11 @@
 package se.chasacademy.fjax26.sundsvall.service.searchservice;
 
+import net.bytebuddy.matcher.FilterableList;
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
+import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.SearchService;
 
@@ -16,12 +19,12 @@ public class EquipmentSearchServiceTest {
     void shouldGetEquipmentByName() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        EquipmentService equipmentService = new EquipmentService(repository);
-        SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
-        equipmentService.createEquipment("Fotball", "Round", "BALL");
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
 
         // Act
-        String actual = searchService.getByName("Fotball").getFirst().getName();
+        String actual = SearchService.getByName(equipmentService, "Fotball").getFirst().getName();
 
         // Assert
         assertEquals("Fotball", actual);
@@ -31,13 +34,14 @@ public class EquipmentSearchServiceTest {
     void getByNameShouldMatchPartOfName() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        EquipmentService equipmentService = new EquipmentService(repository);
-        SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
-        equipmentService.createEquipment("Fotboll", "Round", "BALL");
-        equipmentService.createEquipment("Volvo", "Bil", "VEHICLE");
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        
+        equipmentService.createEquipment("Fotboll", "Round", "SPORT", null, null, null);
+        equipmentService.createEquipment("Volvo", "Bil", "VEHICLE_CAR", null, null, null);
 
         // Act
-        List<Equipment> actual = searchService.getByName("fot");
+        List<Equipment> actual = SearchService.getByName(equipmentService, "fot");
 
         // Assert
         assertEquals(1, actual.size());
@@ -48,12 +52,13 @@ public class EquipmentSearchServiceTest {
     void getByNameShouldIgnoreCase() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        EquipmentService equipmentService = new EquipmentService(repository);
-        SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
-        equipmentService.createEquipment("Fotboll", "Round", "BALL");
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        
+        equipmentService.createEquipment("Fotboll", "Round", "SPORT", null, null, null);
 
         // Act
-        List<Equipment> actual = searchService.getByName("FOTBOLL");
+        List<Equipment> actual = SearchService.getByName(equipmentService, "FOTBOLL");
 
         // Assert
         assertEquals(1, actual.size());
@@ -64,11 +69,12 @@ public class EquipmentSearchServiceTest {
     void getEquipmentByNameShouldReturnEmptyListWhenNoEquipment() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        EquipmentService equipmentService = new EquipmentService(repository);
-        SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        
 
         // Act
-        List<Equipment> actual = searchService.getByName("Fotball");
+        List<Equipment> actual = SearchService.getByName(equipmentService, "Fotball");
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -78,12 +84,13 @@ public class EquipmentSearchServiceTest {
     void getByNameShouldReturnEmptyListWhenNoMatch() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        EquipmentService equipmentService = new EquipmentService(repository);
-        SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
-        equipmentService.createEquipment("Fotboll", "Round", "BALL");
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        
+        equipmentService.createEquipment("Fotboll", "Round", "SPORT", null, null, null);
 
         // Act
-        List<Equipment> actual = searchService.getByName("xyz");
+        List<Equipment> actual = SearchService.getByName(equipmentService, "xyz");
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -93,13 +100,14 @@ public class EquipmentSearchServiceTest {
     void getEquipmentByNameShouldReturnAllEquipmentWithSameName() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        EquipmentService equipmentService = new EquipmentService(repository);
-        SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
-        equipmentService.createEquipment("Fotball", "Round", "BALL");
-        equipmentService.createEquipment("Fotball", "Rounder", "BALL");
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        
+        equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
+        equipmentService.createEquipment("Fotball", "Rounder", "SPORT", null, null, null);
 
         // Act
-        List<Equipment> actual = searchService.getByName("Fotball");
+        List<Equipment> actual = SearchService.getByName(equipmentService, "Fotball");
 
         // Assert
         assertEquals(2, actual.size());
@@ -109,45 +117,48 @@ public class EquipmentSearchServiceTest {
     void getByNameShouldReturnEmptyListWhenNameIsNullOrBlank() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        EquipmentService equipmentService = new EquipmentService(repository);
-        SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
-        equipmentService.createEquipment("Soccer Ball", "Round", "BALL");
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        
+        equipmentService.createEquipment("Soccer Ball", "Round", "SPORT", null, null, null);
 
         // Act & Assert
-        assertTrue(searchService.getByName(null).isEmpty());
-        assertTrue(searchService.getByName("").isEmpty());
-        assertTrue(searchService.getByName(" ").isEmpty());
+        assertTrue(SearchService.getByName(equipmentService, null).isEmpty());
+        assertTrue(SearchService.getByName(equipmentService, "").isEmpty());
+        assertTrue(SearchService.getByName(equipmentService, " ").isEmpty());
     }
 
     @Test
     void shouldGetEquipmentByCategory() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        EquipmentService equipmentService = new EquipmentService(repository);
-        SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
-        equipmentService.createEquipment("Fotball", "Round", "BALL");
-        equipmentService.createEquipment("Volvo", "Bil", "VEHICLE");
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+
+        equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
+        equipmentService.createEquipment("Volvo", "Bil", "VEHICLE_CAR", null, null, null);
 
         // Act
-        List<Equipment> actual = searchService.getByCategory("VEHICLE");
+        List<Equipment> actual = SearchService.getByCategory(equipmentService, "VEHICLE");
 
         // Assert
         assertEquals(1, actual.size());
         assertEquals("Volvo", actual.getFirst().getName());
-        assertEquals("VEHICLE", actual.getFirst().getCategoryId());
+        assertEquals("VEHICLE_CAR", actual.getFirst().getCategory());
     }
 
     @Test
     void getByCategoryShouldMatchPartOfCategoryAndIgnoreCase() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        EquipmentService equipmentService = new EquipmentService(repository);
-        SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
-        equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS");
-        equipmentService.createEquipment("Volvo", "Bil", "VEHICLE");
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        
+        equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS", null, null, null);
+        equipmentService.createEquipment("Volvo", "Bil", "VEHICLE_CAR", null, null, null);
 
         // Act
-        List<Equipment> actual = searchService.getByCategory("music");
+        List<Equipment> actual = SearchService.getByCategory(equipmentService, "music");
 
         // Assert
         assertEquals(1, actual.size());
@@ -158,13 +169,14 @@ public class EquipmentSearchServiceTest {
     void getByCategoryShouldReturnEmptyListWhenCategoryIsNullOrBlank() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        EquipmentService equipmentService = new EquipmentService(repository);
-        SearchService<Equipment> searchService = new EquipmentSearchService(equipmentService);
-        equipmentService.createEquipment("Fotball", "Round", "BALL");
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        
+        equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
 
         // Act & Assert
-        assertTrue(searchService.getByCategory(null).isEmpty());
-        assertTrue(searchService.getByCategory("").isEmpty());
-        assertTrue(searchService.getByCategory(" ").isEmpty());
+        assertTrue(SearchService.getByCategory(equipmentService, null).isEmpty());
+        assertTrue(SearchService.getByCategory(equipmentService, "").isEmpty());
+        assertTrue(SearchService.getByCategory(equipmentService, " ").isEmpty());
     }
 }

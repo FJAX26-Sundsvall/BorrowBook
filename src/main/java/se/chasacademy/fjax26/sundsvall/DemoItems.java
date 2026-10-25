@@ -1,5 +1,6 @@
 package se.chasacademy.fjax26.sundsvall;
 
+import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
@@ -13,40 +14,35 @@ public class DemoItems {
     CategoryService categoryService;
     UserService userService;
 
+
     public DemoItems(EquipmentService equipmentService,
                      CategoryService categoryService,
-                     UserService userService) {
+                     UserService userService)
+    {
 
         this.equipmentService = equipmentService;
         this.categoryService = categoryService;
         this.userService = userService;
-        this.equipmentSearchService = equipmentSearchService;
-        this.userSearchService = userSearchService;
-        this.categorySearchService = categorySearchService;
+
     }
 
     public void demoItems() {
 
         // Moved and created temporary initial Categories inside InMemoryCategoryRepository: seedInitialCategories()
 
-        categoryService.createCategory("BALL", "Ball", fakeId);
-        categoryService.createCategory("VEHICLE", "Vehicle", fakeId2);
-        categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", fakeId3);
+        equipmentService.createEquipment("Fotboll", "rund", "SPORT", "Adidas", "Unisport", Map.of("size", "M"));
+        equipmentService.createEquipment("Baseboll", "liten och hård", "SPORT", "Nike", "Sport & Frtidsgrossisten", Map.of("size", "M"));
+        equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE_CAR", "Mazda", "Auto Center", Map.of("color", "Red"));
+        equipmentService.createEquipment("Volvo", "Bra bil", "VEHICLE_CAR", "Volvo", "Auto Center", Map.of("color", "Blue"));
+        equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS", "Yamaha", "Music Store", Map.of("size", "Large"));
+        equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS", "Gibson", "Music Store", Map.of("size", "Medium"));
+        equipmentService.createEquipment("Soccer ball", "round", "SPORT", null, null, null);
+        equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE_CAR", "Mazda", null, Map.of("color", "white", "doors", 5));
+        equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS", null, null, null);
 
-        equipmentService.markUnderMaintenance(equipmentService.getEquipmentByName("Mazda").getFirst().getId());
-        equipmentService.createEquipment("Fotboll", "rund", "BALL");
-        equipmentService.createEquipment("Baseboll", "liten och hård", "BALL");
-        equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
-        equipmentService.createEquipment("Volvo", "Bra bil", "VEHICLE");
-        equipmentService.createEquipment("Yamaha trummor", "Bangbang", "MUSIC_INSTRUMENTS");
-        equipmentService.createEquipment("Gibson Gitarr", "Plinkplonk", "MUSIC_INSTRUMENTS");
-        equipmentService.createEquipment("Soccer Ball", "round", "BALL");
-        equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
-        equipmentService.createEquipment("Yamaha drums", "Bangbang", "MUSIC_INSTRUMENTS");
-
-        equipmentSearchService.getByName("Mazda")
+        SearchService.getByName(equipmentService, "Mazda")
                 .getFirst()
-                .setAvailable(false);
+                .setStatus(EquipmentStatus.BOOKED);
 
         userService.createUser("Kalle", "gemäjl.com, 0701234567", UserRole.MEMBER);
         userService.createUser("Mr Admin", "gemäjl.com, 0701234567", UserRole.ADMIN);
@@ -55,20 +51,20 @@ public class DemoItems {
     }
 
     public void removeSome() {
-        equipmentSearchService.getByName("Soccer Ball")
+        SearchService.getByName(equipmentService, "Soccer Ball")
                 .stream()
                 .findFirst()
                 .ifPresent(equipment -> equipmentService.removeEquipment(equipment.getId())
                 );
 
 
-        userSearchService.getByName("Kalle")
+        SearchService.getByName(userService, "Kalle")
                 .stream()
                 .findFirst()
                 .ifPresent(user -> userService.removeUser(user.getId())
                 );
 
-        categorySearchService.getByName("Music Instrument")
+        SearchService.getByName(categoryService, "Music Instrument")
                 .stream()
                 .findFirst()
                 .ifPresent(category -> categoryService.removeCategory(category.id())

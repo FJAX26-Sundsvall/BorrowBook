@@ -17,9 +17,6 @@ import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.SearchService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
-import se.chasacademy.fjax26.sundsvall.service.searchservice.CategorySearchService;
-import se.chasacademy.fjax26.sundsvall.service.searchservice.EquipmentSearchService;
-import se.chasacademy.fjax26.sundsvall.service.searchservice.UserSearchService;
 
 public class Main {
 
@@ -33,18 +30,13 @@ public class Main {
         UserService userService = new UserService(userRepository);
         BookingService bookingService = new BookingService(bookingRepository);
 
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository);
-        SearchService<Equipment> equipmentSearchService = new EquipmentSearchService(equipmentService);
-        SearchService<User> userSearchService = new UserSearchService(userService);
-        SearchService<Category> categorySearchService = new CategorySearchService(categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
 
         DemoItems demoItems = new DemoItems(
                 equipmentService,
                 categoryService,
-                userService,
-                equipmentSearchService,
-                userSearchService,
-                categorySearchService);
+                userService
+                );
 
         demoItems.demoItems();
         PrintOutAllThroughServicesFromRepositories.printOutAll(equipmentService, userService, categoryService);
@@ -53,9 +45,9 @@ public class Main {
         PrintOutAllThroughServicesFromRepositories.printOutAll(equipmentService, userService, categoryService);
 
         IO.println("\nGet equipment by category:");
-        equipmentSearchService.getByCategory("BALL").forEach(IO::println);
-        equipmentSearchService.getByCategory("VEHICLE").forEach(IO::println);
-        equipmentSearchService.getByCategory("MUSIC_INSTRUMENTS").forEach(IO::println);
+        SearchService.getByCategory(equipmentService, "BALL").forEach(IO::println);
+        SearchService.getByCategory(equipmentService, "VEHICLE").forEach(IO::println);
+        SearchService.getByCategory(equipmentService, "MUSIC_INSTRUMENTS").forEach(IO::println);
     }
 
 }

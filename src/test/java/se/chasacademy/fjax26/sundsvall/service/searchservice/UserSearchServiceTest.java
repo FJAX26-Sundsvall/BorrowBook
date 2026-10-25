@@ -17,12 +17,11 @@ public class UserSearchServiceTest {
     void shouldGetUserByName() {
         // Arrange
         UserService userService = new UserService(new InMemoryUserRepository());
-        SearchService<User> searchService = new UserSearchService(userService);
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser("Mr Admin", "admin@mail.com", UserRole.ADMIN);
 
         // Act
-        List<User> actual = searchService.getByName("Kalle");
+        List<User> actual = SearchService.getByName(userService, "Kalle");
 
         // Assert
         assertEquals(1, actual.size());
@@ -33,12 +32,12 @@ public class UserSearchServiceTest {
     void getByNameShouldMatchPartOfNameAndIgnoreCase() {
         // Arrange
         UserService userService = new UserService(new InMemoryUserRepository());
-        SearchService<User> searchService = new UserSearchService(userService);
+        
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser("Mr Admin", "admin@mail.com", UserRole.ADMIN);
 
         // Act
-        List<User> actual = searchService.getByName("KAL");
+        List<User> actual = SearchService.getByName(userService, "KAL");
 
         // Assert
         assertEquals(1, actual.size());
@@ -49,11 +48,11 @@ public class UserSearchServiceTest {
     void getByNameShouldReturnEmptyListWhenNoMatch() {
         // Arrange
         UserService userService = new UserService(new InMemoryUserRepository());
-        SearchService<User> searchService = new UserSearchService(userService);
+        
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
 
         // Act
-        List<User> actual = searchService.getByName("xyz");
+        List<User> actual = SearchService.getByName(userService, "xyz");
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -63,26 +62,26 @@ public class UserSearchServiceTest {
     void getByNameShouldReturnEmptyListWhenNameIsNullOrBlank() {
         // Arrange
         UserService userService = new UserService(new InMemoryUserRepository());
-        SearchService<User> searchService = new UserSearchService(userService);
+        
         userService.createUser("Mr Admin", "admin@mail.com", UserRole.ADMIN);
 
         // Act & Assert
-        assertTrue(searchService.getByName(null).isEmpty());
-        assertTrue(searchService.getByName("").isEmpty());
-        assertTrue(searchService.getByName(" ").isEmpty());
+        assertTrue(SearchService.getByName(userService, null).isEmpty());
+        assertTrue(SearchService.getByName(userService, "").isEmpty());
+        assertTrue(SearchService.getByName(userService, " ").isEmpty());
     }
 
     @Test
     void shouldGetUsersByRole() {
         // Arrange
         UserService userService = new UserService(new InMemoryUserRepository());
-        SearchService<User> searchService = new UserSearchService(userService);
+        
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser("Mr Admin", "admin@mail.com", UserRole.ADMIN);
         userService.createUser("Mr Leader", "leader@mail.com", UserRole.LEADER);
 
         // Act
-        List<User> actual = searchService.getByCategory("ADMIN");
+        List<User> actual = SearchService.getByCategory(userService, "ADMIN");
 
         // Assert
         assertEquals(1, actual.size());
@@ -93,12 +92,12 @@ public class UserSearchServiceTest {
     void getByCategoryShouldMatchPartOfRoleAndIgnoreCase() {
         // Arrange
         UserService userService = new UserService(new InMemoryUserRepository());
-        SearchService<User> searchService = new UserSearchService(userService);
+        
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser("Mr Leader", "leader@mail.com", UserRole.LEADER);
 
         // Act
-        List<User> actual = searchService.getByCategory("lead");
+        List<User> actual = SearchService.getByCategory(userService, "lead");
 
         // Assert
         assertEquals(1, actual.size());
@@ -109,12 +108,12 @@ public class UserSearchServiceTest {
     void getByCategoryShouldReturnEmptyListWhenRoleIsNullOrBlank() {
         // Arrange
         UserService userService = new UserService(new InMemoryUserRepository());
-        SearchService<User> searchService = new UserSearchService(userService);
+        
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
 
         // Act & Assert
-        assertTrue(searchService.getByCategory(null).isEmpty());
-        assertTrue(searchService.getByCategory("").isEmpty());
-        assertTrue(searchService.getByCategory(" ").isEmpty());
+        assertTrue(SearchService.getByCategory(userService, null).isEmpty());
+        assertTrue(SearchService.getByCategory(userService, "").isEmpty());
+        assertTrue(SearchService.getByCategory(userService, " ").isEmpty());
     }
 }

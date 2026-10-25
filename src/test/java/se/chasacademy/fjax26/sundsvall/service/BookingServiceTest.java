@@ -67,16 +67,16 @@ class BookingServiceTest {
         assertEquals(BookingStatus.PENDING, returned.status());
         assertEquals(bookingDate(), returned.bookingDate());
         assertEquals(dueDate(), returned.dueDate());
-        assertEquals(1, service.getAllBookings().size());
+        assertEquals(1, service.getAll().size());
     }
 
     @Test
-    void getAllBookingsShouldReturnEmptyListWhenNoBookingsExist() {
+    void getAllBookingsShouldReturnEmptyListWhenNoExist() {
         // Arrange
         BookingService service = createService();
 
         // Act
-        var bookings = service.getAllBookings();
+        var bookings = service.getAll();
 
         // Assert
         assertTrue(bookings.isEmpty());
@@ -91,7 +91,7 @@ class BookingServiceTest {
                 createEquipment(), createUser(), bookingDate(), dueDate()
         );
 
-        Booking saved = service.getAllBookings().get(0);
+        Booking saved = service.getAll().get(0);
 
         // Act
         Booking canceled = service.cancelBooking(saved.id());
@@ -100,7 +100,7 @@ class BookingServiceTest {
         assertEquals(BookingStatus.CANCELED, canceled.status());
         assertEquals(saved.id(), canceled.id());
         assertEquals(BookingStatus.CANCELED,
-                service.getAllBookings().get(0).status());
+                service.getAll().get(0).status());
     }
 
     @Test
@@ -124,7 +124,7 @@ class BookingServiceTest {
                 createEquipment(), createUser(), bookingDate(), dueDate()
         );
 
-        Booking saved = service.getAllBookings().get(0);
+        Booking saved = service.getAll().get(0);
         service.returnBooking(saved.id());
 
         // Act & Assert
@@ -143,7 +143,7 @@ class BookingServiceTest {
                 createEquipment(), createUser(), bookingDate(), dueDate()
         );
 
-        Booking saved = service.getAllBookings().get(0);
+        Booking saved = service.getAll().get(0);
 
         // Act
         Booking returned = service.returnBooking(saved.id());
@@ -152,7 +152,7 @@ class BookingServiceTest {
         assertEquals(BookingStatus.RETURNED, returned.status());
         assertEquals(saved.id(), returned.id());
         assertEquals(BookingStatus.RETURNED,
-                service.getAllBookings().get(0).status());
+                service.getAll().get(0).status());
     }
 
     @Test
@@ -176,7 +176,7 @@ class BookingServiceTest {
                 createEquipment(), createUser(), bookingDate(), dueDate()
         );
 
-        Booking saved = service.getAllBookings().get(0);
+        Booking saved = service.getAll().get(0);
 
         // Act
         String description = service.getBookingDescription(saved.id());
@@ -200,7 +200,7 @@ class BookingServiceTest {
         );
     }
     @Test
-    void getAllBookingsShouldReturnAllSavedBookings() {
+    void getAllBookingsShouldReturnAllSaved() {
         // Arrange
         BookingService service = createService();
 
@@ -213,7 +213,7 @@ class BookingServiceTest {
         );
 
         // Act
-        var bookings = service.getAllBookings();
+        var bookings = service.getAll();
 
         // Assert
         assertEquals(2, bookings.size());
@@ -227,7 +227,7 @@ class BookingServiceTest {
                 createEquipment(), createUser(), bookingDate(), dueDate()
         );
 
-        Booking original = service.getAllBookings().get(0);
+        Booking original = service.getAll().get(0);
 
         // Act
         Booking returned = service.returnBooking(original.id());

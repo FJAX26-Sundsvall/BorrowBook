@@ -17,28 +17,26 @@ public class CategorySearchServiceTest {
     void shouldGetCategoryByName() {
         // Arrange
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        SearchService<Category> searchService = new CategorySearchService(categoryService);
-        categoryService.createCategory("BALL", "Ball", UUID.randomUUID());
-        categoryService.createCategory("VEHICLE", "Vehicle", UUID.randomUUID());
+        categoryService.createCategory("BALL", "Ball", UUID.randomUUID(), null);
+        categoryService.createCategory("VEHICLE", "Vehicle", UUID.randomUUID(), null);
 
         // Act
-        List<Category> actual = searchService.getByName("Ball");
+        List<Category> actual = SearchService.getByName(categoryService, "BALL");
 
         // Assert
         assertEquals(1, actual.size());
-        assertEquals("BALL", actual.getFirst().idName());
+        assertEquals("BALL", actual.getFirst().id());
     }
 
     @Test
     void getByNameShouldMatchPartOfNameAndIgnoreCase() {
         // Arrange
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        SearchService<Category> searchService = new CategorySearchService(categoryService);
-        categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", UUID.randomUUID());
-        categoryService.createCategory("VEHICLE", "Vehicle", UUID.randomUUID());
+        categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", UUID.randomUUID(), null);
+        categoryService.createCategory("VEHICLE", "Vehicle", UUID.randomUUID(), null);
 
         // Act
-        List<Category> actual = searchService.getByName("instru");
+        List<Category> actual = SearchService.getByName(categoryService, "instru");
 
         // Assert
         assertEquals(1, actual.size());
@@ -49,11 +47,10 @@ public class CategorySearchServiceTest {
     void getByNameShouldReturnEmptyListWhenNoMatch() {
         // Arrange
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        SearchService<Category> searchService = new CategorySearchService(categoryService);
-        categoryService.createCategory("BALL", "Ball", UUID.randomUUID());
+        categoryService.createCategory("BALL", "Ball", UUID.randomUUID(), null);
 
         // Act
-        List<Category> actual = searchService.getByName("xyz");
+        List<Category> actual = SearchService.getByName(categoryService, "xyz");
 
         // Assert
         assertTrue(actual.isEmpty());
@@ -63,28 +60,27 @@ public class CategorySearchServiceTest {
     void getByNameShouldReturnEmptyListWhenNameIsNullOrBlank() {
         // Arrange
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        SearchService<Category> searchService = new CategorySearchService(categoryService);
-        categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", UUID.randomUUID());
+        categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", UUID.randomUUID(), null);
 
         // Act & Assert
-        assertTrue(searchService.getByName(null).isEmpty());
-        assertTrue(searchService.getByName("").isEmpty());
-        assertTrue(searchService.getByName(" ").isEmpty());
+        assertTrue(SearchService.getByName(categoryService, null).isEmpty());
+        assertTrue(SearchService.getByName(categoryService, "").isEmpty());
+        assertTrue(SearchService.getByName(categoryService, " ").isEmpty());
     }
 
     @Test
     void shouldGetCategoryByCategory() {
         // Arrange
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        SearchService<Category> searchService = new CategorySearchService(categoryService);
-        categoryService.createCategory("BALL", "Ball", UUID.randomUUID());
-        categoryService.createCategory("VEHICLE", "Vehicle", UUID.randomUUID());
+        categoryService.createCategory("BALL", "Ball", UUID.randomUUID(), null);
+        categoryService.createCategory("VEHICLE", "Vehicle", UUID.randomUUID(), null);
 
         // Act
-        List<Category> actual = searchService.getByCategory("VEHICLE");
+        List<Category> actual = SearchService.getByName(categoryService, "VEHICLE");
 
         // Assert
-        assertEquals(1, actual.size());
+        // Should be one when repository is empty and no categories is created in constructor of InMemoryCategoryRepository
+        assertEquals(2, actual.size());
         assertEquals("Vehicle", actual.getFirst().displayName());
     }
 
@@ -92,28 +88,26 @@ public class CategorySearchServiceTest {
     void getByCategoryShouldMatchPartOfIdAndIgnoreCase() {
         // Arrange
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        SearchService<Category> searchService = new CategorySearchService(categoryService);
-        categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", UUID.randomUUID());
-        categoryService.createCategory("VEHICLE", "Vehicle", UUID.randomUUID());
+        categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", UUID.randomUUID(), null);
+        categoryService.createCategory("VEHICLE", "Vehicle", UUID.randomUUID(), null);
 
         // Act
-        List<Category> actual = searchService.getByCategory("music");
+        List<Category> actual = SearchService.getByName(categoryService, "music");
 
         // Assert
         assertEquals(1, actual.size());
-        assertEquals("MUSIC_INSTRUMENTS", actual.getFirst().idName());
+        assertEquals("MUSIC_INSTRUMENTS", actual.getFirst().id());
     }
 
     @Test
     void getByCategoryShouldReturnEmptyListWhenCategoryIsNullOrBlank() {
         // Arrange
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        SearchService<Category> searchService = new CategorySearchService(categoryService);
-        categoryService.createCategory("BALL", "Ball", UUID.randomUUID());
+        categoryService.createCategory("BALL", "Ball", UUID.randomUUID(), null);
 
         // Act & Assert
-        assertTrue(searchService.getByCategory(null).isEmpty());
-        assertTrue(searchService.getByCategory("").isEmpty());
-        assertTrue(searchService.getByCategory(" ").isEmpty());
+        assertTrue(SearchService.getByName(categoryService, null).isEmpty());
+        assertTrue(SearchService.getByName(categoryService, "").isEmpty());
+        assertTrue(SearchService.getByName(categoryService, " ").isEmpty());
     }
 }

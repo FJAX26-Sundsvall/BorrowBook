@@ -12,7 +12,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
-public class BookingService {
+public class BookingService implements Service<Booking> {
 
     //BookingRepository repository = new InMemoryBookingRepository();
     private final BookingRepository repository;
@@ -81,7 +81,8 @@ public class BookingService {
         return repository.save(updatedBooking);
     }
 
-    public List<Booking> getAllBookings() {
+    @Override
+    public List<Booking> getAll() {
         return repository.findAll().stream().toList();
     }
 
