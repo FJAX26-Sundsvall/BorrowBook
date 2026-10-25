@@ -20,6 +20,9 @@ public class BookingService {
         int maxActive = user.getRole().getMaxActiveBookings();
         long activeBookings = repository.countActiveLoansByCustomerId(user.getId());
 
+        if (!equipment.isAvailable()) {
+            throw new IllegalStateException(equipment.getName() + " is not available for booking");
+        }
         if (activeBookings >= maxActive) {
             throw new IllegalStateException(
                     user.getRole() + "s can only have " + maxActive + " active bookings");

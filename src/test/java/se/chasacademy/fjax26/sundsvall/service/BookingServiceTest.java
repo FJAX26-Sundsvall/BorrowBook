@@ -12,9 +12,12 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
 
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 class BookingServiceTest {
     private final BookingRepository repository = new InMemoryBookingRepository();
@@ -386,6 +389,224 @@ class BookingServiceTest {
         assertThrows(IllegalStateException.class, () -> {
             service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
         });
+    }
+
+    @Test
+    void unavailableEquipmentShouldNotBeBookable() {
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        equipment.setAvailable(false);
+        User member = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+
+        // Act & Assert
+        assertThrows(IllegalStateException.class, () -> {
+            service.createBooking(equipment, member, bookingDate(), dueDate());
+        });
+    }
+
+    @Test
+    void returnedBookingShouldNotBlockNewBookingForSamePeriod() {
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+        User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
+
+        Booking bengtsBooking = service.createBooking(equipment, bengt, bookingDate(), dueDate());
+        service.returnBooking(bengtsBooking.id());
+
+        // Act
+        Booking jannesBooking = service.createBooking(equipment, janne, bookingDate(), dueDate());
+
+        // Assert
+        assertNotNull(jannesBooking);
+        assertEquals(2, service.getAllBookings().size());
+    }
+
+    @Test
+    void bookingShouldBeAllowedToStartExactlyWhenPreviousBookingEnds() {
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+        User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
+        service.createBooking(equipment, bengt, bookingDate(), dueDate());
+
+        // Act
+        Booking jannesBooking = service.createBooking(
+                equipment, janne, dueDate(), dueDate().plusDays(2));
+
+        // Assert
+        assertNotNull(jannesBooking);
+        assertEquals(2, service.getAllBookings().size());
+    }
+
+
+    ///--------------------------------------------------------------------------------------------
+    ///Mockito tests for BookingService
+    @Test
+    void createBookingShouldSaveBookingInRepository() {
+        // Arrange
+        BookingRepository repository = mock(BookingRepository.class);
+        BookingService service = new BookingService(repository);
+
+        UUID bookingId = UUID.randomUUID();
+        when(repository.generateRandomId()).thenReturn(bookingId);
+
+        Equipment equipment = new Equipment(
+                UUID.randomUUID(), "Fotboll", "Round ball", "BALL"
+        );
+
+        User user = new User(
+                UUID.randomUUID(), "Ahmet",
+                "ahmet@example.com", UserRole.MEMBER
+        );
+
+        LocalDateTime start = LocalDateTime.of(2026, 10, 20, 10, 0);
+        LocalDateTime end = LocalDateTime.of(2026, 10, 22, 10, 0);
+
+        when(repository.save(any(Booking.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        Booking result = service.createBooking(equipment, user, start, end);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(bookingId, result.id());
+        assertEquals(equipment.getId(), result.itemId());
+        assertEquals(user.getId(), result.customerId());
+
+        verify(repository).save(result);
+    }
+
+    @Test
+    void cancelBookingShouldSaveBookingWithCanceledStatus() {
+        // Arrange
+        BookingRepository repository = mock(BookingRepository.class);
+        BookingService service = new BookingService(repository);
+
+        UUID bookingId = UUID.randomUUID();
+
+        Booking original = new Booking(
+                bookingId,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                LocalDateTime.of(2026, 10, 20, 10, 0),
+                LocalDateTime.of(2026, 10, 22, 10, 0)
+        );
+
+        when(repository.findById(bookingId))
+                .thenReturn(java.util.Optional.of(original));
+
+        when(repository.save(any(Booking.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        Booking result = service.cancelBooking(bookingId);
+
+        // Assert
+        assertEquals(BookingStatus.CANCELED, result.status());
+        assertEquals(bookingId, result.id());
+
+        verify(repository).findById(bookingId);
+        verify(repository).save(result);
+    }
+
+    @Test
+    void returnBookingShouldSaveBookingWithReturnedStatus() {
+        // Arrange
+        BookingRepository repository = mock(BookingRepository.class);
+        BookingService service = new BookingService(repository);
+
+        UUID bookingId = UUID.randomUUID();
+
+        Booking original = new Booking(
+                bookingId,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                LocalDateTime.of(2026, 10, 20, 10, 0),
+                LocalDateTime.of(2026, 10, 22, 10, 0)
+        );
+
+        when(repository.findById(bookingId))
+                .thenReturn(java.util.Optional.of(original));
+
+        when(repository.save(any(Booking.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        Booking result = service.returnBooking(bookingId);
+
+        // Assert
+        assertEquals(BookingStatus.RETURNED, result.status());
+        assertEquals(bookingId, result.id());
+
+        verify(repository).findById(bookingId);
+        verify(repository).save(result);
+    }
+
+    @Test
+    void getBookingDescriptionShouldReturnCorrectDescription() {
+        // Arrange
+        BookingRepository repository = mock(BookingRepository.class);
+        BookingService service = new BookingService(repository);
+
+        UUID bookingId = UUID.randomUUID();
+
+        Booking booking = new Booking(
+                bookingId,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                LocalDateTime.of(2026, 10, 20, 10, 0),
+                LocalDateTime.of(2026, 10, 22, 10, 0)
+        );
+
+        when(repository.findById(bookingId))
+                .thenReturn(java.util.Optional.of(booking));
+
+        // Act
+        String description = service.getBookingDescription(bookingId);
+
+        // Assert
+        assertTrue(description.contains(bookingId.toString()));
+        assertTrue(description.contains("2026-10-20T10:00"));
+        assertTrue(description.contains("2026-10-22T10:00"));
+        assertTrue(description.contains("PENDING"));
+
+        verify(repository).findById(bookingId);
+        verify(repository, never()).save(any(Booking.class));
+    }
+
+    @Test
+    void cancelBookingShouldNotSaveWhenBookingIsAlreadyReturned() {
+        // Arrange
+        BookingRepository repository = mock(BookingRepository.class);
+        BookingService service = new BookingService(repository);
+
+        UUID bookingId = UUID.randomUUID();
+
+        Booking returnedBooking = new Booking(
+                bookingId,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                LocalDateTime.of(2026, 10, 20, 10, 0),
+                LocalDateTime.of(2026, 10, 27, 10, 0)
+        ).withStatus(BookingStatus.RETURNED);
+
+        when(repository.findById(bookingId))
+                .thenReturn(Optional.of(returnedBooking));
+
+        // Act & Assert
+        assertThrows(
+                IllegalStateException.class,
+                () -> service.cancelBooking(bookingId)
+        );
+
+        // Verify
+        verify(repository).findById(bookingId);
+        verify(repository, never()).save(any(Booking.class));
     }
 
 }
