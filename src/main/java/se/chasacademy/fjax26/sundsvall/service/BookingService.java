@@ -16,13 +16,16 @@ public class BookingService {
 
     //BookingRepository repository = new InMemoryBookingRepository();
     private final BookingRepository repository;
+    private final ActivityService activityService;
 
     public BookingService() {
-        this(new InMemoryBookingRepository());
+        //this(new InMemoryBookingRepository());
+        this(new InMemoryBookingRepository(), null);
     }
 
-    public BookingService(BookingRepository repository) {
+    public BookingService(BookingRepository repository, ActivityService activityService) {
         this.repository = repository;
+        this.activityService = activityService;
     }
 
     public Booking createBooking(Equipment equipment, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
@@ -36,7 +39,16 @@ public class BookingService {
                 dueDate
         );
 
-        return repository.save(booking);
+        Booking savedBooking = repository.save(booking);
+
+        if (activityService != null) {
+            activityService.logActivity(
+                    "BOOKING_CREATED",
+                    "En bokning skapades: " + savedBooking.id()
+            );
+        }
+
+        return savedBooking;
     }
 
 
@@ -69,7 +81,14 @@ public class BookingService {
 
         Booking updatedBooking = booking.withStatus(BookingStatus.CANCELED);
 
-        return repository.save(updatedBooking);
+        Booking savedBooking = repository.save(updatedBooking);
+
+        activityService.logActivity(
+                "BOOKING_CANCELED",
+                "En bokning avbröts: " + savedBooking.id()
+        );
+
+        return savedBooking;
     }
 
     public Booking returnBooking(UUID bookingId) {
@@ -78,7 +97,14 @@ public class BookingService {
 
         Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
 
-        return repository.save(updatedBooking);
+        Booking savedBooking = repository.save(updatedBooking);
+
+        activityService.logActivity(
+                "BOOKING_RETURNED",
+                "En bokning återlämnades: " + savedBooking.id()
+        );
+
+        return savedBooking;
     }
 
     public List<Booking> getAllBookings() {
