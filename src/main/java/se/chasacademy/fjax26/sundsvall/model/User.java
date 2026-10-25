@@ -2,7 +2,7 @@ package se.chasacademy.fjax26.sundsvall.model;
 
 import java.util.UUID;
 
-public class User implements SearchableByName, SearchableByCategory {
+public class User implements SearchableByName, SearchableByRole {
 
     private final UUID id;
     private String name;
@@ -31,8 +31,4 @@ public class User implements SearchableByName, SearchableByCategory {
         return String.format("User: %s\n\tContact info: %s\n\tRole: %s", name, contactInfo, role);
     }
 
-    @Override
-    public String getCategory() {
-        return getRole().toString();
-    }
 }

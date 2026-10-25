@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class InMemoryUserRepository implements UserRepository {
-    Map<UUID, User> users = new HashMap<>();
+    private final Map<UUID, User> users = new HashMap<>();
 
     public User getUserById(UUID id) {
         return users.get(id);

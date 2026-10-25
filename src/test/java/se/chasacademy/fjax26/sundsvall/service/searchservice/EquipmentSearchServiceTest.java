@@ -1,6 +1,5 @@
 package se.chasacademy.fjax26.sundsvall.service.searchservice;
 
-import net.bytebuddy.matcher.FilterableList;
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;

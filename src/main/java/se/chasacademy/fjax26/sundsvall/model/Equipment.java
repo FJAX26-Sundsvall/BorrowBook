@@ -1,6 +1,5 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;

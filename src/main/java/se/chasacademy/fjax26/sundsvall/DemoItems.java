@@ -10,9 +10,9 @@ import se.chasacademy.fjax26.sundsvall.service.UserService;
 import java.util.Map;
 
 public class DemoItems {
-    EquipmentService equipmentService;
-    CategoryService categoryService;
-    UserService userService;
+    private final EquipmentService equipmentService;
+    private final CategoryService categoryService;
+    private final UserService userService;
 
 
     public DemoItems(EquipmentService equipmentService,
