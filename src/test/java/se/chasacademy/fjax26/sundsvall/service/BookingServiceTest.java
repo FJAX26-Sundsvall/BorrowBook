@@ -24,7 +24,10 @@ class BookingServiceTest {
                 UUID.randomUUID(),
                 "Fotboll",
                 "En vanlig fotboll",
-                "BALL"
+                "BALL",
+                null,
+                null,
+                null
         );
     }
 

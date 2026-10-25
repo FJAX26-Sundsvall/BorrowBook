@@ -1,21 +1,71 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
+import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class EquipmentService {
 
     private final EquipmentRepository repository;
+    private final CategoryService categoryService;
 
-    public EquipmentService(EquipmentRepository repository) {
+    public EquipmentService(EquipmentRepository repository, CategoryService categoryService) {
         this.repository = repository;
+        this.categoryService = categoryService;
     }
 
-    public Equipment createEquipment(String name, String description, String categoryId) {
-        Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId);
+
+    /// Creates and persists a new Equipment instance after validating its attributes against the category rules.
+    ///
+    /// The validation process runs in three steps:
+    /// 1. Verifies that the category exists via CategoryService.
+    /// 2. Rejects any unpermitted attributes not defined in the category's allowed attributes.
+    /// 3. Ensures all required attributes are present and that all provided values match their expected data types.
+    ///
+    /// @param name Name of the equipment (e.g., "Snowshovel Automatical 3000").
+    /// @param description Free-text description providing details about condition, usage, or extra context.
+    /// @param categoryId ID of the target category governing the allowed attributes.
+    /// @param manufacturer Brand or manufacturer name (e.g., "Makita", "Salomon"). Optional / can be null.
+    /// @param supplier Retailer or point of purchase (e.g., "Biltema", "Ahlsell"). Optional / can be null.
+    /// @param attributes Key-value map holding concrete attribute values (e.g., `{"length_cm": 180, "size": 43}`).
+    ///                   Can be empty or null if the category has no required attributes.
+    /// @return The saved Equipment instance with a generated unique ID.
+    /// @throws IllegalArgumentException if the category is not found, if unknown attributes are supplied,
+    ///                                  if a required attribute is missing, or if an attribute value has the wrong type.
+
+    public Equipment createEquipment(String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
+        Category category = categoryService.getCategoryById(categoryId);
+        Map<String, Object> inputAttributes = attributes != null ? attributes : Map.of();
+        Map<String, AttributeDefinition> allowedDefinitions = category.allowedAttributes().stream()
+                .collect(Collectors.toMap(AttributeDefinition::name, def ->  def));
+
+        for (String key : inputAttributes.keySet()) {
+            if (!allowedDefinitions.containsKey(key)) {
+                throw new IllegalArgumentException("Illegal attribute: " + key + " on Category: " + category.id());
+            }
+        }
+
+        for (AttributeDefinition def : category.allowedAttributes()) {
+            Object value = inputAttributes.get(def.name());
+
+            if (def.required() && value == null) {
+                throw new IllegalArgumentException("Missing required attribute: " + def.name() + " on Category: " + category.id());
+            }
+
+            if (value != null && !def.type().isInstance(value)) {
+                throw new IllegalArgumentException("Attribute " + def.name() + " Must be of type " + def.type().getSimpleName());
+            }
+        }
+
+        Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId, manufacturer, supplier, inputAttributes);
         repository.saveEquipment(equipment);
         return equipment;
     }
@@ -24,11 +74,68 @@ public class EquipmentService {
         return repository.getAll();
     }
 
+    public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
+        List<Equipment> equipment = getAll();
+
+        return equipment.stream()
+                .filter(e -> e.getManufacturer().equalsIgnoreCase(manufacturer))
+                .toList();
+    }
+
     public Equipment getEquipmentById(UUID id) {
         return repository.getEquipmentById(id);
     }
 
     public void removeEquipment(UUID id) {
         repository.removeEquipment(id);
+    }
+
+
+    /// Marks the specified equipment as under maintenance (e.g. for inspection, repair, or cleaning).
+    public void markUnderMaintenance(UUID id) {
+        updateStatus(id, EquipmentStatus.MAINTENANCE);
+    }
+
+    /// Restores the specified equipment to available status, allowing it to be booked again.
+    public void markAsAvailable(UUID id) {
+        updateStatus(id, EquipmentStatus.AVAILABLE);
+    }
+
+    /// Marks the specified equipment as booked.
+    public void markAsBooked(UUID id) {
+        updateStatus(id, EquipmentStatus.BOOKED);
+    }
+
+    /// Permanently retires the specified equipment from service.
+    public void retireEquipment(UUID id) {
+        updateStatus(id, EquipmentStatus.RETIRED);
+    }
+
+    /// Internal helper method handling status updates and state transition validations.
+    ///
+    /// Ensures business invariants:
+    /// - Retired resources cannot be modified.
+    /// - Optional transition guards can be added here centrally without duplicating code.
+    ///
+    /// @param id        Unique identifier of the target equipment.
+    /// @param newStatus The target status to apply.
+    /// @throws IllegalArgumentException if id is invalid or newStatus is null.
+    /// @throws IllegalStateException    if attempting an invalid state transition.
+    private void updateStatus(UUID id, EquipmentStatus newStatus) {
+        Objects.requireNonNull(newStatus, "New status cannot be null");
+
+        Equipment equipment = getEquipmentById(id);
+        EquipmentStatus currentStatus = equipment.getStatus();
+
+        if (currentStatus == EquipmentStatus.RETIRED && newStatus != EquipmentStatus.RETIRED) {
+            throw new IllegalStateException("Cannot change status on retired product");
+        }
+
+        if (newStatus == EquipmentStatus.BOOKED && currentStatus != EquipmentStatus.AVAILABLE) {
+            throw new IllegalStateException("Cannot only book equipment with available status");
+        }
+
+        equipment.setStatus(newStatus);
+        repository.saveEquipment(equipment);
     }
 }

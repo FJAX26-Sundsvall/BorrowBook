@@ -1,31 +1,21 @@
 package se.chasacademy.fjax26.sundsvall;
 
-import se.chasacademy.fjax26.sundsvall.model.Category;
-import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.SearchService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
-import java.util.UUID;
+import java.util.Map;
 
 public class DemoItems {
     EquipmentService equipmentService;
     CategoryService categoryService;
     UserService userService;
-    SearchService<Equipment> equipmentSearchService;
-    SearchService<User> userSearchService;
-    SearchService<Category> categorySearchService;
 
     public DemoItems(EquipmentService equipmentService,
                      CategoryService categoryService,
-                     UserService userService,
-                     SearchService<Equipment> equipmentSearchService,
-                     SearchService<User> userSearchService,
-                     SearchService<Category> categorySearchService)
-    {
+                     UserService userService) {
 
         this.equipmentService = equipmentService;
         this.categoryService = categoryService;
@@ -37,14 +27,13 @@ public class DemoItems {
 
     public void demoItems() {
 
-        UUID fakeId = UUID.randomUUID();
-        UUID fakeId2 = UUID.randomUUID();
-        UUID fakeId3 = UUID.randomUUID();
+        // Moved and created temporary initial Categories inside InMemoryCategoryRepository: seedInitialCategories()
 
         categoryService.createCategory("BALL", "Ball", fakeId);
         categoryService.createCategory("VEHICLE", "Vehicle", fakeId2);
         categoryService.createCategory("MUSIC_INSTRUMENTS", "Music Instrument", fakeId3);
 
+        equipmentService.markUnderMaintenance(equipmentService.getEquipmentByName("Mazda").getFirst().getId());
         equipmentService.createEquipment("Fotboll", "rund", "BALL");
         equipmentService.createEquipment("Baseboll", "liten och hård", "BALL");
         equipmentService.createEquipment("Mazda", "Zoomzoom", "VEHICLE");
@@ -82,7 +71,7 @@ public class DemoItems {
         categorySearchService.getByName("Music Instrument")
                 .stream()
                 .findFirst()
-                .ifPresent(category -> categoryService.removeCategory(category.idName())
+                .ifPresent(category -> categoryService.removeCategory(category.id())
                 );
     }
 }
