@@ -14,36 +14,38 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
 
-    public void createCategory(String idName, String displayName, UUID createdBy, List<AttributeDefinition> attributes) {
-        categoryRepository.saveCategory(new Category(idName, displayName, createdBy, attributes));
+    public Category createCategory(String id, String displayName, UUID createdBy, List<AttributeDefinition> attributes) {
+        Category category = new Category(id, displayName, createdBy, attributes);
+        categoryRepository.saveCategory(category);
+        return category;
     }
 
     public List<Category> getCategories() {
         return categoryRepository.getCategories();
     }
 
-    public Category getCategoryById(String idName) {
+    public Category getCategoryById(String id) {
 
-        if (categoryRepository.findById(idName).isEmpty()) {
+        if (categoryRepository.findById(id).isEmpty()) {
             throw new IllegalArgumentException("Category not found");
         }
 
-        return categoryRepository.findById(idName).get();
+        return categoryRepository.findById(id).get();
     }
 
     public List<Category> getAll() {
         return categoryRepository.getCategories();
     }
 
-    public void removeCategory(String idName) {
-        categoryRepository.removeCategory(idName);
+    public void removeCategory(String id) {
+        categoryRepository.removeCategory(id);
     }
 
-    public List<Category> getCategoryByName(String idName) {
+    public List<Category> getCategoryByDisplayName(String displayName) {
         return categoryRepository.getCategories()
                 .stream()
                 .filter(category -> category.displayName()
-                        .equals(idName))
+                        .equals(displayName))
                 .toList();
     }
 

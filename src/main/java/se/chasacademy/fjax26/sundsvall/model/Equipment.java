@@ -1,5 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -24,8 +25,8 @@ public class Equipment {
         this.description = description;
         this.categoryId = categoryId;
         this.status = EquipmentStatus.AVAILABLE;
-        this.manufacturer = manufacturer != null ? manufacturer : "Unknown";
-        this.supplier = supplier != null ? supplier : "Unknown";
+        this.manufacturer = (manufacturer == null || manufacturer.isBlank()) ? "Unknown" : manufacturer;
+        this.supplier = (supplier == null || supplier.isBlank()) ? "Unknown" : supplier;
         this.attributes = attributes != null ? attributes : Map.of();
     }
 
@@ -60,4 +61,7 @@ public class Equipment {
     public boolean isAvailable() { return this.status == EquipmentStatus.AVAILABLE; }
 
     public String getManufacturer() { return manufacturer; }
+    public String getSupplier() { return supplier; }
+
+    public Map<String, Object> getAttributes() { return Map.copyOf(attributes); }
 }

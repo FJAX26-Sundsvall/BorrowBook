@@ -20,8 +20,8 @@ public class InMemoryCategoryRepository implements CategoryRepository {
     }
 
     @Override
-    public Optional<Category> findById(String idName) {
-        return Optional.ofNullable(categories.get(idName));
+    public Optional<Category> findById(String id) {
+        return Optional.ofNullable(categories.get(id));
     }
 
     @Override
@@ -30,13 +30,13 @@ public class InMemoryCategoryRepository implements CategoryRepository {
     }
 
     @Override
-    public boolean existsById(String idName) {
-        return categories.containsKey(idName);
+    public boolean existsById(String id) {
+        return categories.containsKey(id);
     }
 
     @Override
-    public boolean removeCategory(String idName) {
-        return (categories.remove(idName) != null);
+    public boolean removeCategory(String id) {
+        return (categories.remove(id) != null);
     }
 
 

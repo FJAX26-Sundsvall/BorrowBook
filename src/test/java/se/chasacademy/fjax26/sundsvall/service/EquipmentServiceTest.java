@@ -1,13 +1,19 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
+import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
+import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
+import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -182,5 +188,197 @@ public class EquipmentServiceTest {
          assertEquals(2, actual.size());
      }
 
+    @Test
+    void shouldCreateEquipmentWithValidAttributeDefinitions() {
+        // Arrange
+        EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
 
+        List<AttributeDefinition> defs = List.of(
+                new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, true),
+                new AttributeDefinition("transmission", "Transmission", String.class, true)
+        );
+        Category motoCategory = categoryService.createCategory("MOTO", "Motorcycle", UUID.randomUUID(), defs);
+
+        // Act
+        Equipment equipment = equipmentService.createEquipment(
+                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                "Yamaha", "Yamaha Center",
+                Map.of("engine_cc", 599, "transmission", "6-speed manual"));
+
+        // Assert
+        assertEquals("engine_cc", motoCategory.allowedAttributes().getFirst().name());
+        assertEquals(599, equipment.getAttributes().get("engine_cc"));
+        assertEquals("6-speed manual", equipment.getAttributes().get("transmission"));
+    }
+
+    @Test
+    void createEquipmentWithMissingRequiredAttributeShouldThrow() {
+        // Arrange
+        EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+
+        List<AttributeDefinition> defs = List.of(
+                new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, true),
+                new AttributeDefinition("transmission", "Transmission", String.class, true)
+        );
+        categoryService.createCategory("MOTO", "Motorcycle", UUID.randomUUID(), defs);
+
+        // Act & Assert: Missing Required attribute: `transmission` is required(true) in definition
+        assertThrows(IllegalArgumentException.class, () ->
+                equipmentService.createEquipment(
+                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                "Yamaha", "Yamaha Center",
+                Map.of("engine_cc", 599
+                )));
+    }
+
+    @Test
+    void shouldCreateEquipmentWithoutNonRequiredAttribute() {
+        // Arrange
+        EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+
+        List<AttributeDefinition> defs = List.of(
+                new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
+                new AttributeDefinition("transmission", "Transmission", String.class, false)
+        );
+        categoryService.createCategory("MOTO", "Motorcycle", UUID.randomUUID(), defs);
+
+        // Act & Assert: No attributes required, both false.
+        assertDoesNotThrow(() -> equipmentService.createEquipment(
+                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                "Yamaha", "Yamaha Center",
+                Map.of()
+        ));
+        assertDoesNotThrow(() -> equipmentService.createEquipment(
+                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                "Yamaha", "Yamaha Center",
+                null
+        ));
+    }
+
+    @Test
+    void shouldCreateEquipmentWithEmptyOrNullManufacturerAndSupplier() {
+        // Arrange
+        EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+
+        List<AttributeDefinition> defs = List.of(
+                new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
+                new AttributeDefinition("transmission", "Transmission", String.class, false)
+        );
+        categoryService.createCategory("MOTO", "Motorcycle", UUID.randomUUID(), defs);
+
+        // Act
+        Equipment yamaha = equipmentService.createEquipment(
+                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                "Yamaha", "",
+                Map.of()
+        );
+        Equipment bmw = equipmentService.createEquipment(
+                "BMW S1000RR", "BMW bajk", "MOTO",
+                "", null,
+                Map.of()
+        );
+
+        // Assert
+        assertEquals("Yamaha", yamaha.getManufacturer());
+        assertEquals("Unknown", yamaha.getSupplier());
+        assertEquals("Unknown", bmw.getManufacturer());
+        assertEquals("Unknown", bmw.getSupplier());
+    }
+
+    @Test
+    void markAsBookedShouldChangeEquipmentStatusToBooked() {
+        // Arrange
+        EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+
+        List<AttributeDefinition> defs = List.of(
+                new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
+                new AttributeDefinition("transmission", "Transmission", String.class, false)
+        );
+        categoryService.createCategory("MOTO", "Motorcycle", UUID.randomUUID(), defs);
+        Equipment yamaha = equipmentService.createEquipment(
+                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                "Yamaha", "",
+                Map.of()
+        );
+        assertEquals(EquipmentStatus.AVAILABLE, yamaha.getStatus());
+
+        // Act
+        equipmentService.markAsBooked(yamaha.getId());
+
+        // Assert
+        assertEquals(EquipmentStatus.BOOKED, yamaha.getStatus());
+    }
+
+    @Test
+    void markAsBookedWhenUnderMaintenanceShouldThrow() {
+        // Arrange
+        EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+
+        List<AttributeDefinition> defs = List.of(
+                new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
+                new AttributeDefinition("transmission", "Transmission", String.class, false)
+        );
+        categoryService.createCategory("MOTO", "Motorcycle", UUID.randomUUID(), defs);
+        Equipment yamaha = equipmentService.createEquipment(
+                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                "Yamaha", "",
+                Map.of()
+        );
+        equipmentService.markUnderMaintenance(yamaha.getId());
+        assertEquals(EquipmentStatus.MAINTENANCE, yamaha.getStatus());
+
+        // Act & Assert
+        assertThrows(IllegalStateException.class, () ->
+                equipmentService.markAsBooked(yamaha.getId())
+                );
+    }
+
+    @Test
+    void retiredEquipmentShouldBeUnableToHaveStatusChanged() {
+        // Arrange
+        EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+
+        List<AttributeDefinition> defs = List.of(
+                new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
+                new AttributeDefinition("transmission", "Transmission", String.class, false)
+        );
+        categoryService.createCategory("MOTO", "Motorcycle", UUID.randomUUID(), defs);
+        Equipment yamaha = equipmentService.createEquipment(
+                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                "Yamaha", "",
+                Map.of()
+        );
+        equipmentService.retireEquipment(yamaha.getId());
+        assertEquals(EquipmentStatus.RETIRED, yamaha.getStatus());
+
+        // Act & Assert
+        assertThrows(IllegalStateException.class, () ->
+                equipmentService.markUnderMaintenance(yamaha.getId()));
+        assertThrows(IllegalStateException.class, () ->
+                equipmentService.markAsBooked(yamaha.getId()));
+        assertThrows(IllegalStateException.class, () ->
+                equipmentService.markAsAvailable(yamaha.getId()));
+
+    }
 }

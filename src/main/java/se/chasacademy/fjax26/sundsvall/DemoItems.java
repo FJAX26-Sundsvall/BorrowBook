@@ -1,14 +1,11 @@
 package se.chasacademy.fjax26.sundsvall;
 
-import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
-import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 public class DemoItems {
     EquipmentService equipmentService;
@@ -60,7 +57,7 @@ public class DemoItems {
                 .ifPresent(user -> userService.removeUser(user.getId())
                 );
 
-        categoryService.getCategoryByName("Music Instrument")
+        categoryService.getCategoryByDisplayName("Music Instruments")
                 .stream()
                 .findFirst()
                 .ifPresent(category -> categoryService.removeCategory(category.id())
