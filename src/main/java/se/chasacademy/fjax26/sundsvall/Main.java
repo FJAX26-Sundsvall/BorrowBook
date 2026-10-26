@@ -7,9 +7,9 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
-import se.chasacademy.fjax26.sundsvall.service.CategoryService;
-import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
-import se.chasacademy.fjax26.sundsvall.service.UserService;
+import se.chasacademy.fjax26.sundsvall.service.*;
+import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
 
 public class Main {
 
@@ -20,24 +20,25 @@ public class Main {
 
         CategoryService categoryService = new CategoryService(categoryRepository);
         UserService userService = new UserService(userRepository);
+        BookingRepository bookingRepository = new InMemoryBookingRepository();
 
+        EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository);
+        BookingService bookingService = new BookingService(bookingRepository);
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
 
         DemoItems demoItems = new DemoItems(
                 equipmentService,
                 categoryService,
-                userService);
+                userService,
+                bookingService);
 
         demoItems.demoItems();
-        PrintOutAllThroughServicesFromRepositories.printOutAll(equipmentService, userService, categoryService);
 
-        demoItems.removeSome();
-        PrintOutAllThroughServicesFromRepositories.printOutAll(equipmentService, userService, categoryService);
-
-        IO.println("\nGet equipment by category:");
-        equipmentService.getEquipmentByCategory("BALL").forEach(IO::println);
-        equipmentService.getEquipmentByCategory("VEHICLE").forEach(IO::println);
-        equipmentService.getEquipmentByCategory("MUSIC_INSTRUMENTS").forEach(IO::println);
+        PrintOutAllThroughServicesFromRepositories.printOutAll(
+                equipmentService,
+                userService,
+                categoryService,
+                statisticsService
+        );
     }
-
 }

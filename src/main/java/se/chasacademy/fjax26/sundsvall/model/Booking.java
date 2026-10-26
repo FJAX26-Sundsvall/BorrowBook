@@ -33,6 +33,4 @@ public record Booking(
             throw new IllegalArgumentException("BookingDate cannot be after dueDate");
         }
     }
-
-
 }
