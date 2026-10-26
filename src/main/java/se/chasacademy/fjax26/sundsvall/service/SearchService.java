@@ -9,6 +9,8 @@ import java.util.Locale;
 
 public class SearchService {
 
+    private SearchService() {}
+
     public static <T extends SearchableByName> List<T> getByName(Service<T> service, String name) {
         if (name == null || name.isBlank()) {
             return List.of();
