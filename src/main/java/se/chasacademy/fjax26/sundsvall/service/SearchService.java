@@ -46,13 +46,13 @@ public class SearchService {
             return List.of();
         }
 
-        String categoryLowerCase = roleString.toLowerCase(Locale.ROOT);
+        String roleStringLowerCase = roleString.toLowerCase(Locale.ROOT);
         return service.getAll()
                 .stream()
                 .filter(t -> t.getRole()
                         .toString()
                         .toLowerCase(Locale.ROOT)
-                        .contains(categoryLowerCase))
+                        .contains(roleStringLowerCase))
                 .toList();
     }
 }
