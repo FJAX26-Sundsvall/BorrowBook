@@ -7,8 +7,7 @@ import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
-import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
+import se.chasacademy.fjax26.sundsvall.repository.*;
 
 
 import java.time.LocalDateTime;
@@ -399,8 +398,15 @@ class BookingServiceTest {
         // Arrange
         BookingService service = createService();
         Equipment equipment = createEquipment();
-        equipment.setAvailable(false);
+        EquipmentRepository eqRepo = new InMemoryEquipmentRepository();
+        CategoryRepository categoryRepo = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepo);
+        EquipmentService equipmentService = new EquipmentService(eqRepo, categoryService);
         User member = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+
+        //Act
+        eqRepo.saveEquipment(equipment);
+        equipmentService.markAsBooked(equipment.getId());
 
         // Act & Assert
         assertThrows(IllegalStateException.class, () -> {
@@ -458,7 +464,7 @@ class BookingServiceTest {
         when(repository.generateRandomId()).thenReturn(bookingId);
 
         Equipment equipment = new Equipment(
-                UUID.randomUUID(), "Fotboll", "Round ball", "BALL"
+                UUID.randomUUID(), "Fotboll", "Round ball", "BALL", null, null, null
         );
 
         User user = new User(
