@@ -96,7 +96,7 @@ class BookingServiceTest {
                 createEquipment(), createUser(), bookingDate(), dueDate()
         );
 
-        Booking saved = service.getAll().get(0);
+        Booking saved = service.getAll().getFirst();
 
         // Act
         Booking canceled = service.cancelBooking(saved.id());
@@ -105,7 +105,7 @@ class BookingServiceTest {
         assertEquals(BookingStatus.CANCELED, canceled.status());
         assertEquals(saved.id(), canceled.id());
         assertEquals(BookingStatus.CANCELED,
-                service.getAll().get(0).status());
+                service.getAll().getFirst().status());
     }
 
     @Test
@@ -129,7 +129,7 @@ class BookingServiceTest {
                 createEquipment(), createUser(), bookingDate(), dueDate()
         );
 
-        Booking saved = service.getAll().get(0);
+        Booking saved = service.getAll().getFirst();
         service.returnBooking(saved.id());
 
         // Act & Assert
@@ -148,7 +148,7 @@ class BookingServiceTest {
                 createEquipment(), createUser(), bookingDate(), dueDate()
         );
 
-        Booking saved = service.getAll().get(0);
+        Booking saved = service.getAll().getFirst();
 
         // Act
         Booking returned = service.returnBooking(saved.id());
@@ -157,7 +157,7 @@ class BookingServiceTest {
         assertEquals(BookingStatus.RETURNED, returned.status());
         assertEquals(saved.id(), returned.id());
         assertEquals(BookingStatus.RETURNED,
-                service.getAll().get(0).status());
+                service.getAll().getFirst().status());
     }
 
     @Test
@@ -181,7 +181,7 @@ class BookingServiceTest {
                 createEquipment(), createUser(), bookingDate(), dueDate()
         );
 
-        Booking saved = service.getAll().get(0);
+        Booking saved = service.getAll().getFirst();
 
         // Act
         String description = service.getBookingDescription(saved.id());
@@ -232,7 +232,7 @@ class BookingServiceTest {
                 createEquipment(), createUser(), bookingDate(), dueDate()
         );
 
-        Booking original = service.getAll().get(0);
+        Booking original = service.getAll().getFirst();
 
         // Act
         Booking returned = service.returnBooking(original.id());
@@ -258,9 +258,9 @@ class BookingServiceTest {
         service.createBooking(createEquipment(), member, bookingDate(), dueDate());
 
         //Assert
-        assertThrows(IllegalStateException.class, () -> {
-            service.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        });
+        assertThrows(IllegalStateException.class, () ->
+            service.createBooking(createEquipment(), member, bookingDate(), dueDate())
+        );
     }
 
     @Test
@@ -275,7 +275,7 @@ class BookingServiceTest {
         service.createBooking(createEquipment(), member, bookingDate(), dueDate());
 
         //Assert
-        assertEquals(3, service.getAllBookings().size());
+        assertEquals(3, service.getAll().size());
     }
 
     @Test
@@ -288,7 +288,7 @@ class BookingServiceTest {
         service.createBooking(createEquipment(), member, bookingDate(), dueDate());
         service.createBooking(createEquipment(), member, bookingDate(), dueDate());
         service.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        service.cancelBooking(service.getAllBookings().get(0).id());
+        service.cancelBooking(service.getAll().getFirst().id());
 
         // Assert
         assertEquals(2, repository.countActiveLoansByCustomerId(member.getId()));
@@ -304,7 +304,7 @@ class BookingServiceTest {
         service.createBooking(createEquipment(), member, bookingDate(), dueDate());
         service.createBooking(createEquipment(), member, bookingDate(), dueDate());
         service.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        service.returnBooking(service.getAllBookings().get(0).id());
+        service.returnBooking(service.getAll().getFirst().id());
 
         // Assert
         assertEquals(2, repository.countActiveLoansByCustomerId(member.getId()));
@@ -324,7 +324,7 @@ class BookingServiceTest {
         service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
 
         //Assert
-        assertEquals(5, service.getAllBookings().size());
+        assertEquals(5, service.getAll().size());
     }
 
     @Test
@@ -341,9 +341,9 @@ class BookingServiceTest {
         service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
 
         //Assert
-        assertThrows(IllegalStateException.class, () -> {
-            service.createBooking(createEquipment(), leader, bookingDate(), dueDate());
-        });
+        assertThrows(IllegalStateException.class, () ->
+            service.createBooking(createEquipment(), leader, bookingDate(), dueDate())
+        );
     }
 
 
@@ -366,7 +366,7 @@ class BookingServiceTest {
         service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
 
         //Assert
-        assertEquals(10, service.getAllBookings().size());
+        assertEquals(10, service.getAll().size());
     }
 
     @Test
@@ -388,9 +388,9 @@ class BookingServiceTest {
         service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
 
         //Assert
-        assertThrows(IllegalStateException.class, () -> {
-            service.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        });
+        assertThrows(IllegalStateException.class, () ->
+            service.createBooking(createEquipment(), admin, bookingDate(), dueDate())
+        );
     }
 
     @Test
@@ -409,9 +409,9 @@ class BookingServiceTest {
         equipmentService.markAsBooked(equipment.getId());
 
         // Act & Assert
-        assertThrows(IllegalStateException.class, () -> {
-            service.createBooking(equipment, member, bookingDate(), dueDate());
-        });
+        assertThrows(IllegalStateException.class, () ->
+            service.createBooking(equipment, member, bookingDate(), dueDate())
+        );
     }
 
     @Test
@@ -430,7 +430,7 @@ class BookingServiceTest {
 
         // Assert
         assertNotNull(jannesBooking);
-        assertEquals(2, service.getAllBookings().size());
+        assertEquals(2, service.getAll().size());
     }
 
     @Test
@@ -448,7 +448,7 @@ class BookingServiceTest {
 
         // Assert
         assertNotNull(jannesBooking);
-        assertEquals(2, service.getAllBookings().size());
+        assertEquals(2, service.getAll().size());
     }
 
 

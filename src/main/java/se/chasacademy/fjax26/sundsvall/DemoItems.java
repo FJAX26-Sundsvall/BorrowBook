@@ -80,7 +80,7 @@ public class DemoItems {
             bookingService.returnBooking(extraBooking.id());
         }
 
-        Equipment mazda = SearchService.getByName(equipmentService, "Mazda").getFirst();
+        Equipment mazda = SearchService.getByName(equipmentService, "Mazda").get(1);
 
         for (int i = 0; i < 2; i++) {
             Booking mazdaBooking = bookingService.createBooking(
@@ -103,22 +103,5 @@ public class DemoItems {
         );
 
         bookingService.returnBooking(guitarBooking.id());
-    }
-
-    public void removeSome() {
-        SearchService.getByName(equipmentService, "Soccer Ball")
-                .stream()
-                .findFirst()
-                .ifPresent(equipment -> equipmentService.removeEquipment(equipment.getId()));
-
-        SearchService.getByName(userService, "Kalle")
-                .stream()
-                .findFirst()
-                .ifPresent(user -> userService.removeUser(user.getId()));
-
-        SearchService.getByName(categoryService, "Music Instrument")
-                .stream()
-                .findFirst()
-                .ifPresent(category -> categoryService.removeCategory(category.id()));
     }
 }

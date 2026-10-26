@@ -7,6 +7,6 @@ public enum BookingStatus {
     RETURNED;
 
     public boolean isActive() {
-        return this == PENDING || this == SHIPPED;
+        return this == PENDING || this == BORROWED;
     }
 }
