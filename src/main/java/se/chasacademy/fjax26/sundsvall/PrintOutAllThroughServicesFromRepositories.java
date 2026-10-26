@@ -1,25 +1,63 @@
 package se.chasacademy.fjax26.sundsvall;
 
+import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.presentation.EquipmentStatisticsPrinter;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
-import se.chasacademy.fjax26.sundsvall.service.UserService;
-import se.chasacademy.fjax26.sundsvall.presentation.EquipmentStatisticsPrinter;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentStatisticsService;
+import se.chasacademy.fjax26.sundsvall.service.UserService;
 
 public class PrintOutAllThroughServicesFromRepositories {
+
     public static void printOutAll(
             EquipmentService equipmentService,
             UserService userService,
             CategoryService categoryService,
             EquipmentStatisticsService statisticsService) {
-        IO.println("\nEquipment in Repo:\n");
-        equipmentService.getAll().forEach(IO::println);
-        IO.println("\nRegistered Users:\n");
-        userService.getAll().forEach(IO::println);
-        IO.println("\nCategories:\n");
-        categoryService.getAll().forEach(IO::println);
 
-        IO.println("\nMOST USED EQUIPMENT:\n");
+        IO.println("========================================");
+        IO.println("              BORROWBOOK");
+        IO.println("========================================");
+
+        printEquipment(equipmentService);
+        printStatistics(equipmentService, statisticsService);
+        printUsers(userService);
+        printCategories(categoryService);
+
+        IO.println("========================================");
+    }
+
+    private static void printEquipment(EquipmentService equipmentService) {
+        printHeader("1", "EQUIPMENT OVERVIEW");
+
+        var equipment = equipmentService.getAll();
+
+        IO.println(String.format(
+                "%-22s %-22s %-11s %s",
+                "NAME", "CATEGORY", "AVAILABLE", "ID"
+        ));
+
+        IO.println("-".repeat(96));
+
+        equipment.forEach(item -> {
+            IO.println(String.format(
+                    "%-22s %-22s %-11s %s",
+                    item.getName(),
+                    item.getCategoryId(),
+                    item.isAvailable() ? "Yes" : "No",
+                    item.getId()
+            ));
+        });
+
+        IO.println("-".repeat(96));
+        IO.println("Total equipment: " + equipment.size());
+    }
+
+    private static void printStatistics(
+            EquipmentService equipmentService,
+            EquipmentStatisticsService statisticsService) {
+
+        printHeader("2", "EQUIPMENT USAGE STATISTICS");
 
         EquipmentStatisticsPrinter printer = new EquipmentStatisticsPrinter();
 
@@ -29,5 +67,20 @@ public class PrintOutAllThroughServicesFromRepositories {
         );
 
         IO.println(statistics);
+    }
+
+    private static void printUsers(UserService userService) {
+        printHeader("3", "REGISTERED USERS");
+        userService.getAll().forEach(IO::println);
+    }
+
+    private static void printCategories(CategoryService categoryService) {
+        printHeader("4", "CATEGORIES");
+        categoryService.getAll().forEach(IO::println);
+    }
+
+    private static void printHeader(String number, String title) {
+        IO.println("\n[" + number + "] " + title);
+        IO.println("----------------------------------------");
     }
 }
