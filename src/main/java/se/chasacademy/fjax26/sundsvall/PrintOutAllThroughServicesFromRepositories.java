@@ -29,28 +29,46 @@ public class PrintOutAllThroughServicesFromRepositories {
 
     private static void printEquipment(EquipmentService equipmentService) {
         printHeader("1", "EQUIPMENT OVERVIEW");
+        IO.println(formatEquipment(equipmentService));
+    }
 
+    static String formatEquipment(EquipmentService equipmentService) {
         var equipment = equipmentService.getAll();
 
-        IO.println(String.format(
-                "%-22s %-22s %-11s %s",
-                "NAME", "CATEGORY", "AVAILABLE", "ID"
-        ));
+        StringBuilder result = new StringBuilder();
 
-        IO.println("-".repeat(96));
+        String format = "%-20s %-20s %-14s %-16s %-16s %-18s %s";
+
+        result.append(String.format(
+                format,
+                "NAME",
+                "CATEGORY",
+                "STATUS",
+                "MANUFACTURER",
+                "SUPPLIER",
+                "ATTRIBUTES",
+                "ID"
+        )).append("\n");
+
+        result.append("-".repeat(130)).append("\n");
 
         equipment.forEach(item -> {
-            IO.println(String.format(
-                    "%-22s %-22s %-11s %s",
+            result.append(String.format(
+                    format,
                     item.getName(),
                     item.getCategoryId(),
-                    item.isAvailable() ? "Yes" : "No",
+                    item.getStatus(),
+                    item.getManufacturer(),
+                    item.getSupplier(),
+                    item.getAttributes(),
                     item.getId()
-            ));
+            )).append("\n");
         });
 
-        IO.println("-".repeat(96));
-        IO.println("Total equipment: " + equipment.size());
+        result.append("-".repeat(130)).append("\n");
+        result.append("Total equipment: ").append(equipment.size());
+
+        return result.toString();
     }
 
     private static void printStatistics(
