@@ -3,225 +3,254 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.*;
-import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
+import se.chasacademy.fjax26.sundsvall.repository.ActivityRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryActivityRepository;
+import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class ActivityServiceTest {
 
     @Test
     void logActivityShouldSaveActivity() {
-        // Arrange
-        ActivityService service = new ActivityService(
-                new InMemoryActivityRepository()
-        );
-
-        // Act
-        Activity result = service.logActivity(
-                "BOOKING_CREATED",
-                "En bokning skapades"
-        );
-
-        // Assert
-        assertNotNull(result);
-        assertEquals("BOOKING_CREATED", result.type());
-        assertEquals("En bokning skapades", result.description());
-        assertNotNull(result.id());
-        assertNotNull(result.timestamp());
-
-        assertEquals(1, service.getFormattedActivitiesForAdmin(
-                new User(UUID.randomUUID(), "Admin", "admin@example.com", UserRole.ADMIN)
-        ).size());
-    }
-
-    @Test
-    void createBookingShouldLogActivity() {
-        // Arrange
-        BookingRepository repository = mock(BookingRepository.class);
-
-        ActivityService activityService = new ActivityService(
-                new InMemoryActivityRepository()
-        );
-
-        BookingService service = new BookingService(repository, activityService);
-
-        UUID bookingId = UUID.randomUUID();
-        when(repository.generateRandomId()).thenReturn(bookingId);
-
-        Equipment equipment = new Equipment(
-                UUID.randomUUID(), "Fotboll", "Round ball", "BALL"
-        );
-
-        User user = new User(
-                UUID.randomUUID(),
-                "Ahmet",
-                "ahmet@example.com",
-                UserRole.MEMBER
-        );
-
-        LocalDateTime start = LocalDateTime.of(2026, 10, 20, 10, 0);
-        LocalDateTime end = LocalDateTime.of(2026, 10, 22, 10, 0);
-
-        when(repository.save(any(Booking.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        // Act
-        service.createBooking(equipment, user, start, end);
-
-        // Assert
-        User admin = new User(
-                UUID.randomUUID(), "Admin", "admin@example.com", UserRole.ADMIN
-        );
-
-        var activities = activityService.getFormattedActivitiesForAdmin(admin);
-        assertEquals(1, activities.size());
-        assertTrue(activities.get(0).contains("Bokning skapades"));
-        assertTrue(activities.get(0).contains(bookingId.toString()));
-    }
-
-
-    @Test
-    void getLatestActivitiesShouldReturnNewestFirst() {
-        // Arrange
-        InMemoryActivityRepository repository =
-                new InMemoryActivityRepository();
-
-        ActivityService service = new ActivityService(repository);
-//TODO: try without manuel time
-        LocalDateTime firstTime =
-                LocalDateTime.of(2026, 10, 20, 10, 0);
-
-        LocalDateTime secondTime =
-                LocalDateTime.of(2026, 10, 20, 11, 0);
-
-        LocalDateTime thirdTime =
-                LocalDateTime.of(2026, 10, 20, 12, 0);
-
-        repository.save(new Activity(
-                UUID.randomUUID(),
-                "BOOKING_CREATED",
-                "First activity",
-                firstTime
-        ));
-
-        repository.save(new Activity(
-                UUID.randomUUID(),
-                "BOOKING_CANCELED",
-                "Second activity",
-                secondTime
-        ));
-
-        repository.save(new Activity(
-                UUID.randomUUID(),
-                "BOOKING_RETURNED",
-                "Third activity",
-                thirdTime
-        ));
-
-        // Act
-        User admin = new User(
-                UUID.randomUUID(), "Admin", "admin@example.com", UserRole.ADMIN
-        );
-
-        var activities = service.getFormattedActivitiesForAdmin(admin);
-
-        // Assert
-        assertEquals(3, activities.size());
-        assertTrue(activities.get(0).contains("Bokning återlämnades"));
-        assertTrue(activities.get(1).contains("Bokning avbröts"));
-        assertTrue(activities.get(2).contains("Bokning skapades"));
-    }
-
-    @Test
-    void getAllActivitiesShouldReturnAllSavedActivities() {
-        // Arrange
-        InMemoryActivityRepository repository = new InMemoryActivityRepository();
-        ActivityService service = new ActivityService(repository);
-
-        repository.save(new Activity(
-                UUID.randomUUID(),
-                "BOOKING_CREATED",
-                "First activity",
-                LocalDateTime.of(2026, 10, 20, 10, 0)
-        ));
-
-        repository.save(new Activity(
-                UUID.randomUUID(),
-                "BOOKING_CANCELED",
-                "Second activity",
-                LocalDateTime.of(2026, 10, 20, 11, 0)
-        ));
-
-        // Act
-        User admin = new User(
-                UUID.randomUUID(), "Admin", "admin@example.com", UserRole.ADMIN
-        );
-
-        var activities = service.getFormattedActivitiesForAdmin(admin);
-
-        // Assert
-        assertEquals(2, activities.size());
-        assertTrue(activities.get(0).contains("Bokning avbröts"));
-        assertTrue(activities.get(1).contains("Bokning skapades"));
-    }
-
-    @Test
-    void getFormattedActivitiesShouldReturnReadableText() {
-        InMemoryActivityRepository repository = new InMemoryActivityRepository();
-        ActivityService service = new ActivityService(repository);
-
-        repository.save(new Activity(
-                UUID.randomUUID(),
-                "BOOKING_CREATED",
-                "En bokning skapades: 1234",
-                LocalDateTime.of(2026, 10, 20, 10, 0)
-        ));
-
-        User admin = new User(
-                UUID.randomUUID(), "Admin", "admin@example.com", UserRole.ADMIN
-        );
-
-        var formattedActivities = service.getFormattedActivitiesForAdmin(admin);
-
-        assertEquals(1, formattedActivities.size());
-        assertTrue(formattedActivities.get(0).contains("Bokning skapades"));
-        assertTrue(formattedActivities.get(0).contains("En bokning skapades: 1234"));
-    }
-
-
-    @Test
-    void getFormattedActivitiesForAdminShouldAllowAdmin() {
         ActivityService service =
                 new ActivityService(new InMemoryActivityRepository());
 
+        Activity result = service.logActivity(
+                ActivityType.BOOKING_CREATED,
+                "A booking was created"
+        );
+
+        assertNotNull(result);
+        assertEquals(ActivityType.BOOKING_CREATED, result.type());
+        assertEquals("A booking was created", result.description());
+        assertEquals(1L, result.id());
+        assertNotNull(result.timestamp());
+
         User admin = new User(
                 UUID.randomUUID(),
-                "Mr Admin",
+                "Admin",
                 "admin@example.com",
                 UserRole.ADMIN
         );
 
-        List<String> activities = service.getFormattedActivitiesForAdmin(admin);
-
-        assertNotNull(activities);
+        assertEquals(
+                1,
+                service.getFormattedActivitiesForAdmin(admin).size()
+        );
     }
 
     @Test
-    void getFormattedActivitiesForAdminShouldRejectMember() {
+    void createBookingShouldLogActivity() {
+        BookingRepository repository = mock(BookingRepository.class);
+        ActivityService activityService =
+                new ActivityService(new InMemoryActivityRepository());
+
+        UUID itemId = UUID.randomUUID();
+        UUID customerId = UUID.randomUUID();
+
+        Booking booking = new Booking(
+                UUID.randomUUID(),
+                itemId,
+                customerId,
+                LocalDateTime.now(),
+                LocalDateTime.now().plusDays(7)
+        );
+
+        when(repository.generateRandomId()).thenReturn(booking.id());
+        when(repository.save(any(Booking.class))).thenReturn(booking);
+
+        BookingService bookingService =
+                new BookingService(repository, activityService);
+
+        Equipment equipment = mock(Equipment.class);
+        User user = mock(User.class);
+
+        when(equipment.getId()).thenReturn(itemId);
+        when(user.getId()).thenReturn(customerId);
+
+        Booking result = bookingService.createBooking(
+                equipment,
+                user,
+                booking.bookingDate(),
+                booking.dueDate()
+        );
+
+        assertEquals(booking.id(), result.id());
+
+        User admin = new User(
+                UUID.randomUUID(),
+                "Admin",
+                "admin@example.com",
+                UserRole.ADMIN
+        );
+
+        List<String> activities =
+                activityService.getFormattedActivitiesForAdmin(admin);
+
+        assertEquals(1, activities.size());
+        assertTrue(activities.getFirst().contains("Booking created"));
+        assertTrue(activities.getFirst().contains(booking.id().toString()));
+    }
+
+    @Test
+    void getLatestActivitiesShouldReturnNewestFirst() {
+        ActivityRepository repository = new InMemoryActivityRepository();
+
+        repository.save(new Activity(
+                1L,
+                ActivityType.BOOKING_CREATED,
+                "First booking",
+                LocalDateTime.of(2026, 1, 1, 10, 0)
+        ));
+
+        repository.save(new Activity(
+                2L,
+                ActivityType.BOOKING_CANCELED,
+                "Second booking",
+                LocalDateTime.of(2026, 1, 1, 11, 0)
+        ));
+
+        repository.save(new Activity(
+                3L,
+                ActivityType.BOOKING_RETURNED,
+                "Third booking",
+                LocalDateTime.of(2026, 1, 1, 12, 0)
+        ));
+
+        ActivityService service = new ActivityService(repository);
+
+        User admin = new User(
+                UUID.randomUUID(),
+                "Admin",
+                "admin@example.com",
+                UserRole.ADMIN
+        );
+
+        List<String> activities =
+                service.getFormattedActivitiesForAdmin(admin);
+
+        assertEquals(3, activities.size());
+        assertTrue(activities.get(0).contains("Booking returned"));
+        assertTrue(activities.get(1).contains("Booking canceled"));
+        assertTrue(activities.get(2).contains("Booking created"));
+    }
+
+    @Test
+    void getAllActivitiesShouldReturnAllSavedActivities() {
+        ActivityRepository repository = new InMemoryActivityRepository();
+
+        repository.save(new Activity(
+                1L,
+                ActivityType.BOOKING_CREATED,
+                "First booking",
+                LocalDateTime.of(2026, 1, 1, 10, 0)
+        ));
+
+        repository.save(new Activity(
+                2L,
+                ActivityType.BOOKING_CANCELED,
+                "Second booking",
+                LocalDateTime.of(2026, 1, 1, 11, 0)
+        ));
+
+        ActivityService service = new ActivityService(repository);
+
+        User admin = new User(
+                UUID.randomUUID(),
+                "Admin",
+                "admin@example.com",
+                UserRole.ADMIN
+        );
+
+        List<String> activities =
+                service.getFormattedActivitiesForAdmin(admin);
+
+        assertEquals(2, activities.size());
+        assertTrue(activities.get(0).contains("Booking canceled"));
+        assertTrue(activities.get(1).contains("Booking created"));
+    }
+
+    @Test
+    void getFormattedActivitiesShouldReturnReadableText() {
+        ActivityRepository repository = new InMemoryActivityRepository();
+
+        repository.save(new Activity(
+                1L,
+                ActivityType.BOOKING_CREATED,
+                "Booking with ID 123",
+                LocalDateTime.of(2026, 1, 1, 10, 0)
+        ));
+
+        ActivityService service = new ActivityService(repository);
+
+        User admin = new User(
+                UUID.randomUUID(),
+                "Admin",
+                "admin@example.com",
+                UserRole.ADMIN
+        );
+
+        List<String> activities =
+                service.getFormattedActivitiesForAdmin(admin);
+
+        assertEquals(1, activities.size());
+        assertTrue(activities.getFirst().contains("Booking created"));
+        assertTrue(activities.getFirst().contains("Booking with ID 123"));
+        assertTrue(activities.getFirst().contains("2026-01-01T10:00"));
+    }
+
+    @Test
+    void getFormattedActivitiesForAdminShouldReturnSavedActivities() {
+        ActivityRepository repository = new InMemoryActivityRepository();
+
+        repository.save(new Activity(
+                1L,
+                ActivityType.BOOKING_CREATED,
+                "Booking created",
+                LocalDateTime.of(2026, 1, 1, 10, 0)
+        ));
+
+        ActivityService service = new ActivityService(repository);
+
+        User admin = new User(
+                UUID.randomUUID(),
+                "Admin",
+                "admin@example.com",
+                UserRole.ADMIN
+        );
+
+        List<String> activities =
+                service.getFormattedActivitiesForAdmin(admin);
+
+        assertEquals(1, activities.size());
+        assertTrue(activities.getFirst().contains("Booking created"));
+    }
+
+    @Test
+    void getFormattedActivitiesForAdminShouldThrowWhenUserIsNull() {
+        ActivityService service =
+                new ActivityService(new InMemoryActivityRepository());
+
+        assertThrows(
+                SecurityException.class,
+                () -> service.getFormattedActivitiesForAdmin(null)
+        );
+    }
+
+    @Test
+    void getFormattedActivitiesForAdminShouldThrowWhenUserIsNotAdmin() {
         ActivityService service =
                 new ActivityService(new InMemoryActivityRepository());
 
         User member = new User(
                 UUID.randomUUID(),
-                "Kalle",
+                "Member",
                 "member@example.com",
                 UserRole.MEMBER
         );
@@ -231,32 +260,4 @@ class ActivityServiceTest {
                 () -> service.getFormattedActivitiesForAdmin(member)
         );
     }
-
-    @Test
-    void getFormattedActivitiesForAdminShouldReturnSavedActivities() {
-        InMemoryActivityRepository repository = new InMemoryActivityRepository();
-        ActivityService service = new ActivityService(repository);
-
-        User admin = new User(
-                UUID.randomUUID(),
-                "Mr Admin",
-                "admin@example.com",
-                UserRole.ADMIN
-        );
-
-        repository.save(new Activity(
-                UUID.randomUUID(),
-                "BOOKING_CREATED",
-                "En bokning skapades: 1234",
-                LocalDateTime.of(2026, 10, 26, 10, 0)
-        ));
-
-        List<String> activities = service.getFormattedActivitiesForAdmin(admin);
-
-        assertEquals(1, activities.size());
-        assertTrue(activities.get(0).contains("Bokning skapades"));
-        assertTrue(activities.get(0).contains("1234"));
-    }
-
-
 }

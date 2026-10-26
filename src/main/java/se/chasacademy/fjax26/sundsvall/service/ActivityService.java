@@ -2,6 +2,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import se.chasacademy.fjax26.sundsvall.model.Activity;
+import se.chasacademy.fjax26.sundsvall.model.ActivityType;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.ActivityRepository;
@@ -9,19 +10,20 @@ import se.chasacademy.fjax26.sundsvall.repository.ActivityRepository;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class ActivityService {
 
     private final ActivityRepository repository;
+    private final AtomicLong activityCounter = new AtomicLong(0);
 
     public ActivityService(ActivityRepository repository) {
         this.repository = repository;
     }
 
-    public Activity logActivity(String type, String description) {
+    public Activity logActivity(ActivityType type, String description) {
         Activity activity = new Activity(
-                UUID.randomUUID(),
+                activityCounter.incrementAndGet(),
                 type,
                 description,
                 LocalDateTime.now()
@@ -30,15 +32,9 @@ public class ActivityService {
         return repository.save(activity);
     }
 
-    private List<Activity> getAllActivities() {
-        return repository.findAll().stream()
-                .sorted(Comparator.comparing(Activity::timestamp))
-                .toList();
-    }
-
     private List<Activity> getLatestActivities() {
         return repository.findAll().stream()
-                .sorted(Comparator.comparing(Activity::timestamp).reversed())
+                .sorted(Comparator.comparingLong(Activity::id).reversed())
                 .toList();
     }
 
@@ -46,10 +42,9 @@ public class ActivityService {
         return getLatestActivities().stream()
                 .map(activity -> {
                     String eventName = switch (activity.type()) {
-                        case "BOOKING_CREATED" -> "Bokning skapades";
-                        case "BOOKING_CANCELED" -> "Bokning avbröts";
-                        case "BOOKING_RETURNED" -> "Bokning återlämnades";
-                        default -> activity.type();
+                        case BOOKING_CREATED -> "Booking created";
+                        case BOOKING_CANCELED -> "Booking canceled";
+                        case BOOKING_RETURNED -> "Booking returned";
                     };
 
                     return activity.timestamp()
@@ -64,12 +59,10 @@ public class ActivityService {
     public List<String> getFormattedActivitiesForAdmin(User user) {
         if (user == null || user.getRole() != UserRole.ADMIN) {
             throw new SecurityException(
-                    "Endast administratörer får visa aktivitetshistoriken."
+                    "Only administrators can view the activity history."
             );
         }
 
         return getFormattedActivities();
     }
-
-
 }

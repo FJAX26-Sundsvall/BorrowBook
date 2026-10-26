@@ -1,11 +1,8 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.model.Booking;
-import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
-import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.model.User;
+import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
+
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -14,12 +11,12 @@ import java.util.UUID;
 
 public class BookingService {
 
-    //BookingRepository repository = new InMemoryBookingRepository();
+
     private final BookingRepository repository;
     private final ActivityService activityService;
 
 
-        //this(new InMemoryBookingRepository());
+
 
 
 
@@ -42,8 +39,8 @@ public class BookingService {
         Booking savedBooking = repository.save(booking);
 
         activityService.logActivity(
-                "BOOKING_CREATED",
-                "En bokning skapades: " + savedBooking.id()
+                ActivityType.BOOKING_CREATED,
+                "A booking was created: " + savedBooking.id()
         );
 
 
@@ -83,8 +80,8 @@ public class BookingService {
         Booking savedBooking = repository.save(updatedBooking);
 
         activityService.logActivity(
-                "BOOKING_CANCELED",
-                "En bokning avbröts: " + savedBooking.id()
+                ActivityType.BOOKING_CANCELED,
+                "A booking was canceled: " + savedBooking.id()
         );
 
         return savedBooking;
@@ -99,8 +96,8 @@ public class BookingService {
         Booking savedBooking = repository.save(updatedBooking);
 
         activityService.logActivity(
-                "BOOKING_RETURNED",
-                "En bokning återlämnades: " + savedBooking.id()
+                ActivityType.BOOKING_RETURNED,
+                "A booking was returned: " + savedBooking.id()
         );
 
         return savedBooking;

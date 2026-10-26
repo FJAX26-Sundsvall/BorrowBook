@@ -10,5 +10,5 @@ public interface ActivityRepository {
 
     Activity save(Activity activity);
     List<Activity> findAll();
-    Optional<Activity> findById(UUID id);
+    Optional<Activity> findById(long id);
 }

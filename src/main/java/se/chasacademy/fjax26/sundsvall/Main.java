@@ -1,6 +1,7 @@
 package se.chasacademy.fjax26.sundsvall;
 
 
+import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
@@ -28,8 +29,8 @@ public class Main {
         demoItems.demoItems();
 
 
-        var equipment = equipmentService.getEquipmentByName("Fotboll").getFirst();
-        var user = userService.getUsersByName("Kalle").getFirst();
+        Equipment equipment = equipmentService.getEquipmentByName("Fotboll").getFirst();
+        User user = userService.getUsersByName("Kalle").getFirst();
 
         bookingService.createBooking(
                 equipment,
@@ -52,7 +53,7 @@ public class Main {
 
         User admin = userService.getUsersByName("Mr Admin").getFirst();
 
-        System.out.println("\n=== Senaste aktiviteter ===");
+        IO.println("\n=== Latest activities ===");
 
         for (String activity : activityService.getFormattedActivitiesForAdmin(admin)) {
             System.out.println(activity);

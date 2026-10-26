@@ -1,7 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.repository;
 
 import se.chasacademy.fjax26.sundsvall.model.Activity;
-
 import java.util.*;
 
 public class InMemoryActivityRepository implements ActivityRepository {
@@ -20,9 +19,9 @@ public class InMemoryActivityRepository implements ActivityRepository {
     }
 
     @Override
-    public Optional <Activity> findById(UUID id) {
+    public Optional<Activity> findById(long id) {
         return activities.stream()
-                .filter(activity -> activity.id().equals(id))
+                .filter(activity -> activity.id() == id)
                 .findFirst();
     }
 }

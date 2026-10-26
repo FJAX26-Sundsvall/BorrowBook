@@ -6,9 +6,9 @@ import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryActivityRepository;
 
-
-import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -267,10 +267,11 @@ class BookingServiceMockitoTest {
                 UserRole.ADMIN
         );
 
-        var activities = activityService.getFormattedActivitiesForAdmin(admin);
+        List<String> activities =
+                activityService.getFormattedActivitiesForAdmin(admin);
 
         assertEquals(1, activities.size());
-        assertTrue(activities.get(0).contains("Bokning avbröts"));
+        assertTrue(activities.get(0).contains("Booking canceled"));
         assertTrue(activities.get(0).contains(bookingId.toString()));
     }
 
@@ -315,10 +316,11 @@ class BookingServiceMockitoTest {
                 UserRole.ADMIN
         );
 
-        var activities = activityService.getFormattedActivitiesForAdmin(admin);
+        List<String> activities =
+                activityService.getFormattedActivitiesForAdmin(admin);
 
         assertEquals(1, activities.size());
-        assertTrue(activities.get(0).contains("Bokning återlämnades"));
+        assertTrue(activities.get(0).contains("Booking returned"));
         assertTrue(activities.get(0).contains(bookingId.toString()));
     }
 

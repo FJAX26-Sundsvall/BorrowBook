@@ -11,6 +11,7 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryActivityRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,8 +32,8 @@ class BookingServiceTest {
     private Equipment createEquipment() {
         return new Equipment(
                 UUID.randomUUID(),
-                "Fotboll",
-                "En vanlig fotboll",
+                "Football",
+                "A regular football",
                 "BALL"
         );
     }
@@ -82,7 +83,7 @@ class BookingServiceTest {
         BookingService service = createService();
 
         // Act
-        var bookings = service.getAllBookings();
+        List<Booking> bookings = service.getAllBookings();
 
         // Assert
         assertTrue(bookings.isEmpty());
@@ -105,8 +106,10 @@ class BookingServiceTest {
         // Assert
         assertEquals(BookingStatus.CANCELED, canceled.status());
         assertEquals(saved.id(), canceled.id());
-        assertEquals(BookingStatus.CANCELED,
-                service.getAllBookings().get(0).status());
+        assertEquals(
+                BookingStatus.CANCELED,
+                service.getAllBookings().get(0).status()
+        );
     }
 
     @Test
@@ -157,8 +160,10 @@ class BookingServiceTest {
         // Assert
         assertEquals(BookingStatus.RETURNED, returned.status());
         assertEquals(saved.id(), returned.id());
-        assertEquals(BookingStatus.RETURNED,
-                service.getAllBookings().get(0).status());
+        assertEquals(
+                BookingStatus.RETURNED,
+                service.getAllBookings().get(0).status()
+        );
     }
 
     @Test
@@ -205,6 +210,7 @@ class BookingServiceTest {
                 () -> service.getBookingDescription(UUID.randomUUID())
         );
     }
+
     @Test
     void getAllBookingsShouldReturnAllSavedBookings() {
         // Arrange
@@ -219,11 +225,12 @@ class BookingServiceTest {
         );
 
         // Act
-        var bookings = service.getAllBookings();
+        List<Booking> bookings = service.getAllBookings();
 
         // Assert
         assertEquals(2, bookings.size());
     }
+
     @Test
     void returnBookingShouldPreserveBookingDetails() {
         // Arrange
