@@ -1,5 +1,8 @@
 package se.chasacademy.fjax26.sundsvall;
 
+import se.chasacademy.fjax26.sundsvall.model.Booking;
+import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.service.BookingService;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
@@ -7,7 +10,6 @@ import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 import java.util.Map;
 
 public class DemoItems {

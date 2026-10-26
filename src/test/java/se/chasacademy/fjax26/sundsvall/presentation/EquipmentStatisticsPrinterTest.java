@@ -20,8 +20,11 @@ class EquipmentStatisticsPrinterTest {
         Equipment equipment = new Equipment(
                 equipmentId,
                 "Football",
-                "Just a regular football",
-                "BALL"
+                "A regular football",
+                "BALL",
+                "Adidas",
+                "Stadium",
+                Map.of()
         );
 
         Map<UUID, Long> usageCount = Map.of(equipmentId, 3L);
@@ -44,24 +47,33 @@ class EquipmentStatisticsPrinterTest {
         UUID carId = UUID.randomUUID();
 
         Equipment football = new Equipment(
-                footballId,
+                UUID.randomUUID(),
                 "Football",
-                "Regular football",
-                "BALL"
+                "A regular football",
+                "BALL",
+                "Adidas",
+                "Stadium",
+                Map.of()
         );
 
         Equipment guitar = new Equipment(
                 guitarId,
                 "Guitar",
                 "Electric guitar",
-                "MUSIC_INSTRUMENTS"
+                "MUSIC_INSTRUMENTS",
+                "Gibson",
+                "Thomann",
+                Map.of()
         );
 
         Equipment car = new Equipment(
                 carId,
                 "Car",
                 "Regular car",
-                "VEHICLE"
+                "VEHICLE",
+                "Volvo",
+                "Volvo Cars",
+                Map.of()
         );
 
         List<Equipment> equipmentList = List.of(
