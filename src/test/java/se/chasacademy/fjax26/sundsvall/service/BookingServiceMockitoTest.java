@@ -30,7 +30,7 @@ class BookingServiceMockitoTest {
         when(repository.generateRandomId()).thenReturn(bookingId);
 
         Equipment equipment = new Equipment(
-                UUID.randomUUID(), "Fotboll", "Round ball", "BALL"
+                UUID.randomUUID(), "Fotboll", "Round ball", "BALL", null, null, null
         );
 
         User user = new User(

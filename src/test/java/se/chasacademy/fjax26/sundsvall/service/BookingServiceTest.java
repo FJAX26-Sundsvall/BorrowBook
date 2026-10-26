@@ -34,7 +34,10 @@ class BookingServiceTest {
                 UUID.randomUUID(),
                 "Football",
                 "A regular football",
-                "BALL"
+                "BALL",
+                null,
+                null,
+                null
         );
     }
 
@@ -106,10 +109,8 @@ class BookingServiceTest {
         // Assert
         assertEquals(BookingStatus.CANCELED, canceled.status());
         assertEquals(saved.id(), canceled.id());
-        assertEquals(
-                BookingStatus.CANCELED,
-                service.getAllBookings().get(0).status()
-        );
+        assertEquals(BookingStatus.CANCELED,
+                service.getAllBookings().get(0).status());
     }
 
     @Test
@@ -160,10 +161,8 @@ class BookingServiceTest {
         // Assert
         assertEquals(BookingStatus.RETURNED, returned.status());
         assertEquals(saved.id(), returned.id());
-        assertEquals(
-                BookingStatus.RETURNED,
-                service.getAllBookings().get(0).status()
-        );
+        assertEquals(BookingStatus.RETURNED,
+                service.getAllBookings().get(0).status());
     }
 
     @Test
@@ -210,7 +209,6 @@ class BookingServiceTest {
                 () -> service.getBookingDescription(UUID.randomUUID())
         );
     }
-
     @Test
     void getAllBookingsShouldReturnAllSavedBookings() {
         // Arrange
@@ -230,7 +228,6 @@ class BookingServiceTest {
         // Assert
         assertEquals(2, bookings.size());
     }
-
     @Test
     void returnBookingShouldPreserveBookingDetails() {
         // Arrange
