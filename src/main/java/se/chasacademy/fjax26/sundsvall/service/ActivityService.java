@@ -42,7 +42,7 @@ public class ActivityService {
                 .toList();
     }
 
-    public List<String> getFormattedActivities() {
+    private List<String> getFormattedActivities() {
         return getLatestActivities().stream()
                 .map(activity -> {
                     String eventName = switch (activity.type()) {

@@ -18,14 +18,14 @@ public class BookingService {
     private final BookingRepository repository;
     private final ActivityService activityService;
 
-    public BookingService() {
+
         //this(new InMemoryBookingRepository());
-        this(new InMemoryBookingRepository(), null);
-    }
+
+
 
     public BookingService(BookingRepository repository, ActivityService activityService) {
-        this.repository = repository;
-        this.activityService = activityService;
+        this.repository = java.util.Objects.requireNonNull(repository);
+        this.activityService = java.util.Objects.requireNonNull(activityService);
     }
 
     public Booking createBooking(Equipment equipment, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
@@ -41,12 +41,11 @@ public class BookingService {
 
         Booking savedBooking = repository.save(booking);
 
-        if (activityService != null) {
-            activityService.logActivity(
-                    "BOOKING_CREATED",
-                    "En bokning skapades: " + savedBooking.id()
-            );
-        }
+        activityService.logActivity(
+                "BOOKING_CREATED",
+                "En bokning skapades: " + savedBooking.id()
+        );
+
 
         return savedBooking;
     }
