@@ -7,6 +7,8 @@ import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryActivityRepository;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -16,7 +18,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class BookingServiceTest {
 
     private BookingService createService() {
-        return new BookingService();
+        ActivityService activityService = new ActivityService(
+                new InMemoryActivityRepository()
+        );
+
+        return new BookingService(
+                new InMemoryBookingRepository(),
+                activityService
+        );
     }
 
     private Equipment createEquipment() {
