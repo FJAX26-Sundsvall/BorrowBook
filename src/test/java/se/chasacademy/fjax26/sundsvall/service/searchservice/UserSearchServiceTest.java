@@ -81,7 +81,7 @@ public class UserSearchServiceTest {
         userService.createUser("Mr Leader", "leader@mail.com", UserRole.LEADER);
 
         // Act
-        List<User> actual = SearchService.getByCategory(userService, "ADMIN");
+        List<User> actual = SearchService.getByRole(userService, "ADMIN");
 
         // Assert
         assertEquals(1, actual.size());
@@ -97,7 +97,7 @@ public class UserSearchServiceTest {
         userService.createUser("Mr Leader", "leader@mail.com", UserRole.LEADER);
 
         // Act
-        List<User> actual = SearchService.getByCategory(userService, "lead");
+        List<User> actual = SearchService.getByRole(userService, "lead");
 
         // Assert
         assertEquals(1, actual.size());
@@ -112,8 +112,8 @@ public class UserSearchServiceTest {
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
 
         // Act & Assert
-        assertTrue(SearchService.getByCategory(userService, null).isEmpty());
-        assertTrue(SearchService.getByCategory(userService, "").isEmpty());
-        assertTrue(SearchService.getByCategory(userService, " ").isEmpty());
+        assertTrue(SearchService.getByRole(userService, null).isEmpty());
+        assertTrue(SearchService.getByRole(userService, "").isEmpty());
+        assertTrue(SearchService.getByRole(userService, " ").isEmpty());
     }
 }
