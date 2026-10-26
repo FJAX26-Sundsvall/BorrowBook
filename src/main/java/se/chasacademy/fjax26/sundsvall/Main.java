@@ -10,6 +10,9 @@ import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
+import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
+import se.chasacademy.fjax26.sundsvall.service.EquipmentStatisticsService;
 
 public class Main {
 
@@ -20,6 +23,9 @@ public class Main {
 
         CategoryService categoryService = new CategoryService(categoryRepository);
         UserService userService = new UserService(userRepository);
+        BookingRepository bookingRepository = new InMemoryBookingRepository();
+
+        EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository);
 
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
 
@@ -29,15 +35,26 @@ public class Main {
                 userService);
 
         demoItems.demoItems();
-        PrintOutAllThroughServicesFromRepositories.printOutAll(equipmentService, userService, categoryService);
+        PrintOutAllThroughServicesFromRepositories.printOutAll(
+                equipmentService,
+                userService,
+                categoryService,
+                statisticsService
+        );
 
         demoItems.removeSome();
-        PrintOutAllThroughServicesFromRepositories.printOutAll(equipmentService, userService, categoryService);
+        PrintOutAllThroughServicesFromRepositories.printOutAll(
+                equipmentService,
+                userService,
+                categoryService,
+                statisticsService
+        );
 
         IO.println("\nGet equipment by category:");
         equipmentService.getEquipmentByCategory("BALL").forEach(IO::println);
         equipmentService.getEquipmentByCategory("VEHICLE").forEach(IO::println);
         equipmentService.getEquipmentByCategory("MUSIC_INSTRUMENTS").forEach(IO::println);
+
     }
 
 }
