@@ -24,6 +24,7 @@ public class User implements SearchableByName, SearchableByRole {
 
     public String getContactInfo() { return contactInfo; }
 
+    @Override
     public UserRole getRole() { return role; }
 
     @Override
