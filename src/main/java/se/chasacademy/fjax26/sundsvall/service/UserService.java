@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public class UserService {
+public class UserService implements Service<User> {
 
-    UserRepository repository;
+    private final UserRepository repository;
 
     public UserService(UserRepository repository) {
         this.repository = repository;
@@ -27,17 +27,4 @@ public class UserService {
     public void removeUser(UUID id) {
         repository.removeUser(id);
     }
-
-    public List<User> getUsersByName(String name) {
-        List<User> users = getAll();
-
-        return users.stream()
-                .filter(user -> user.getName().equals(name))
-                .toList();
-    }
-    public Optional<User> getUserById(UUID id) {
-            return repository.getAll().stream()
-                    .filter(user -> user.getId().equals(id))
-                    .findFirst();
-        }
 }

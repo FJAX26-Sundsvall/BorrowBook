@@ -7,7 +7,7 @@ import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 import java.util.List;
 import java.util.UUID;
 
-public class CategoryService {
+public class CategoryService implements Service<Category> {
     private final CategoryRepository categoryRepository;
 
     public CategoryService(CategoryRepository categoryRepository) {
@@ -20,7 +20,8 @@ public class CategoryService {
         return category;
     }
 
-    public List<Category> getCategories() {
+    @Override
+    public List<Category> getAll() {
         return categoryRepository.getCategories();
     }
 
@@ -31,10 +32,6 @@ public class CategoryService {
         }
 
         return categoryRepository.findById(id).get();
-    }
-
-    public List<Category> getAll() {
-        return categoryRepository.getCategories();
     }
 
     public void removeCategory(String id) {

@@ -4,12 +4,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-public record Category(
+public record Category (
         String id,
         String displayName,
         UUID createdBy,
         List<AttributeDefinition> allowedAttributes
-) {
+) implements SearchableByName, SearchableByCategory {
+
     public Category {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("ID cannot be null or blank");
@@ -21,6 +22,16 @@ public record Category(
         Objects.requireNonNull(createdBy, "Created by cannot be null");
 
         allowedAttributes = allowedAttributes != null ? List.copyOf(allowedAttributes) : List.of();
+    }
+
+    @Override
+    public String getName() {
+        return displayName;
+    }
+
+    @Override
+    public String getCategory() {
+        return id;
     }
 
     @Override

@@ -7,6 +7,7 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
+import se.chasacademy.fjax26.sundsvall.service.SearchService;
 
 import java.util.Map;
 
@@ -73,8 +74,9 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
                 Map.of("color", "Red")
         );
 
-        Equipment equipment = equipmentService
-                .getEquipmentByName("Mazda")
+        Equipment equipment = SearchService.getByName(
+                equipmentService
+                , "Mazda")
                 .getFirst();
 
         // Act

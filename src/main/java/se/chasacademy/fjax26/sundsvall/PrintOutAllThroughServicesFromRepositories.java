@@ -52,22 +52,22 @@ public class PrintOutAllThroughServicesFromRepositories {
                 "ID"
         )).append("\n");
 
-        result.append("-".repeat(130)).append("\n");
+        result.repeat("-", 130).append("\n");
 
-        equipment.forEach(item -> {
+        equipment.forEach(item ->
             result.append(String.format(
                     format,
                     item.getName(),
-                    item.getCategoryId(),
+                    item.getCategory(),
                     item.getStatus(),
                     item.getManufacturer(),
                     item.getSupplier(),
                     item.getAttributes(),
                     item.getId()
-            )).append("\n");
-        });
+            )).append("\n")
+        );
 
-        result.append("-".repeat(130)).append("\n");
+        result.repeat("-", 130).append("\n");
         result.append("Total equipment: ").append(equipment.size());
 
         return result.toString();
