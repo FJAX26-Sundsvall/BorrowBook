@@ -7,12 +7,9 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
-import se.chasacademy.fjax26.sundsvall.service.CategoryService;
-import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
-import se.chasacademy.fjax26.sundsvall.service.UserService;
+import se.chasacademy.fjax26.sundsvall.service.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
-import se.chasacademy.fjax26.sundsvall.service.EquipmentStatisticsService;
 
 public class Main {
 
@@ -26,13 +23,14 @@ public class Main {
         BookingRepository bookingRepository = new InMemoryBookingRepository();
 
         EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository);
-
+        BookingService bookingService = new BookingService(bookingRepository);
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
 
         DemoItems demoItems = new DemoItems(
                 equipmentService,
                 categoryService,
-                userService);
+                userService,
+                bookingService);
 
         demoItems.demoItems();
         PrintOutAllThroughServicesFromRepositories.printOutAll(
