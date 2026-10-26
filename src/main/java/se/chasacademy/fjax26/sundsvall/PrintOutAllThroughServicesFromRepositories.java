@@ -7,6 +7,8 @@ import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentStatisticsService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
+import java.util.List;
+
 public class PrintOutAllThroughServicesFromRepositories {
 
     public static void printOutAll(
@@ -33,7 +35,7 @@ public class PrintOutAllThroughServicesFromRepositories {
     }
 
     static String formatEquipment(EquipmentService equipmentService) {
-        var equipment = equipmentService.getAll();
+        List<Equipment> equipment = equipmentService.getAll();
 
         StringBuilder result = new StringBuilder();
 
