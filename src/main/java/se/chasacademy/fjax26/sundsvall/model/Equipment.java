@@ -49,9 +49,11 @@ public class Equipment {
     public UUID getId() {
         return id;
     }
+
     public String getName() {
         return name;
     }
+
     public String getCategoryId() {
         return categoryId;
     }

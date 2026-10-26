@@ -5,6 +5,7 @@ import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class UserService {
@@ -34,4 +35,9 @@ public class UserService {
                 .filter(user -> user.getName().equals(name))
                 .toList();
     }
+    public Optional<User> getUserById(UUID id) {
+            return repository.getAll().stream()
+                    .filter(user -> user.getId().equals(id))
+                    .findFirst();
+        }
 }
