@@ -3,22 +3,15 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
-
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
-public class BookingService {
-
+public class BookingService implements Service<Booking> {
 
     private final BookingRepository repository;
     private final ActivityService activityService;
-
-
-
-
-
 
     public BookingService(BookingRepository repository, ActivityService activityService) {
         this.repository = java.util.Objects.requireNonNull(repository);
@@ -26,8 +19,16 @@ public class BookingService {
     }
 
     public Booking createBooking(Equipment equipment, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
+        int maxActive = user.getRole().getMaxActiveBookings();
+        long activeBookings = repository.countActiveLoansByCustomerId(user.getId());
 
-
+        if (!equipment.isAvailable()) {
+            throw new IllegalStateException(equipment.getName() + " is not available for booking");
+        }
+        if (activeBookings >= maxActive) {
+            throw new IllegalStateException(
+                    user.getRole() + "s can only have " + maxActive + " active bookings");
+        }
         Booking booking = new Booking(
                 repository.generateRandomId(),
                 equipment.getId(),
@@ -70,7 +71,6 @@ public class BookingService {
     public Booking cancelBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
                         .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
-
         if (booking.status() == BookingStatus.RETURNED) {
             throw new IllegalStateException("Cannot cancel an already returned order");
         }
@@ -89,7 +89,7 @@ public class BookingService {
 
     public Booking returnBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                        .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
 
         Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
 
@@ -103,7 +103,8 @@ public class BookingService {
         return savedBooking;
     }
 
-    public List<Booking> getAllBookings() {
+    @Override
+    public List<Booking> getAll() {
         return repository.findAll().stream().toList();
     }
 

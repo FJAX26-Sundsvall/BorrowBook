@@ -5,11 +5,12 @@ import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-public class UserService {
+public class UserService implements Service<User> {
 
-    UserRepository repository;
+    private final UserRepository repository;
 
     public UserService(UserRepository repository) {
         this.repository = repository;
@@ -25,13 +26,5 @@ public class UserService {
 
     public void removeUser(UUID id) {
         repository.removeUser(id);
-    }
-
-    public List<User> getUsersByName(String name) {
-        List<User> users = getAll();
-
-        return users.stream()
-                .filter(user -> user.getName().equals(name))
-                .toList();
     }
 }

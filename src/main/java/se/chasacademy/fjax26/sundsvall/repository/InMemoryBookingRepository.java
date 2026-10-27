@@ -1,12 +1,12 @@
 package se.chasacademy.fjax26.sundsvall.repository;
 
 import se.chasacademy.fjax26.sundsvall.model.Booking;
-import se.chasacademy.fjax26.sundsvall.model.User;
 
 import java.util.*;
 
 public class InMemoryBookingRepository implements BookingRepository {
     private final Map<UUID, Booking> bookings = new HashMap<>();
+
 
     ///// Map.put() returns null for a new entry and the previous value when updating.
     /// // We return the saved booking so BookingService always receives the correct object.
@@ -34,5 +34,13 @@ public class InMemoryBookingRepository implements BookingRepository {
     @Override
     public boolean deleteById(UUID id) {
         return (bookings.remove(id) != null);
+    }
+
+    @Override
+    public long countActiveLoansByCustomerId(UUID customerId) {
+        return bookings.values().stream()
+                .filter(booking -> booking.customerId().equals(customerId))
+                .filter(booking -> booking.status().isActive())
+                .count();
     }
 }

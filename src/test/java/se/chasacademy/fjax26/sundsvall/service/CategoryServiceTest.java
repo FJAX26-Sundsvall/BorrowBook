@@ -1,7 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
-import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
@@ -20,7 +19,7 @@ public class CategoryServiceTest {
         CategoryService categoryService = new CategoryService(categoryRepository);
 
         // Act
-        List<Category> immutableMap = categoryService.getCategories();
+        List<Category> immutableMap = categoryService.getAll();
     
         // Assert
         assertThrows(UnsupportedOperationException.class, immutableMap::removeFirst);
@@ -39,7 +38,8 @@ public class CategoryServiceTest {
         String displayName = "Skor";
 
         // Act
-        categoryService.createCategory(idName, displayName, userRepository.generateRandomId(), List.of(new AttributeDefinition("Color", "color", String.class, false)));
+        categoryService.createCategory(idName, displayName, userRepository.generateRandomId(), null);
+        List<Category> categories = categoryService.getAll();
 
         // Assert
         assertEquals(idName, categoryService.getCategoryById(idName).id());

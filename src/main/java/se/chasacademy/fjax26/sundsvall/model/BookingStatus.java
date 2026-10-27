@@ -2,7 +2,11 @@ package se.chasacademy.fjax26.sundsvall.model;
 
 public enum BookingStatus {
     PENDING,
-    SHIPPED,
+    BORROWED,
     CANCELED,
-    RETURNED
+    RETURNED;
+
+    public boolean isActive() {
+        return this == PENDING || this == BORROWED;
+    }
 }

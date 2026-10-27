@@ -3,7 +3,7 @@ package se.chasacademy.fjax26.sundsvall.model;
 public enum EquipmentStatus {
     AVAILABLE("Available"),
     BOOKED("Booked"),
-    MAINTENANCE("Under Maintenance"),
+    MAINTENANCE("Maintenance"),
     RETIRED("Retired");
 
     private final String displayName;

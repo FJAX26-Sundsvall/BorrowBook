@@ -72,7 +72,9 @@ class ActivityServiceTest {
         User user = mock(User.class);
 
         when(equipment.getId()).thenReturn(itemId);
+        when(equipment.isAvailable()).thenReturn(true);
         when(user.getId()).thenReturn(customerId);
+        when(user.getRole()).thenReturn(UserRole.MEMBER);
 
         Booking result = bookingService.createBooking(
                 equipment,
