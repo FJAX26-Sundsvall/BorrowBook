@@ -1,5 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public class User implements SearchableByName, SearchableByRole {
@@ -8,6 +10,7 @@ public class User implements SearchableByName, SearchableByRole {
     private String name;
     private String contactInfo;
     private UserRole role;
+    private final Set<UUID> equipmentFavorites;
 
 
     public User(UUID id, String name, String contactInfo, UserRole role) {
@@ -15,6 +18,7 @@ public class User implements SearchableByName, SearchableByRole {
         this.name = name;
         this.contactInfo = contactInfo;
         this.role = role;
+        this.equipmentFavorites = new HashSet<>();
     }
 
 
@@ -26,6 +30,22 @@ public class User implements SearchableByName, SearchableByRole {
 
     @Override
     public UserRole getRole() { return role; }
+
+    public Set<UUID> getEquipmentFavorites() {
+        return Set.copyOf(equipmentFavorites);
+    }
+
+    public void addEquipmentFavorite(UUID equipmentUUIDAddAsFavorite) {
+        equipmentFavorites.add(equipmentUUIDAddAsFavorite);
+    }
+
+    public void removeEquipmentFavorite(UUID equipmentUUIDRemoveAsFavorite) {
+        if (equipmentFavorites.contains(equipmentUUIDRemoveAsFavorite)) {
+            equipmentFavorites.remove(equipmentUUIDRemoveAsFavorite);
+        } else {
+            throw new IllegalArgumentException("Equipment not in Favorite List");
+        }
+    }
 
     @Override
     public String toString() {
