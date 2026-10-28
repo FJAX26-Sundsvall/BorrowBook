@@ -1,5 +1,8 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
+import se.chasacademy.fjax26.sundsvall.model.search.SearchableByName;
+import se.chasacademy.fjax26.sundsvall.model.search.SearchableByRole;
+
 import java.util.UUID;
 
 public class User implements SearchableByName, SearchableByRole {

@@ -3,6 +3,9 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.model.SearchableByCategory;
 import se.chasacademy.fjax26.sundsvall.model.SearchableByName;
 import se.chasacademy.fjax26.sundsvall.model.SearchableByRole;
+import se.chasacademy.fjax26.sundsvall.model.search.SearchableByCategory;
+import se.chasacademy.fjax26.sundsvall.model.search.SearchableByName;
+import se.chasacademy.fjax26.sundsvall.model.search.SearchableByRole;
 
 import java.util.List;
 import java.util.Locale;

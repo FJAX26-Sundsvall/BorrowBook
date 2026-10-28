@@ -1,5 +1,8 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
+import se.chasacademy.fjax26.sundsvall.model.search.SearchableByCategory;
+import se.chasacademy.fjax26.sundsvall.model.search.SearchableByName;
+
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
