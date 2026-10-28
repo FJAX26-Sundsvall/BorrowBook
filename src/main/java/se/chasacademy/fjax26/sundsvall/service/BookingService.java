@@ -11,9 +11,11 @@ import java.util.UUID;
 public class BookingService implements Service<Booking> {
 
     private final BookingRepository repository;
+    private final ActivityService activityService;
 
-    public BookingService(BookingRepository repository) {
-        this.repository = repository;
+    public BookingService(BookingRepository repository, ActivityService activityService) {
+        this.repository = java.util.Objects.requireNonNull(repository);
+        this.activityService = java.util.Objects.requireNonNull(activityService);
     }
 
     public Booking createBooking(Equipment equipment, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
@@ -34,7 +36,16 @@ public class BookingService implements Service<Booking> {
                 bookingDate,
                 dueDate
         );
-        return repository.save(booking);
+
+        Booking savedBooking = repository.save(booking);
+
+        activityService.logActivity(
+                ActivityType.BOOKING_CREATED,
+                "A booking was created: " + savedBooking.id()
+        );
+
+
+        return savedBooking;
     }
 
 
@@ -64,14 +75,32 @@ public class BookingService implements Service<Booking> {
             throw new IllegalStateException("Cannot cancel an already returned order");
         }
 
-        return repository.save(booking.withStatus(BookingStatus.CANCELED));
+        Booking updatedBooking = booking.withStatus(BookingStatus.CANCELED);
+
+        Booking savedBooking = repository.save(updatedBooking);
+
+        activityService.logActivity(
+                ActivityType.BOOKING_CANCELED,
+                "A booking was canceled: " + savedBooking.id()
+        );
+
+        return savedBooking;
     }
 
     public Booking returnBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
 
-        return repository.save(booking.withStatus(BookingStatus.RETURNED));
+        Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
+
+        Booking savedBooking = repository.save(updatedBooking);
+
+        activityService.logActivity(
+                ActivityType.BOOKING_RETURNED,
+                "A booking was returned: " + savedBooking.id()
+        );
+
+        return savedBooking;
     }
 
     @Override

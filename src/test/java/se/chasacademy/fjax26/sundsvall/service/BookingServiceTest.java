@@ -9,9 +9,9 @@ import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
-
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,15 +20,22 @@ import static org.mockito.Mockito.*;
 
 class BookingServiceTest {
     private final BookingRepository repository = new InMemoryBookingRepository();
+
     private BookingService createService() {
-        return new BookingService(repository);
+        ActivityService activityService = new ActivityService(
+                new InMemoryActivityRepository()
+        );
+        return new BookingService(
+                repository,
+                activityService
+        );
     }
 
     private Equipment createEquipment() {
         return new Equipment(
                 UUID.randomUUID(),
-                "Fotboll",
-                "En vanlig fotboll",
+                "Football",
+                "A regular football",
                 "BALL",
                 null,
                 null,
@@ -81,7 +88,7 @@ class BookingServiceTest {
         BookingService service = createService();
 
         // Act
-        var bookings = service.getAll();
+        List<Booking> bookings = service.getAll();
 
         // Assert
         assertTrue(bookings.isEmpty());
@@ -218,7 +225,7 @@ class BookingServiceTest {
         );
 
         // Act
-        var bookings = service.getAll();
+        List<Booking> bookings = service.getAll();
 
         // Assert
         assertEquals(2, bookings.size());
@@ -458,7 +465,10 @@ class BookingServiceTest {
     void createBookingShouldSaveBookingInRepository() {
         // Arrange
         BookingRepository repository = mock(BookingRepository.class);
-        BookingService service = new BookingService(repository);
+        ActivityService activityService = new ActivityService(
+                new InMemoryActivityRepository()
+        );
+        BookingService service = new BookingService(repository, activityService);
 
         UUID bookingId = UUID.randomUUID();
         when(repository.generateRandomId()).thenReturn(bookingId);
@@ -494,7 +504,10 @@ class BookingServiceTest {
     void cancelBookingShouldSaveBookingWithCanceledStatus() {
         // Arrange
         BookingRepository repository = mock(BookingRepository.class);
-        BookingService service = new BookingService(repository);
+        ActivityService activityService = new ActivityService(
+                new InMemoryActivityRepository()
+        );
+        BookingService service = new BookingService(repository, activityService);
 
         UUID bookingId = UUID.randomUUID();
 
@@ -527,7 +540,10 @@ class BookingServiceTest {
     void returnBookingShouldSaveBookingWithReturnedStatus() {
         // Arrange
         BookingRepository repository = mock(BookingRepository.class);
-        BookingService service = new BookingService(repository);
+        ActivityService activityService = new ActivityService(
+                new InMemoryActivityRepository()
+        );
+        BookingService service = new BookingService(repository, activityService);
 
         UUID bookingId = UUID.randomUUID();
 
@@ -560,7 +576,10 @@ class BookingServiceTest {
     void getBookingDescriptionShouldReturnCorrectDescription() {
         // Arrange
         BookingRepository repository = mock(BookingRepository.class);
-        BookingService service = new BookingService(repository);
+        ActivityService activityService = new ActivityService(
+                new InMemoryActivityRepository()
+        );
+        BookingService service = new BookingService(repository, activityService);
 
         UUID bookingId = UUID.randomUUID();
 
@@ -592,7 +611,10 @@ class BookingServiceTest {
     void cancelBookingShouldNotSaveWhenBookingIsAlreadyReturned() {
         // Arrange
         BookingRepository repository = mock(BookingRepository.class);
-        BookingService service = new BookingService(repository);
+        ActivityService activityService = new ActivityService(
+                new InMemoryActivityRepository()
+        );
+        BookingService service = new BookingService(repository, activityService);
 
         UUID bookingId = UUID.randomUUID();
 
