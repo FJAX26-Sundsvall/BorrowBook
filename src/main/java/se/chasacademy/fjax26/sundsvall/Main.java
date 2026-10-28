@@ -1,15 +1,8 @@
 package se.chasacademy.fjax26.sundsvall;
 
 
-import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
-import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
-import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
+import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
-import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
 
 public class Main {
 
@@ -17,13 +10,15 @@ public class Main {
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
         UserRepository userRepository = new InMemoryUserRepository();
+        ActivityRepository activityRepository = new InMemoryActivityRepository();
 
         CategoryService categoryService = new CategoryService(categoryRepository);
         UserService userService = new UserService(userRepository);
         BookingRepository bookingRepository = new InMemoryBookingRepository();
+        ActivityService activityService = new ActivityService(activityRepository);
 
         EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository);
-        BookingService bookingService = new BookingService(bookingRepository);
+        BookingService bookingService = new BookingService(bookingRepository, activityService);
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
 
         DemoItems demoItems = new DemoItems(
