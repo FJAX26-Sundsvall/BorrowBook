@@ -1,8 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.model.SearchableByCategory;
-import se.chasacademy.fjax26.sundsvall.model.SearchableByName;
-import se.chasacademy.fjax26.sundsvall.model.SearchableByRole;
+import se.chasacademy.fjax26.sundsvall.model.search.SearchQuery;
+import se.chasacademy.fjax26.sundsvall.model.search.Searchable;
 import se.chasacademy.fjax26.sundsvall.model.search.SearchableByCategory;
 import se.chasacademy.fjax26.sundsvall.model.search.SearchableByName;
 import se.chasacademy.fjax26.sundsvall.model.search.SearchableByRole;
