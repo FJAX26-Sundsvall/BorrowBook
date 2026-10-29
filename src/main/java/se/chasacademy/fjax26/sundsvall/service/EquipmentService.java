@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class EquipmentService implements Service<Equipment> {
+public class EquipmentService {
 
     private final EquipmentRepository repository;
     private final CategoryService categoryService;
@@ -86,6 +86,14 @@ public class EquipmentService implements Service<Equipment> {
         return repository.getEquipmentById(id);
     }
 
+    public List<Equipment> getByName(String name) {
+        List<Equipment> equipment = getAll();
+
+        return equipment.stream()
+                .filter(e -> e.getName().equalsIgnoreCase(name))
+                .toList();
+    }
+
     public void removeEquipment(UUID id) {
         repository.removeEquipment(id);
     }
@@ -137,5 +145,11 @@ public class EquipmentService implements Service<Equipment> {
 
         equipment.setStatus(newStatus);
         repository.saveEquipment(equipment);
+    }
+
+    public List<Equipment> getByCategory(String vehicleCar) {
+        return getAll().stream()
+                .filter(vehicle -> vehicle.getCategory().contains(vehicleCar))
+                .toList();
     }
 }

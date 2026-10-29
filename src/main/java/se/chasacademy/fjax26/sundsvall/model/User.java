@@ -24,7 +24,6 @@ public class User {
 
     public String getContactInfo() { return contactInfo; }
 
-    @Override
     public UserRole getRole() { return role; }
 
     @Override

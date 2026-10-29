@@ -102,7 +102,7 @@ public class EquipmentServiceTest {
          equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
 
          // Act
-        String actual = SearchService.getByName(equipmentService, "Fotball").get(0).getName();
+        String actual = equipmentService.getByName("Fotball").getFirst().getName();
 
          // Assert
          assertEquals("Fotball", actual);
@@ -118,13 +118,13 @@ public class EquipmentServiceTest {
         equipmentService.createEquipment("Volvo", "Bil", "VEHICLE_CAR", null, null, null);
 
         // Act
-        List<Equipment> actual = SearchService.getByCategory(equipmentService, "VEHICLE_CAR");
+        List<Equipment> actual = equipmentService.getByCategory("VEHICLE_CAR");
 
         // Assert
 
         assertEquals(1, actual.size());
-        assertEquals("Volvo", actual.get(0).getName());
-        assertEquals("VEHICLE_CAR", SearchService.getByCategory(equipmentService, "VEHICLE_CAR").get(0).getCategory());
+        assertEquals("Volvo", actual.getFirst().getName());
+        assertEquals("VEHICLE_CAR", equipmentService.getByCategory("VEHICLE_CAR").getFirst().getCategory());
     }
 
     @Test
@@ -168,7 +168,7 @@ public class EquipmentServiceTest {
          equipmentService.createEquipment("Fotball", "Rounder", "SPORT", null, null, null);
 
          // Act
-         List<Equipment> actual = SearchService.getByName(equipmentService, "Fotball");
+         List<Equipment> actual = equipmentService.getByName("Fotball");
 
          // Assert
          assertEquals(2, actual.size());

@@ -7,7 +7,6 @@ import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.service.BookingService;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
-import se.chasacademy.fjax26.sundsvall.service.SearchService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
 import java.time.LocalDateTime;
@@ -47,14 +46,14 @@ public class DemoItems {
         equipmentService.createEquipment("Yamaha Drums", "Drum kit", "MUSIC_INSTRUMENTS", null, null, null);
 
         equipmentService.markUnderMaintenance(
-                SearchService.getByName(equipmentService, "Mazda").getFirst().getId()
+                equipmentService.getByName("Mazda").getFirst().getId()
         );
 
         userService.createUser("Kalle", "email@example.com, 0701234567", UserRole.MEMBER);
         userService.createUser("Mr Admin", "email@example.com, 0701234567", UserRole.ADMIN);
         userService.createUser("Mr Leader", "email@example.com, 0701234567", UserRole.LEADER);
 
-        Equipment football = SearchService.getByName(equipmentService, "Football").getFirst();
+        Equipment football = equipmentService.getByName("Football").getFirst();
         User user = userService.getByName("Kalle").getFirst();
 
         LocalDateTime bookingDate = LocalDateTime.now();
@@ -80,7 +79,7 @@ public class DemoItems {
             bookingService.returnBooking(extraBooking.id());
         }
 
-        Equipment mazda = SearchService.getByName(equipmentService, "Mazda").get(1);
+        Equipment mazda = equipmentService.getByName("Mazda").get(1);
 
         for (int i = 0; i < 2; i++) {
             Booking mazdaBooking = bookingService.createBooking(
@@ -93,7 +92,7 @@ public class DemoItems {
             bookingService.returnBooking(mazdaBooking.id());
         }
 
-        Equipment guitar = SearchService.getByName(equipmentService, "Gibson Guitar").getFirst();
+        Equipment guitar = equipmentService.getByName("Gibson Guitar").getFirst();
 
         Booking guitarBooking = bookingService.createBooking(
                 guitar,

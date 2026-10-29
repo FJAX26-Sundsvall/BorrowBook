@@ -23,6 +23,13 @@ public class UserService {
         return List.copyOf(repository.getAll());
     }
 
+    public List<User> getByName(String name) {
+        List<User> users = getAll();
+
+        return users.stream()
+                .filter(e -> e.getName().equalsIgnoreCase(name))
+                .toList();
+    }
     public void removeUser(UUID id) {
         repository.removeUser(id);
     }

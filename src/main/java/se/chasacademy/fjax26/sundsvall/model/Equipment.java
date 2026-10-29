@@ -65,7 +65,6 @@ public class Equipment {
         return name;
     }
 
-    @Override
     public String getCategory() {
         return categoryId;
     }
