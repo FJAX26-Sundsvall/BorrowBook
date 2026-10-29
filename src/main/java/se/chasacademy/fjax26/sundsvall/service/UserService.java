@@ -46,7 +46,10 @@ public class UserService implements Service<User> {
     /// @throws IllegalArgumentException if any of above is null
     public List<Equipment> getUserFavorites(EquipmentService equipmentService, User user) {
         checkUserAndServiceNotNull(equipmentService, user);
-        return List.copyOf(equipmentService.getAll().stream()
+Set<UUID> favorites = user.getEquipmentFavorites();
+return equipmentService.getAll().stream()
+        .filter(e -> favorites.contains(e.getId()))
+        .toList();
                 .filter(e -> user.getEquipmentFavorites().contains(e.getId()))
                 .toList());
     }
