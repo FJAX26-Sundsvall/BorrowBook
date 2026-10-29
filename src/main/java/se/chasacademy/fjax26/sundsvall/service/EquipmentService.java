@@ -4,6 +4,7 @@ import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
+import se.chasacademy.fjax26.sundsvall.model.SearchQuery;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.util.List;
@@ -22,7 +23,6 @@ public class EquipmentService {
         this.categoryService = categoryService;
     }
 
-
     /// Creates and persists a new Equipment instance after validating its attributes against the category rules.
     ///
     /// The validation process runs in three steps:
@@ -30,12 +30,12 @@ public class EquipmentService {
     /// 2. Rejects any unpermitted attributes not defined in the category's allowed attributes.
     /// 3. Ensures all required attributes are present and that all provided values match their expected data types.
     ///
-    /// @param name Name of the equipment (e.g., "Snowshovel Automatical 3000").
-    /// @param description Free-text description providing details about condition, usage, or extra context.
-    /// @param categoryId ID of the target category governing the allowed attributes.
+    /// @param name         Name of the equipment (e.g., "Snowshovel Automatical 3000").
+    /// @param description  Free-text description providing details about condition, usage, or extra context.
+    /// @param categoryId   ID of the target category governing the allowed attributes.
     /// @param manufacturer Brand or manufacturer name (e.g., "Makita", "Salomon"). Optional / can be null.
-    /// @param supplier Retailer or point of purchase (e.g., "Biltema", "Ahlsell"). Optional / can be null.
-    /// @param attributes Key-value map holding concrete attribute values (e.g., `{"length_cm": 180, "size": 43}`).
+    /// @param supplier     Retailer or point of purchase (e.g., "Biltema", "Ahlsell"). Optional / can be null.
+    /// @param attributes   Key-value map holding concrete attribute values (e.g., `{"length_cm": 180, "size": 43}`).
     ///                   Can be empty or null if the category has no required attributes.
     /// @return The saved Equipment instance with a generated unique ID.
     /// @throws IllegalArgumentException if the category is not found, if unknown attributes are supplied,
@@ -74,7 +74,7 @@ public class EquipmentService {
         return repository.getAll();
     }
 
-    public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
+    public List<Equipment> getByManufacturer(String manufacturer) {
         List<Equipment> equipment = getAll();
 
         return equipment.stream()
@@ -82,7 +82,7 @@ public class EquipmentService {
                 .toList();
     }
 
-    public Equipment getEquipmentById(UUID id) {
+    public Equipment getById(UUID id) {
         return repository.getEquipmentById(id);
     }
 
@@ -97,7 +97,6 @@ public class EquipmentService {
     public void removeEquipment(UUID id) {
         repository.removeEquipment(id);
     }
-
 
     /// Marks the specified equipment as under maintenance (e.g. for inspection, repair, or cleaning).
     public void markUnderMaintenance(UUID id) {
@@ -132,7 +131,7 @@ public class EquipmentService {
     private void updateStatus(UUID id, EquipmentStatus newStatus) {
         Objects.requireNonNull(newStatus, "New status cannot be null");
 
-        Equipment equipment = getEquipmentById(id);
+        Equipment equipment = getById(id);
         EquipmentStatus currentStatus = equipment.getStatus();
 
         if (currentStatus == EquipmentStatus.RETIRED && newStatus != EquipmentStatus.RETIRED) {
@@ -150,6 +149,21 @@ public class EquipmentService {
     public List<Equipment> getByCategory(String vehicleCar) {
         return getAll().stream()
                 .filter(vehicle -> vehicle.getCategory().contains(vehicleCar))
+                .toList();
+    }
+
+    public List<Equipment> search(List<SearchQuery> searchQueries) {
+        if (searchQueries == null) {
+            return List.of();
+        }
+
+        List<SearchQuery> activeQueries = searchQueries.stream()
+                .filter(query -> !query.queryTerm().isBlank())
+                .toList();
+
+        return getAll().stream()
+                .filter(equipment -> activeQueries.stream()
+                        .allMatch(query -> query.searchField().matches(equipment, query.queryTerm()) == query.include()))
                 .toList();
     }
 }

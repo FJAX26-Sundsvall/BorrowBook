@@ -94,4 +94,8 @@ public class Equipment {
     public Map<String, Object> getAttributes() {
         return Map.copyOf(attributes);
     }
+
+    public String getDescription() {
+        return description;
+    }
 }
