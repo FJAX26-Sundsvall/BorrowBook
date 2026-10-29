@@ -107,12 +107,12 @@ public class DemoItems {
         User leader = SearchService.getByName(userService, "Mr Leader").getFirst();
         Equipment volvo = SearchService.getByName(equipmentService, "Volvo").getFirst();
 
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), user);
-        userService.addEquipmentUUIDToFavorite(equipmentService, guitar.getId(), user);
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
+        userService.addEquipmentUUIDToFavorite(guitar.getId(), user);
         // Same favorite again, should not be registered twice
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), user);
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
 
-        userService.addEquipmentUUIDToFavorite(equipmentService, volvo.getId(), leader);
-        userService.addEquipmentUUIDToFavorite(equipmentService, guitar.getId(), leader);
+        userService.addEquipmentUUIDToFavorite(volvo.getId(), leader);
+        userService.addEquipmentUUIDToFavorite(guitar.getId(), leader);
     }
 }

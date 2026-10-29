@@ -108,7 +108,7 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
                 categoryService
         );
 
-        UserService userService = new UserService(new InMemoryUserRepository());
+        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService);
 
         Equipment football = equipmentService.createEquipment(
                 "Football", "Round ball", "SPORT", null, null, null);
@@ -120,14 +120,13 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
 
         User kalle = SearchService.getByName(userService, "Kalle").getFirst();
 
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), kalle);
-        userService.addEquipmentUUIDToFavorite(equipmentService, volvo.getId(), kalle);
+        userService.addEquipmentUUIDToFavorite(football.getId(), kalle);
+        userService.addEquipmentUUIDToFavorite(volvo.getId(), kalle);
 
         // Act
         String result =
                 PrintOutAllThroughServicesFromRepositories.formatFavorites(
-                        userService,
-                        equipmentService
+                        userService
                 );
 
         // Assert

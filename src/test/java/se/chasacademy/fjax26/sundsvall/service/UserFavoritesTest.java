@@ -19,8 +19,8 @@ public class UserFavoritesTest {
     @Test
     public void shouldAddEquipmentToUserFavorites() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -29,17 +29,17 @@ public class UserFavoritesTest {
         when(equipmentService.getAll()).thenReturn(List.of(football));
 
         // Act
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), user);
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
 
         // Assert
-        assertEquals(List.of(football), userService.getUserFavorites(equipmentService, user));
+        assertEquals(List.of(football), userService.getUserFavorites(user));
     }
 
     @Test
     public void shouldNotRegisterSameFavoriteMoreThanOnce() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -48,19 +48,19 @@ public class UserFavoritesTest {
         when(equipmentService.getAll()).thenReturn(List.of(football));
 
         // Act
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), user);
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), user);
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
 
         // Assert
         assertEquals(1, user.getEquipmentFavorites().size());
-        assertEquals(List.of(football), userService.getUserFavorites(equipmentService, user));
+        assertEquals(List.of(football), userService.getUserFavorites(user));
     }
 
     @Test
     public void shouldReturnCorrectFavoriteListForEachUser() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         User karin = new User(UUID.randomUUID(), "fakeKarin", "karin@mail.com", UserRole.LEADER);
@@ -75,22 +75,22 @@ public class UserFavoritesTest {
         when(equipmentService.getAll()).thenReturn(List.of(football, guitar, volvo));
 
         // Act
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), kalle);
-        userService.addEquipmentUUIDToFavorite(equipmentService, guitar.getId(), kalle);
-        userService.addEquipmentUUIDToFavorite(equipmentService, guitar.getId(), karin);
-        userService.addEquipmentUUIDToFavorite(equipmentService, volvo.getId(), karin);
+        userService.addEquipmentUUIDToFavorite(football.getId(), kalle);
+        userService.addEquipmentUUIDToFavorite(guitar.getId(), kalle);
+        userService.addEquipmentUUIDToFavorite(guitar.getId(), karin);
+        userService.addEquipmentUUIDToFavorite(volvo.getId(), karin);
 
         // Assert
-        assertEquals(List.of(football, guitar), userService.getUserFavorites(equipmentService, kalle));
-        assertEquals(List.of(guitar, volvo), userService.getUserFavorites(equipmentService, karin));
-        assertTrue(userService.getUserFavorites(equipmentService, admin).isEmpty());
+        assertEquals(List.of(football, guitar), userService.getUserFavorites(kalle));
+        assertEquals(List.of(guitar, volvo), userService.getUserFavorites(karin));
+        assertTrue(userService.getUserFavorites(admin).isEmpty());
     }
 
     @Test
     public void shouldRemoveEquipmentFromUserFavorites() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -100,21 +100,21 @@ public class UserFavoritesTest {
         when(equipmentService.getEquipmentById(guitar.getId())).thenReturn(guitar);
         when(equipmentService.getAll()).thenReturn(List.of(football, guitar));
 
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), user);
-        userService.addEquipmentUUIDToFavorite(equipmentService, guitar.getId(), user);
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
+        userService.addEquipmentUUIDToFavorite(guitar.getId(), user);
 
         // Act
         userService.removeEquipmentFavorite(football.getId(), user);
 
         // Assert
-        assertEquals(List.of(guitar), userService.getUserFavorites(equipmentService, user));
+        assertEquals(List.of(guitar), userService.getUserFavorites(user));
     }
 
     @Test
     public void shouldReturnEmptyListWhenUserHasNoFavorites() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -122,7 +122,7 @@ public class UserFavoritesTest {
         when(equipmentService.getAll()).thenReturn(List.of(football));
 
         // Act
-        List<Equipment> favorites = userService.getUserFavorites(equipmentService, user);
+        List<Equipment> favorites = userService.getUserFavorites(user);
 
         // Assert
         assertTrue(favorites.isEmpty());
@@ -131,8 +131,8 @@ public class UserFavoritesTest {
     @Test
     public void shouldReturnEmptyListWhenLastFavoriteIsRemoved() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -140,20 +140,20 @@ public class UserFavoritesTest {
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
         when(equipmentService.getAll()).thenReturn(List.of(football));
 
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), user);
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
 
         // Act
         userService.removeEquipmentFavorite(football.getId(), user);
 
         // Assert
-        assertTrue(userService.getUserFavorites(equipmentService, user).isEmpty());
+        assertTrue(userService.getUserFavorites(user).isEmpty());
     }
 
     @Test
     public void shouldNotReturnFavoriteThatNoLongerExistsInEquipmentService() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -162,13 +162,13 @@ public class UserFavoritesTest {
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
         when(equipmentService.getEquipmentById(guitar.getId())).thenReturn(guitar);
 
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), user);
-        userService.addEquipmentUUIDToFavorite(equipmentService, guitar.getId(), user);
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
+        userService.addEquipmentUUIDToFavorite(guitar.getId(), user);
 
         when(equipmentService.getAll()).thenReturn(List.of(guitar));
 
         // Act
-        List<Equipment> favorites = userService.getUserFavorites(equipmentService, user);
+        List<Equipment> favorites = userService.getUserFavorites(user);
 
         // Assert
         assertEquals(List.of(guitar), favorites);
@@ -191,15 +191,15 @@ public class UserFavoritesTest {
     @Test
     public void shouldThrowIllegalArgumentExceptionWhenAddingFavoriteWithNullUser() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
 
         // Act
-        Executable throwAct = () -> userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), null);
+        Executable throwAct = () -> userService.addEquipmentUUIDToFavorite(football.getId(), null);
 
         // Assert
         assertThrows(IllegalArgumentException.class, throwAct);
@@ -208,13 +208,15 @@ public class UserFavoritesTest {
     @Test
     public void shouldThrowIllegalArgumentExceptionWhenAddingFavoriteWithNullEquipmentService() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
+        EquipmentService equipmentService = mock(EquipmentService.class);
+
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         UUID fakeEquipmentId = UUID.randomUUID();
 
         // Act
-        Executable throwAct = () -> userService.addEquipmentUUIDToFavorite(null, fakeEquipmentId, user);
+        Executable throwAct = () -> userService.addEquipmentUUIDToFavorite(fakeEquipmentId, user);
 
         // Assert
         assertThrows(IllegalArgumentException.class, throwAct);
@@ -224,8 +226,8 @@ public class UserFavoritesTest {
     @Test
     public void shouldThrowIllegalArgumentExceptionWhenAddingFavoriteThatDoesNotExist() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         UUID fakeEquipmentId = UUID.randomUUID();
@@ -233,7 +235,7 @@ public class UserFavoritesTest {
         when(equipmentService.getEquipmentById(fakeEquipmentId)).thenReturn(null);
 
         // Act
-        Executable throwAct = () -> userService.addEquipmentUUIDToFavorite(equipmentService, fakeEquipmentId, user);
+        Executable throwAct = () -> userService.addEquipmentUUIDToFavorite(fakeEquipmentId, user);
 
         // Assert
         assertThrows(IllegalArgumentException.class, throwAct);
@@ -243,15 +245,15 @@ public class UserFavoritesTest {
     @Test
     public void shouldThrowIllegalArgumentExceptionWhenAddingFavoriteWithNullId() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
 
         when(equipmentService.getEquipmentById(null)).thenReturn(null);
 
         // Act
-        Executable throwAct = () -> userService.addEquipmentUUIDToFavorite(equipmentService, null, user);
+        Executable throwAct = () -> userService.addEquipmentUUIDToFavorite(null, user);
 
         // Assert
         assertThrows(IllegalArgumentException.class, throwAct);
@@ -261,8 +263,8 @@ public class UserFavoritesTest {
     @Test
     public void shouldThrowIllegalArgumentExceptionWhenRemovingFavoriteNotInList() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -279,8 +281,8 @@ public class UserFavoritesTest {
     @Test
     public void shouldThrowIllegalArgumentExceptionWhenRemovingFavoriteWithNullUser() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
@@ -296,15 +298,15 @@ public class UserFavoritesTest {
     @Test
     public void shouldRemoveFavoriteOfEquipmentThatNoLongerExists() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
 
-        userService.addEquipmentUUIDToFavorite(equipmentService, football.getId(), user);
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(null);
 
@@ -318,25 +320,11 @@ public class UserFavoritesTest {
     @Test
     public void shouldThrowIllegalArgumentExceptionWhenGettingFavoritesWithNullUser() {
         // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
         EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
 
         // Act
-        Executable throwAct = () -> userService.getUserFavorites(equipmentService, null);
-
-        // Assert
-        assertThrows(IllegalArgumentException.class, throwAct);
-    }
-
-    @Test
-    public void shouldThrowIllegalArgumentExceptionWhenGettingFavoritesWithNullEquipmentService() {
-        // Arrange
-        UserService userService = new UserService(mock(UserRepository.class));
-
-        User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
-
-        // Act
-        Executable throwAct = () -> userService.getUserFavorites(null, user);
+        Executable throwAct = () -> userService.getUserFavorites(null);
 
         // Assert
         assertThrows(IllegalArgumentException.class, throwAct);
@@ -346,7 +334,9 @@ public class UserFavoritesTest {
     public void shouldRemoveFavoriteFromAllUsersWhenAdmin() {
         // Arrange
         UserRepository userRepository = mock(UserRepository.class);
-        UserService userService = new UserService(userRepository);
+        EquipmentService equipmentService = mock(EquipmentService.class);
+
+        UserService userService = new UserService(userRepository, equipmentService);
 
         User admin = new User(UUID.randomUUID(), "fakeAdmin", "admin@mail.com", UserRole.ADMIN);
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
@@ -370,7 +360,8 @@ public class UserFavoritesTest {
     public void shouldKeepOtherFavoritesWhenRemovingFavoriteFromAllUsers() {
         // Arrange
         UserRepository userRepository = mock(UserRepository.class);
-        UserService userService = new UserService(userRepository);
+        EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(userRepository, equipmentService);
 
         User admin = new User(UUID.randomUUID(), "fakeAdmin", "admin@mail.com", UserRole.ADMIN);
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
@@ -396,7 +387,8 @@ public class UserFavoritesTest {
     public void shouldNotThrowWhenNoUserHasFavoriteThatIsRemovedFromAllUsers() {
         // Arrange
         UserRepository userRepository = mock(UserRepository.class);
-        UserService userService = new UserService(userRepository);
+        EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(userRepository, equipmentService);
 
         User admin = new User(UUID.randomUUID(), "fakeAdmin", "admin@mail.com", UserRole.ADMIN);
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
@@ -416,7 +408,8 @@ public class UserFavoritesTest {
     public void shouldThrowIllegalArgumentExceptionWhenNonAdminRemovesFavoriteFromAllUsers() {
         // Arrange
         UserRepository userRepository = mock(UserRepository.class);
-        UserService userService = new UserService(userRepository);
+        EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(userRepository, equipmentService);
 
         User leader = new User(UUID.randomUUID(), "fakeKarin", "karin@mail.com", UserRole.LEADER);
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
@@ -438,7 +431,8 @@ public class UserFavoritesTest {
     public void shouldThrowIllegalArgumentExceptionWhenRemovingFavoriteFromAllUsersWithNullUser() {
         // Arrange
         UserRepository userRepository = mock(UserRepository.class);
-        UserService userService = new UserService(userRepository);
+        EquipmentService equipmentService = mock(EquipmentService.class);
+        UserService userService = new UserService(userRepository, equipmentService);
 
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         UUID footballId = UUID.randomUUID();

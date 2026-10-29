@@ -12,21 +12,18 @@ import java.util.UUID;
 public class UserService implements Service<User> {
 
     private final UserRepository repository;
+    private final EquipmentService equipmentService;
 
-    public UserService(UserRepository repository) {
+    public UserService(UserRepository repository, EquipmentService equipmentService) {
         this.repository = repository;
+        this.equipmentService = equipmentService;
     }
 
-    /// @param equipmentService Needed for fault handling
     /// @param user             User to modify Favorite on
-    /// @throws IllegalArgumentException if any of above is null
-    private static void checkUserAndServiceNotNull(EquipmentService equipmentService, User user) {
+    /// @throws IllegalArgumentException if User is null
+    private static void checkUserNotNull(User user) {
         if (user == null) {
             throw new IllegalArgumentException("User cant be null");
-        }
-
-        if (equipmentService == null) {
-            throw new IllegalArgumentException("Service cant be null");
         }
     }
 
@@ -42,23 +39,21 @@ public class UserService implements Service<User> {
         repository.removeUser(id);
     }
 
-    /// @param equipmentService Service to look up the favorite Equipment in
-    /// @param user             User to get Favorites for
-    /// @throws IllegalArgumentException if any of above is null
-    public List<Equipment> getUserFavorites(EquipmentService equipmentService, User user) {
-        checkUserAndServiceNotNull(equipmentService, user);
+    /// @param user User to get Favorites for
+    /// @throws IllegalArgumentException if User is null
+    public List<Equipment> getUserFavorites(User user) {
+        checkUserNotNull(user);
         Set<UUID> favorites = user.getEquipmentFavorites();
         return equipmentService.getAll().stream()
                 .filter(e -> favorites.contains(e.getId()))
                 .toList();
     }
 
-    /// @param equipmentService Needed for fault handling
     /// @param uuid             UUID of Equipment
     /// @param user             User to modify Favorite on
     /// @throws IllegalArgumentException if any of above is null or if equipment dont exist
-    public void addEquipmentUUIDToFavorite(EquipmentService equipmentService, UUID uuid, User user) {
-        checkUserAndServiceNotNull(equipmentService, user);
+    public void addEquipmentUUIDToFavorite(UUID uuid, User user) {
+        checkUserNotNull(user);
 
         if (equipmentService.getEquipmentById(uuid) == null) {
             throw new IllegalArgumentException("Equipment dont exist");

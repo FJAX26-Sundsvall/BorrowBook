@@ -4,19 +4,23 @@ import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
+import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.SearchService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 public class UserSearchServiceTest {
 
     @Test
     void shouldGetUserByName() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository());
+        EquipmentService equipmentService = mock(EquipmentService.class);
+
+        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService);
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser("Mr Admin", "admin@mail.com", UserRole.ADMIN);
 
@@ -31,7 +35,9 @@ public class UserSearchServiceTest {
     @Test
     void getByNameShouldMatchPartOfNameAndIgnoreCase() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository());
+        EquipmentService equipmentService = mock(EquipmentService.class);
+
+        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService);
         
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser("Mr Admin", "admin@mail.com", UserRole.ADMIN);
@@ -47,7 +53,9 @@ public class UserSearchServiceTest {
     @Test
     void getByNameShouldReturnEmptyListWhenNoMatch() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository());
+        EquipmentService equipmentService = mock(EquipmentService.class);
+
+        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService);
         
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
 
@@ -61,7 +69,9 @@ public class UserSearchServiceTest {
     @Test
     void getByNameShouldReturnEmptyListWhenNameIsNullOrBlank() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository());
+        EquipmentService equipmentService = mock(EquipmentService.class);
+
+        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService);
         
         userService.createUser("Mr Admin", "admin@mail.com", UserRole.ADMIN);
 
@@ -74,7 +84,9 @@ public class UserSearchServiceTest {
     @Test
     void shouldGetUsersByRole() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository());
+        EquipmentService equipmentService = mock(EquipmentService.class);
+
+        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService);
         
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser("Mr Admin", "admin@mail.com", UserRole.ADMIN);
@@ -91,7 +103,9 @@ public class UserSearchServiceTest {
     @Test
     void getByCategoryShouldMatchPartOfRoleAndIgnoreCase() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository());
+        EquipmentService equipmentService = mock(EquipmentService.class);
+
+        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService);
         
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser("Mr Leader", "leader@mail.com", UserRole.LEADER);
@@ -107,7 +121,9 @@ public class UserSearchServiceTest {
     @Test
     void getByCategoryShouldReturnEmptyListWhenRoleIsNullOrBlank() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository());
+        EquipmentService equipmentService = mock(EquipmentService.class);
+
+        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService);
         
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
 
