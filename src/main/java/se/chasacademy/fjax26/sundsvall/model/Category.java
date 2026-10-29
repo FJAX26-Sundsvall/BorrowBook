@@ -1,8 +1,5 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
-import se.chasacademy.fjax26.sundsvall.model.search.SearchableByCategory;
-import se.chasacademy.fjax26.sundsvall.model.search.SearchableByName;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -12,7 +9,7 @@ public record Category (
         String displayName,
         UUID createdBy,
         List<AttributeDefinition> allowedAttributes
-) implements SearchableByName, SearchableByCategory {
+) {
 
     public Category {
         if (id == null || id.isBlank()) {

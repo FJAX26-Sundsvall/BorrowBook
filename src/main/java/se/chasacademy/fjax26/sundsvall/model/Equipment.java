@@ -1,13 +1,10 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
-import se.chasacademy.fjax26.sundsvall.model.search.SearchableByCategory;
-import se.chasacademy.fjax26.sundsvall.model.search.SearchableByName;
-
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-public class Equipment implements SearchableByName, SearchableByCategory {
+public class Equipment {
     private final UUID id;
     private final String name;
     private final String description;

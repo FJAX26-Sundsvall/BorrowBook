@@ -45,7 +45,7 @@ public class EquipmentService implements Service<Equipment> {
         Category category = categoryService.getCategoryById(categoryId);
         Map<String, Object> inputAttributes = attributes != null ? attributes : Map.of();
         Map<String, AttributeDefinition> allowedDefinitions = category.allowedAttributes().stream()
-                .collect(Collectors.toMap(AttributeDefinition::name, def ->  def));
+                .collect(Collectors.toMap(AttributeDefinition::name, def -> def));
 
         for (String key : inputAttributes.keySet()) {
             if (!allowedDefinitions.containsKey(key)) {
