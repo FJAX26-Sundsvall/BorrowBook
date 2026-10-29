@@ -13,13 +13,13 @@ public class Main {
         ActivityRepository activityRepository = new InMemoryActivityRepository();
 
         CategoryService categoryService = new CategoryService(categoryRepository);
-        UserService userService = new UserService(userRepository);
         BookingRepository bookingRepository = new InMemoryBookingRepository();
         ActivityService activityService = new ActivityService(activityRepository);
 
         EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository);
         BookingService bookingService = new BookingService(bookingRepository, activityService);
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        UserService userService = new UserService(userRepository, equipmentService);
 
         DemoItems demoItems = new DemoItems(
                 equipmentService,

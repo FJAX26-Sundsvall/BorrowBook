@@ -4,6 +4,7 @@ import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
+import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.util.List;
@@ -86,6 +87,9 @@ public class EquipmentService implements Service<Equipment> {
         return repository.getEquipmentById(id);
     }
 
+    /// Permanent Removal of Equipment
+    /// @param id UUID of Equipment to Remove
+    /// @implNote Remember to call Method in [UserService#removeFavoriteFromAllUsers(UUID, User)] when using this method.
     public void removeEquipment(UUID id) {
         repository.removeEquipment(id);
     }
