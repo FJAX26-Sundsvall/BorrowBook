@@ -6,6 +6,7 @@ import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public class UserService implements Service<User> {
@@ -46,9 +47,10 @@ public class UserService implements Service<User> {
     /// @throws IllegalArgumentException if any of above is null
     public List<Equipment> getUserFavorites(EquipmentService equipmentService, User user) {
         checkUserAndServiceNotNull(equipmentService, user);
-        return List.copyOf(equipmentService.getAll().stream()
-                .filter(e -> user.getEquipmentFavorites().contains(e.getId()))
-                .toList());
+        Set<UUID> favorites = user.getEquipmentFavorites();
+        return equipmentService.getAll().stream()
+                .filter(e -> favorites.contains(e.getId()))
+                .toList();
     }
 
     /// @param equipmentService Needed for fault handling
