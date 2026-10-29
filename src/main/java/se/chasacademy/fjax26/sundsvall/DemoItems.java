@@ -55,7 +55,7 @@ public class DemoItems {
         userService.createUser("Mr Leader", "email@example.com, 0701234567", UserRole.LEADER);
 
         Equipment football = SearchService.getByName(equipmentService, "Football").getFirst();
-        User user = SearchService.getByName(userService, "Kalle").getFirst();
+        User user = userService.getByName("Kalle").getFirst();
 
         LocalDateTime bookingDate = LocalDateTime.now();
         LocalDateTime dueDate = bookingDate.plusDays(7);
