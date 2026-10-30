@@ -211,6 +211,7 @@ class BookingServiceTest {
                 () -> service.getBookingDescription(UUID.randomUUID())
         );
     }
+
     @Test
     void getAllBookingsShouldReturnAllSaved() {
         // Arrange
@@ -230,6 +231,7 @@ class BookingServiceTest {
         // Assert
         assertEquals(2, bookings.size());
     }
+
     @Test
     void returnBookingShouldPreserveBookingDetails() {
         // Arrange
@@ -266,7 +268,7 @@ class BookingServiceTest {
 
         //Assert
         assertThrows(IllegalStateException.class, () ->
-            service.createBooking(createEquipment(), member, bookingDate(), dueDate())
+                service.createBooking(createEquipment(), member, bookingDate(), dueDate())
         );
     }
 
@@ -349,7 +351,7 @@ class BookingServiceTest {
 
         //Assert
         assertThrows(IllegalStateException.class, () ->
-            service.createBooking(createEquipment(), leader, bookingDate(), dueDate())
+                service.createBooking(createEquipment(), leader, bookingDate(), dueDate())
         );
     }
 
@@ -396,7 +398,7 @@ class BookingServiceTest {
 
         //Assert
         assertThrows(IllegalStateException.class, () ->
-            service.createBooking(createEquipment(), admin, bookingDate(), dueDate())
+                service.createBooking(createEquipment(), admin, bookingDate(), dueDate())
         );
     }
 
@@ -417,7 +419,7 @@ class BookingServiceTest {
 
         // Act & Assert
         assertThrows(IllegalStateException.class, () ->
-            service.createBooking(equipment, member, bookingDate(), dueDate())
+                service.createBooking(equipment, member, bookingDate(), dueDate())
         );
     }
 
@@ -459,8 +461,8 @@ class BookingServiceTest {
     }
 
 
-    ///--------------------------------------------------------------------------------------------
-    ///Mockito tests for BookingService
+    /// --------------------------------------------------------------------------------------------
+    /// Mockito tests for BookingService
     @Test
     void createBookingShouldSaveBookingInRepository() {
         // Arrange
@@ -653,7 +655,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void getAllActiveBookingsShouldIncludeActiveBookings(){
+    void getAllActiveBookingsShouldIncludeActiveBookings() {
         // Arrange
         BookingService service = createService();
         Equipment equipment = createEquipment();
@@ -668,7 +670,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void getAllActiveBookingsShouldExcludeCanceledBookings(){
+    void getAllActiveBookingsShouldExcludeCanceledBookings() {
         // Arrange
         BookingService service = createService();
         Equipment equipment = createEquipment();
@@ -686,7 +688,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void getAllActiveBookingsShouldExcludeReturnedBookings(){
+    void getAllActiveBookingsShouldExcludeReturnedBookings() {
         // Arrange
         BookingService service = createService();
         Equipment equipment = createEquipment();
@@ -704,7 +706,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void getBookingHistoryShouldReturnEmptyListWhenUserHasNoBookings(){
+    void getBookingHistoryShouldReturnEmptyListWhenUserHasNoBookings() {
         // Arrange
         BookingService service = createService();
         Equipment equipment = createEquipment();
@@ -718,7 +720,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void getBookingHistoryShouldOnlyReturnBookingsForGivenUser(){
+    void getBookingHistoryShouldOnlyReturnBookingsForGivenUser() {
         // Arrange
         BookingService service = createService();
         Equipment equipment = createEquipment();
@@ -741,7 +743,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void getBookingHistoryShouldIncludeCanceledAndReturnedBookings(){
+    void getBookingHistoryShouldIncludeCanceledAndReturnedBookings() {
         // Arrange
         BookingService service = createService();
         Equipment equipment = createEquipment();
@@ -787,5 +789,72 @@ class BookingServiceTest {
         assertEquals(newestBooking.id(), history.get(0).id());
         assertEquals(middleBooking.id(), history.get(1).id());
         assertEquals(oldestBooking.id(), history.get(2).id());
+    }
+
+    @Test
+    void getActiveBookingsShouldOnlyReturnActiveBookingsForGivenUser() {
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        Equipment equipment2 = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+        User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
+        Booking bengtsBooking = service.createBooking(equipment, bengt, bookingDate(), dueDate());
+        Booking jannesBooking = service.createBooking(equipment2, janne, bookingDate(), dueDate());
+
+        // Act
+        service.cancelBooking(bengtsBooking.id());
+        List<Booking> resultBengt = service.getActiveBookings(bengt.getId());
+        List<Booking> resultJanne = service.getActiveBookings(janne.getId());
+
+
+        // Assert
+        assertEquals(0, resultBengt.size());
+        assertEquals(1, resultJanne.size());
+    }
+
+    @Test
+    void getActiveBookingsShouldBeSortedByDueDateEarliestFirst() {
+        // Arrange
+        BookingService service = createService();
+        User user = createUser();
+
+        LocalDateTime oldest = LocalDateTime.of(2026, 10, 1, 10, 0);
+        LocalDateTime middle = LocalDateTime.of(2026, 10, 10, 10, 0);
+        LocalDateTime newest = LocalDateTime.of(2026, 10, 20, 10, 0);
+
+        Booking middleBooking = service.createBooking(createEquipment(), user, middle, middle.plusDays(2));
+        Booking newestBooking = service.createBooking(createEquipment(), user, newest, newest.plusDays(2));
+        Booking oldestBooking = service.createBooking(createEquipment(), user, oldest, oldest.plusDays(2));
+
+        // Act
+        List<Booking> dueDates = service.getActiveBookings(user.getId());
+
+        // Assert
+        assertEquals(3, dueDates.size());
+        assertEquals(oldestBooking.id(), dueDates.get(0).id());
+        assertEquals(middleBooking.id(), dueDates.get(1).id());
+        assertEquals(newestBooking.id(), dueDates.get(2).id());
+    }
+
+    @Test
+    void getCompletedBookingsShouldOnlyReturnCanceledAndReturnedBookings(){
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        Equipment equipment2 = createEquipment();
+        Equipment equipment3 = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+        Booking bengtsBooking = service.createBooking(equipment, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking2 = service.createBooking(equipment2, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking3 = service.createBooking(equipment3, bengt, bookingDate(), dueDate());
+
+        // Act
+        service.cancelBooking(bengtsBooking.id());
+        service.returnBooking(bengtsBooking2.id());
+        List<Booking> result = service.getCompletedBookings(bengt.getId());
+
+        // Assert
+        assertEquals(2, result.size());
     }
 }

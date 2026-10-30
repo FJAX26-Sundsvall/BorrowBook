@@ -21,7 +21,7 @@ public class BookingService implements Service<Booking> {
 
     public Booking createBooking(Equipment equipment, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
         int maxActive = user.getRole().getMaxActiveBookings();
-        long activeBookings = repository.countActiveLoansByCustomerId(user.getId());
+        long activeBookings = repository.countActiveBookingsByCustomerId(user.getId());
 
         if (!equipment.isAvailable()) {
             throw new IllegalStateException(equipment.getName() + " is not available for booking");
@@ -123,6 +123,19 @@ public class BookingService implements Service<Booking> {
 
     public List<Booking> getBookingHistory(UUID userId) {
         return repository.findByCustomerId(userId).stream()
+                .sorted(Comparator.comparing(Booking::bookingDate).reversed())
+                .toList();
+    }
+
+    public List<Booking> getActiveBookings(UUID userId){
+        return repository.findActiveByCustomerId(userId).stream()
+                .sorted(Comparator.comparing(Booking::dueDate))
+                .toList();
+    }
+
+    public List<Booking> getCompletedBookings(UUID userId) {
+        return repository.findByCustomerId(userId).stream()
+                .filter(b -> !b.status().isActive())
                 .sorted(Comparator.comparing(Booking::bookingDate).reversed())
                 .toList();
     }
