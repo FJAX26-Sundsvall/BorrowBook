@@ -5,6 +5,7 @@ import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -114,5 +115,15 @@ public class BookingService implements Service<Booking> {
 
         return String.format("Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
                 booking.id(), booking.bookingDate().truncatedTo(ChronoUnit.MINUTES), booking.dueDate().truncatedTo(ChronoUnit.MINUTES), booking.status());
+    }
+
+    public List<Booking> getAllActiveBookings() {
+        return repository.findAllActive();
+    }
+
+    public List<Booking> getBookingHistory(UUID userId) {
+        return repository.findByCustomerId(userId).stream()
+                .sorted(Comparator.comparing(Booking::bookingDate).reversed())
+                .toList();
     }
 }

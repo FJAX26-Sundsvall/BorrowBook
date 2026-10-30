@@ -37,10 +37,27 @@ public class InMemoryBookingRepository implements BookingRepository {
     }
 
     @Override
-    public long countActiveLoansByCustomerId(UUID customerId) {
+    public long countActiveBookingsByCustomerId(UUID customerId) {
         return bookings.values().stream()
                 .filter(booking -> booking.customerId().equals(customerId))
                 .filter(booking -> booking.status().isActive())
                 .count();
     }
+
+    @Override
+    public List<Booking> findByCustomerId(UUID customerId) {
+        return bookings.values().stream()
+                .filter(b -> b.customerId().equals(customerId))
+                .toList();
+    }
+
+    @Override
+    public List<Booking> findAllActive(){
+        return bookings.values().stream().
+                filter(booking -> booking.status().isActive())
+                .toList();
+    }
+
+
+
 }

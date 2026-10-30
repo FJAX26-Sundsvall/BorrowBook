@@ -298,7 +298,7 @@ class BookingServiceTest {
         service.cancelBooking(service.getAll().getFirst().id());
 
         // Assert
-        assertEquals(2, repository.countActiveLoansByCustomerId(member.getId()));
+        assertEquals(2, repository.countActiveBookingsByCustomerId(member.getId()));
     }
 
     @Test
@@ -314,7 +314,7 @@ class BookingServiceTest {
         service.returnBooking(service.getAll().getFirst().id());
 
         // Assert
-        assertEquals(2, repository.countActiveLoansByCustomerId(member.getId()));
+        assertEquals(2, repository.countActiveBookingsByCustomerId(member.getId()));
     }
 
     @Test
@@ -640,4 +640,152 @@ class BookingServiceTest {
         verify(repository, never()).save(any(Booking.class));
     }
 
+    @Test
+    void getAllActiveBookingsShouldReturnEmptyListWhenNoBookingsExist() {
+        // Arrange
+        BookingService service = createService();
+
+        // Act
+        List<Booking> result = service.getAllActiveBookings();
+
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getAllActiveBookingsShouldIncludeActiveBookings(){
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+        Booking bengtsBooking = service.createBooking(equipment, bengt, bookingDate(), dueDate());
+
+        // Act
+        List<Booking> result = service.getAllActiveBookings();
+
+        // Assert
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void getAllActiveBookingsShouldExcludeCanceledBookings(){
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        Equipment equipment2 = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+        Booking bengtsBooking = service.createBooking(equipment, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking2 = service.createBooking(equipment2, bengt, bookingDate(), dueDate());
+
+        // Act
+        service.cancelBooking(bengtsBooking.id());
+        List<Booking> result = service.getAllActiveBookings();
+
+        // Assert
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void getAllActiveBookingsShouldExcludeReturnedBookings(){
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        Equipment equipment2 = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+        Booking bengtsBooking = service.createBooking(equipment, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking2 = service.createBooking(equipment2, bengt, bookingDate(), dueDate());
+
+        // Act
+        service.returnBooking(bengtsBooking.id());
+        List<Booking> result = service.getAllActiveBookings();
+
+        // Assert
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void getBookingHistoryShouldReturnEmptyListWhenUserHasNoBookings(){
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+
+        // Act
+        List<Booking> result = service.getBookingHistory(bengt.getId());
+
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getBookingHistoryShouldOnlyReturnBookingsForGivenUser(){
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        Equipment equipment2 = createEquipment();
+        Equipment equipment3 = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+        User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
+        Booking bengtsBooking = service.createBooking(equipment, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking2 = service.createBooking(equipment2, bengt, bookingDate(), dueDate());
+        Booking jannesBooking = service.createBooking(equipment3, janne, bookingDate(), dueDate());
+
+        // Act
+        List<Booking> resultBengt = service.getBookingHistory(bengt.getId());
+        List<Booking> resultJanne = service.getBookingHistory(janne.getId());
+
+
+        // Assert
+        assertEquals(2, resultBengt.size());
+        assertEquals(1, resultJanne.size());
+    }
+
+    @Test
+    void getBookingHistoryShouldIncludeCanceledAndReturnedBookings(){
+        // Arrange
+        BookingService service = createService();
+        Equipment equipment = createEquipment();
+        Equipment equipment2 = createEquipment();
+        Equipment equipment3 = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+        User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
+        Booking bengtsBooking = service.createBooking(equipment, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking2 = service.createBooking(equipment2, bengt, bookingDate(), dueDate());
+        Booking jannesBooking = service.createBooking(equipment3, janne, bookingDate(), dueDate());
+
+        // Act
+        service.returnBooking(bengtsBooking.id());
+        List<Booking> resultBengt = service.getBookingHistory(bengt.getId());
+        service.cancelBooking(jannesBooking.id());
+        List<Booking> resultJanne = service.getBookingHistory(janne.getId());
+
+
+        // Assert
+        assertEquals(2, resultBengt.size());
+        assertEquals(1, resultJanne.size());
+    }
+
+    @Test
+    void getBookingHistoryShouldBeSortedByBookingDateNewestFirst() {
+        // Arrange
+        BookingService service = createService();
+        User user = createUser();
+
+        LocalDateTime oldest = LocalDateTime.of(2026, 10, 1, 10, 0);
+        LocalDateTime middle = LocalDateTime.of(2026, 10, 10, 10, 0);
+        LocalDateTime newest = LocalDateTime.of(2026, 10, 20, 10, 0);
+
+        Booking middleBooking = service.createBooking(createEquipment(), user, middle, middle.plusDays(2));
+        Booking newestBooking = service.createBooking(createEquipment(), user, newest, newest.plusDays(2));
+        Booking oldestBooking = service.createBooking(createEquipment(), user, oldest, oldest.plusDays(2));
+
+        // Act
+        List<Booking> history = service.getBookingHistory(user.getId());
+
+        // Assert
+        assertEquals(3, history.size());
+        assertEquals(newestBooking.id(), history.get(0).id());
+        assertEquals(middleBooking.id(), history.get(1).id());
+        assertEquals(oldestBooking.id(), history.get(2).id());
+    }
 }
