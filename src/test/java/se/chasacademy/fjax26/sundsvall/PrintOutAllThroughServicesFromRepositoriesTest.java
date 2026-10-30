@@ -3,10 +3,14 @@ package se.chasacademy.fjax26.sundsvall;
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
+import se.chasacademy.fjax26.sundsvall.model.User;
+import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
+import se.chasacademy.fjax26.sundsvall.service.UserService;
 
 import java.util.Map;
 
@@ -86,5 +90,46 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
         // Assert
         assertTrue(result.contains("Mazda"));
         assertTrue(result.contains(EquipmentStatus.MAINTENANCE.toString()));
+    }
+
+    @Test
+    void shouldDisplayFavoritesForEachUser() {
+        // Arrange
+        CategoryService categoryService = new CategoryService(
+                new InMemoryCategoryRepository()
+        );
+
+        EquipmentService equipmentService = new EquipmentService(
+                new InMemoryEquipmentRepository(),
+                categoryService
+        );
+
+        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService);
+
+        Equipment football = equipmentService.createEquipment(
+                "Football", "Round ball", "SPORT", null, null, null);
+        Equipment volvo = equipmentService.createEquipment(
+                "Volvo", "Comfortable car", "VEHICLE_CAR", null, null, null);
+
+        userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
+        userService.createUser("Karin", "karin@mail.com", UserRole.LEADER);
+
+        User kalle = SearchService.getByName(userService, "Kalle").getFirst();
+
+        userService.addEquipmentUUIDToFavorite(football.getId(), kalle);
+        userService.addEquipmentUUIDToFavorite(volvo.getId(), kalle);
+
+        // Act
+        String result =
+                PrintOutAllThroughServicesFromRepositories.formatFavorites(
+                        userService
+                );
+
+        // Assert
+        assertTrue(result.contains("Kalle (2)"));
+        assertTrue(result.contains("Football [SPORT]"));
+        assertTrue(result.contains("Volvo [VEHICLE_CAR]"));
+        assertTrue(result.contains("Karin (0)"));
+        assertTrue(result.contains("No favorites"));
     }
 }

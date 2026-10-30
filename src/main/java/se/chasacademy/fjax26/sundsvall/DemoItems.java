@@ -102,5 +102,16 @@ public class DemoItems {
         );
 
         bookingService.returnBooking(guitarBooking.id());
+
+        User leader = SearchService.getByName(userService, "Mr Leader").getFirst();
+        Equipment volvo = SearchService.getByName(equipmentService, "Volvo").getFirst();
+
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
+        userService.addEquipmentUUIDToFavorite(guitar.getId(), user);
+        // Same favorite again, should not be registered twice
+        userService.addEquipmentUUIDToFavorite(football.getId(), user);
+
+        userService.addEquipmentUUIDToFavorite(volvo.getId(), leader);
+        userService.addEquipmentUUIDToFavorite(guitar.getId(), leader);
     }
 }

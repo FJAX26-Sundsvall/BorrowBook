@@ -24,6 +24,7 @@ public class PrintOutAllThroughServicesFromRepositories {
         printEquipment(equipmentService);
         printStatistics(equipmentService, statisticsService);
         printUsers(userService);
+        printFavorites(userService);
         printCategories(categoryService);
 
         IO.println("========================================");
@@ -94,8 +95,33 @@ public class PrintOutAllThroughServicesFromRepositories {
         userService.getAll().forEach(IO::println);
     }
 
+    private static void printFavorites(UserService userService) {
+        printHeader("4", "USER FAVORITES");
+        IO.println(formatFavorites(userService));
+    }
+
+    static String formatFavorites(UserService userService) {
+        StringBuilder result = new StringBuilder();
+
+        userService.getAll().forEach(user -> {
+            List<Equipment> favorites = userService.getUserFavorites(user);
+
+            result.append(user.getName()).append(" (").append(favorites.size()).append(")\n");
+
+            if (favorites.isEmpty()) {
+                result.append("\t- No favorites\n");
+            }
+
+            favorites.forEach(item -> result.append("\t- ")
+                    .append(item.getName())
+                    .append(" [").append(item.getCategory()).append("]\n"));
+        });
+
+        return result.toString().stripTrailing();
+    }
+
     private static void printCategories(CategoryService categoryService) {
-        printHeader("4", "CATEGORIES");
+        printHeader("5", "CATEGORIES");
         categoryService.getAll().forEach(IO::println);
     }
 
