@@ -4,11 +4,11 @@ import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
-import se.chasacademy.fjax26.sundsvall.model.SearchQuery;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -75,27 +75,41 @@ public class EquipmentService {
         return repository.getAll();
     }
 
-    public List<Equipment> getByManufacturer(String manufacturer) {
+    public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
+        if (manufacturer == null || manufacturer.isBlank()) {
+            throw new IllegalArgumentException("Manufacturer cannot be null or blank");
+        }
+
         List<Equipment> equipment = getAll();
 
         return equipment.stream()
-                .filter(e -> e.getManufacturer().equalsIgnoreCase(manufacturer))
+                .filter(e -> e.getManufacturer() != null
+                        && e.getManufacturer().toLowerCase(Locale.ROOT)
+                        .contains(manufacturer.toLowerCase(Locale.ROOT)))
                 .toList();
     }
 
-    public Equipment getById(UUID id) {
+    public Equipment getEquipmentById(UUID id) {
+        if (id == null) {
+            throw new IllegalArgumentException("ID cannot be null");
+        }
+
         return repository.getEquipmentById(id);
     }
 
-    public List<Equipment> getByName(String name) {
-        List<Equipment> equipment = getAll();
+    public List<Equipment> getEquipmentByName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be null or blank");
+        }
 
-        return equipment.stream()
-                .filter(e -> e.getName().equalsIgnoreCase(name))
+        return getAll().stream()
+                .filter(e -> e.getName().toLowerCase(Locale.ROOT)
+                        .contains(name.toLowerCase(Locale.ROOT)))
                 .toList();
     }
 
     /// Permanent Removal of Equipment
+    ///
     /// @param id UUID of Equipment to Remove
     /// @implNote Remember to call Method in [UserService#removeFavoriteFromAllUsers(UUID, User)] when using this method.
     public void removeEquipment(UUID id) {
@@ -135,7 +149,7 @@ public class EquipmentService {
     private void updateStatus(UUID id, EquipmentStatus newStatus) {
         Objects.requireNonNull(newStatus, "New status cannot be null");
 
-        Equipment equipment = getById(id);
+        Equipment equipment = getEquipmentById(id);
         EquipmentStatus currentStatus = equipment.getStatus();
 
         if (currentStatus == EquipmentStatus.RETIRED && newStatus != EquipmentStatus.RETIRED) {
@@ -150,24 +164,28 @@ public class EquipmentService {
         repository.saveEquipment(equipment);
     }
 
-    public List<Equipment> getByCategory(String vehicleCar) {
+    public List<Equipment> getEquipmentByCategory(String categoryString) {
+        if (categoryString == null || categoryString.isBlank()) {
+            throw new IllegalArgumentException("Category string cannot be null or blank");
+        }
         return getAll().stream()
-                .filter(vehicle -> vehicle.getCategory().contains(vehicleCar))
+                .filter(equipment -> equipment.getCategory().toLowerCase(Locale.ROOT)
+                        .contains(categoryString.toLowerCase(Locale.ROOT)))
                 .toList();
     }
 
-    public List<Equipment> search(List<SearchQuery> searchQueries) {
-        if (searchQueries == null) {
-            return List.of();
-        }
-
-        List<SearchQuery> activeQueries = searchQueries.stream()
-                .filter(query -> !query.queryTerm().isBlank())
-                .toList();
-
+    public List<Equipment> searchEquipmentWithSeveralFilters(String nameString, String categoryString) {
         return getAll().stream()
-                .filter(equipment -> activeQueries.stream()
-                        .allMatch(query -> query.searchField().matches(equipment, query.queryTerm()) == query.include()))
+                .filter(equipment -> nameString == null
+                        || nameString.isBlank()
+                        || equipment.getName()
+                        .toLowerCase(Locale.ROOT)
+                        .contains(nameString.toLowerCase(Locale.ROOT)))
+                .filter(equipment -> categoryString == null
+                        || categoryString.isBlank()
+                        || equipment.getCategory()
+                        .toLowerCase(Locale.ROOT)
+                        .contains(categoryString.toLowerCase(Locale.ROOT)))
                 .toList();
     }
 }

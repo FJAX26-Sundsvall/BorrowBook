@@ -77,7 +77,7 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
                 Map.of("color", "Red")
         );
 
-        Equipment equipment = equipmentService.getByName("Mazda").getFirst();
+        Equipment equipment = equipmentService.getEquipmentByName("Mazda").getFirst();
 
         // Act
         equipmentService.markUnderMaintenance(equipment.getId());
@@ -114,7 +114,7 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser("Karin", "karin@mail.com", UserRole.LEADER);
 
-        User kalle = SearchService.getByName(userService, "Kalle").getFirst();
+        User kalle = userService.getUsersByName("Kalle").getFirst();
 
         userService.addEquipmentUUIDToFavorite(football.getId(), kalle);
         userService.addEquipmentUUIDToFavorite(volvo.getId(), kalle);

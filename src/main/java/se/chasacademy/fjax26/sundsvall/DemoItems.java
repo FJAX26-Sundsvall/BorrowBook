@@ -46,15 +46,15 @@ public class DemoItems {
         equipmentService.createEquipment("Yamaha Drums", "Drum kit", "MUSIC_INSTRUMENTS", null, null, null);
 
         equipmentService.markUnderMaintenance(
-                equipmentService.getByName("Mazda").getFirst().getId()
+                equipmentService.getEquipmentByName("Mazda").getFirst().getId()
         );
 
         userService.createUser("Kalle", "email@example.com, 0701234567", UserRole.MEMBER);
         userService.createUser("Mr Admin", "email@example.com, 0701234567", UserRole.ADMIN);
         userService.createUser("Mr Leader", "email@example.com, 0701234567", UserRole.LEADER);
 
-        Equipment football = equipmentService.getByName("Football").getFirst();
-        User user = userService.getByName("Kalle").getFirst();
+        Equipment football = equipmentService.getEquipmentByName("Football").getFirst();
+        User user = userService.getUsersByName("Kalle").getFirst();
 
         LocalDateTime bookingDate = LocalDateTime.now();
         LocalDateTime dueDate = bookingDate.plusDays(7);
@@ -79,7 +79,7 @@ public class DemoItems {
             bookingService.returnBooking(extraBooking.id());
         }
 
-        Equipment mazda = equipmentService.getByName("Mazda").get(1);
+        Equipment mazda = equipmentService.getEquipmentByName("Mazda").get(1);
 
         for (int i = 0; i < 2; i++) {
             Booking mazdaBooking = bookingService.createBooking(
@@ -92,7 +92,7 @@ public class DemoItems {
             bookingService.returnBooking(mazdaBooking.id());
         }
 
-        Equipment guitar = equipmentService.getByName("Gibson Guitar").getFirst();
+        Equipment guitar = equipmentService.getEquipmentByName("Gibson Guitar").getFirst();
 
         Booking guitarBooking = bookingService.createBooking(
                 guitar,
@@ -103,8 +103,8 @@ public class DemoItems {
 
         bookingService.returnBooking(guitarBooking.id());
 
-        User leader = SearchService.getByName(userService, "Mr Leader").getFirst();
-        Equipment volvo = SearchService.getByName(equipmentService, "Volvo").getFirst();
+        User leader = userService.getUsersByName("Mr Leader").getFirst();
+        Equipment volvo = equipmentService.getEquipmentByName("Volvo").getFirst();
 
         userService.addEquipmentUUIDToFavorite(football.getId(), user);
         userService.addEquipmentUUIDToFavorite(guitar.getId(), user);
