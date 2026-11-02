@@ -42,4 +42,18 @@ tasks.test {
     jvmArgumentProviders.add(CommandLineArgumentProvider {
         listOf("-javaagent:${mockitoAgent.asPath}")
     })
+
+    doLast {
+        println("Tests successfully completed")
+    }
+}
+
+tasks.build {
+    doLast {
+        println("Build successfully completed")
+    }
+}
+
+tasks.run {
+    dependsOn(tasks.test)
 }
