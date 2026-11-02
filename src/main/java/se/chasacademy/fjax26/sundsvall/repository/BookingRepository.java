@@ -12,8 +12,10 @@ public interface BookingRepository {
     List<Booking> findAll();
     boolean existsById(UUID id);
     boolean deleteById(UUID id);
-    long countActiveLoansByCustomerId(UUID customerId);
-
+    int countActiveBookingsByCustomerId(UUID customerId);
+    List<Booking> findByCustomerId(UUID customerId);
+    List<Booking> findAllActive();
+    List<Booking> findActiveByCustomerId(UUID customerId);
     default UUID generateRandomId() {
         return UUID.randomUUID();
     }

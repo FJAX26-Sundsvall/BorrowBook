@@ -5,6 +5,7 @@ import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,7 +21,7 @@ public class BookingService {
 
     public Booking createBooking(Equipment equipment, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
         int maxActive = user.getRole().getMaxActiveBookings();
-        long activeBookings = repository.countActiveLoansByCustomerId(user.getId());
+        long activeBookings = repository.countActiveBookingsByCustomerId(user.getId());
 
         if (!equipment.isAvailable()) {
             throw new IllegalStateException(equipment.getName() + " is not available for booking");
@@ -113,5 +114,28 @@ public class BookingService {
 
         return String.format("Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
                 booking.id(), booking.bookingDate().truncatedTo(ChronoUnit.MINUTES), booking.dueDate().truncatedTo(ChronoUnit.MINUTES), booking.status());
+    }
+
+    public List<Booking> getAllActiveBookings() {
+        return repository.findAllActive();
+    }
+
+    public List<Booking> getBookingHistory(UUID userId) {
+        return repository.findByCustomerId(userId).stream()
+                .sorted(Comparator.comparing(Booking::bookingDate).reversed())
+                .toList();
+    }
+
+    public List<Booking> getActiveBookings(UUID userId){
+        return repository.findActiveByCustomerId(userId).stream()
+                .sorted(Comparator.comparing(Booking::dueDate))
+                .toList();
+    }
+
+    public List<Booking> getCompletedBookings(UUID userId) {
+        return repository.findByCustomerId(userId).stream()
+                .filter(b -> !b.status().isActive())
+                .sorted(Comparator.comparing(Booking::bookingDate).reversed())
+                .toList();
     }
 }
