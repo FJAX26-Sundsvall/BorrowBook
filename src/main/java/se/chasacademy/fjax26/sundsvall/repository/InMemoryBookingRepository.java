@@ -37,7 +37,7 @@ public class InMemoryBookingRepository implements BookingRepository {
     }
 
     @Override
-    public long countActiveBookingsByCustomerId(UUID customerId) {
+    public int countActiveBookingsByCustomerId(UUID customerId) {
         return findActiveByCustomerId(customerId).size();
     }
 
