@@ -6,10 +6,11 @@ import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
-public class UserService implements Service<User> {
+public class UserService {
 
     private final UserRepository repository;
     private final EquipmentService equipmentService;
@@ -19,7 +20,7 @@ public class UserService implements Service<User> {
         this.equipmentService = equipmentService;
     }
 
-    /// @param user             User to modify Favorite on
+    /// @param user User to modify Favorite on
     /// @throws IllegalArgumentException if User is null
     private static void checkUserNotNull(User user) {
         if (user == null) {
@@ -33,6 +34,19 @@ public class UserService implements Service<User> {
 
     public List<User> getAll() {
         return List.copyOf(repository.getAll());
+    }
+
+    public List<User> getUsersByName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cant be null or blank");
+        }
+
+        List<User> users = getAll();
+
+        return users.stream()
+                .filter(e -> e.getName().toLowerCase(Locale.ROOT)
+                        .contains(name.toLowerCase(Locale.ROOT)))
+                .toList();
     }
 
     public void removeUser(UUID id) {
@@ -49,8 +63,8 @@ public class UserService implements Service<User> {
                 .toList();
     }
 
-    /// @param uuid             UUID of Equipment
-    /// @param user             User to modify Favorite on
+    /// @param uuid UUID of Equipment
+    /// @param user User to modify Favorite on
     /// @throws IllegalArgumentException if any of above is null or if equipment dont exist
     public void addEquipmentUUIDToFavorite(UUID uuid, User user) {
         checkUserNotNull(user);

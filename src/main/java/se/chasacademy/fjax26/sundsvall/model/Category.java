@@ -9,7 +9,7 @@ public record Category (
         String displayName,
         UUID createdBy,
         List<AttributeDefinition> allowedAttributes
-) implements SearchableByName, SearchableByCategory {
+) {
 
     public Category {
         if (id == null || id.isBlank()) {
@@ -24,12 +24,10 @@ public record Category (
         allowedAttributes = allowedAttributes != null ? List.copyOf(allowedAttributes) : List.of();
     }
 
-    @Override
     public String getName() {
         return displayName;
     }
 
-    @Override
     public String getCategory() {
         return id;
     }

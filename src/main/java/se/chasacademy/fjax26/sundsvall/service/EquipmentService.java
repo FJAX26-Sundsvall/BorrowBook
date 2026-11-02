@@ -8,12 +8,13 @@ import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class EquipmentService implements Service<Equipment> {
+public class EquipmentService {
 
     private final EquipmentRepository repository;
     private final CategoryService categoryService;
@@ -23,7 +24,6 @@ public class EquipmentService implements Service<Equipment> {
         this.categoryService = categoryService;
     }
 
-
     /// Creates and persists a new Equipment instance after validating its attributes against the category rules.
     ///
     /// The validation process runs in three steps:
@@ -31,12 +31,12 @@ public class EquipmentService implements Service<Equipment> {
     /// 2. Rejects any unpermitted attributes not defined in the category's allowed attributes.
     /// 3. Ensures all required attributes are present and that all provided values match their expected data types.
     ///
-    /// @param name Name of the equipment (e.g., "Snowshovel Automatical 3000").
-    /// @param description Free-text description providing details about condition, usage, or extra context.
-    /// @param categoryId ID of the target category governing the allowed attributes.
+    /// @param name         Name of the equipment (e.g., "Snowshovel Automatical 3000").
+    /// @param description  Free-text description providing details about condition, usage, or extra context.
+    /// @param categoryId   ID of the target category governing the allowed attributes.
     /// @param manufacturer Brand or manufacturer name (e.g., "Makita", "Salomon"). Optional / can be null.
-    /// @param supplier Retailer or point of purchase (e.g., "Biltema", "Ahlsell"). Optional / can be null.
-    /// @param attributes Key-value map holding concrete attribute values (e.g., `{"length_cm": 180, "size": 43}`).
+    /// @param supplier     Retailer or point of purchase (e.g., "Biltema", "Ahlsell"). Optional / can be null.
+    /// @param attributes   Key-value map holding concrete attribute values (e.g., `{"length_cm": 180, "size": 43}`).
     ///                   Can be empty or null if the category has no required attributes.
     /// @return The saved Equipment instance with a generated unique ID.
     /// @throws IllegalArgumentException if the category is not found, if unknown attributes are supplied,
@@ -46,7 +46,7 @@ public class EquipmentService implements Service<Equipment> {
         Category category = categoryService.getCategoryById(categoryId);
         Map<String, Object> inputAttributes = attributes != null ? attributes : Map.of();
         Map<String, AttributeDefinition> allowedDefinitions = category.allowedAttributes().stream()
-                .collect(Collectors.toMap(AttributeDefinition::name, def ->  def));
+                .collect(Collectors.toMap(AttributeDefinition::name, def -> def));
 
         for (String key : inputAttributes.keySet()) {
             if (!allowedDefinitions.containsKey(key)) {
@@ -76,24 +76,45 @@ public class EquipmentService implements Service<Equipment> {
     }
 
     public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
+        if (manufacturer == null || manufacturer.isBlank()) {
+            throw new IllegalArgumentException("Manufacturer cannot be null or blank");
+        }
+
         List<Equipment> equipment = getAll();
 
         return equipment.stream()
-                .filter(e -> e.getManufacturer().equalsIgnoreCase(manufacturer))
+                .filter(e -> e.getManufacturer() != null
+                        && e.getManufacturer().toLowerCase(Locale.ROOT)
+                        .contains(manufacturer.toLowerCase(Locale.ROOT)))
                 .toList();
     }
 
     public Equipment getEquipmentById(UUID id) {
+        if (id == null) {
+            throw new IllegalArgumentException("ID cannot be null");
+        }
+
         return repository.getEquipmentById(id);
     }
 
+    public List<Equipment> getEquipmentByName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be null or blank");
+        }
+
+        return getAll().stream()
+                .filter(e -> e.getName().toLowerCase(Locale.ROOT)
+                        .contains(name.toLowerCase(Locale.ROOT)))
+                .toList();
+    }
+
     /// Permanent Removal of Equipment
+    ///
     /// @param id UUID of Equipment to Remove
     /// @implNote Remember to call Method in [UserService#removeFavoriteFromAllUsers(UUID, User)] when using this method.
     public void removeEquipment(UUID id) {
         repository.removeEquipment(id);
     }
-
 
     /// Marks the specified equipment as under maintenance (e.g. for inspection, repair, or cleaning).
     public void markUnderMaintenance(UUID id) {
@@ -141,5 +162,30 @@ public class EquipmentService implements Service<Equipment> {
 
         equipment.setStatus(newStatus);
         repository.saveEquipment(equipment);
+    }
+
+    public List<Equipment> getEquipmentByCategory(String categoryString) {
+        if (categoryString == null || categoryString.isBlank()) {
+            throw new IllegalArgumentException("Category string cannot be null or blank");
+        }
+        return getAll().stream()
+                .filter(equipment -> equipment.getCategory().toLowerCase(Locale.ROOT)
+                        .contains(categoryString.toLowerCase(Locale.ROOT)))
+                .toList();
+    }
+
+    public List<Equipment> searchEquipmentWithSeveralFilters(String nameString, String categoryString) {
+        return getAll().stream()
+                .filter(equipment -> nameString == null
+                        || nameString.isBlank()
+                        || equipment.getName()
+                        .toLowerCase(Locale.ROOT)
+                        .contains(nameString.toLowerCase(Locale.ROOT)))
+                .filter(equipment -> categoryString == null
+                        || categoryString.isBlank()
+                        || equipment.getCategory()
+                        .toLowerCase(Locale.ROOT)
+                        .contains(categoryString.toLowerCase(Locale.ROOT)))
+                .toList();
     }
 }

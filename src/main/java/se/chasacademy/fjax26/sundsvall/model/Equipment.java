@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-public class Equipment implements SearchableByName, SearchableByCategory {
+public class Equipment {
     private final UUID id;
     private final String name;
     private final String description;
@@ -65,7 +65,6 @@ public class Equipment implements SearchableByName, SearchableByCategory {
         return name;
     }
 
-    @Override
     public String getCategory() {
         return categoryId;
     }
@@ -94,5 +93,9 @@ public class Equipment implements SearchableByName, SearchableByCategory {
 
     public Map<String, Object> getAttributes() {
         return Map.copyOf(attributes);
+    }
+
+    public String getDescription() {
+        return description;
     }
 }

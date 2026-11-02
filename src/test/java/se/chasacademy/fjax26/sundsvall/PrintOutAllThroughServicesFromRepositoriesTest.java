@@ -10,7 +10,6 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
-import se.chasacademy.fjax26.sundsvall.service.SearchService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
 import java.util.Map;
@@ -78,10 +77,7 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
                 Map.of("color", "Red")
         );
 
-        Equipment equipment = SearchService.getByName(
-                equipmentService
-                , "Mazda")
-                .getFirst();
+        Equipment equipment = equipmentService.getEquipmentByName("Mazda").getFirst();
 
         // Act
         equipmentService.markUnderMaintenance(equipment.getId());
@@ -118,7 +114,7 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
         userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser("Karin", "karin@mail.com", UserRole.LEADER);
 
-        User kalle = SearchService.getByName(userService, "Kalle").getFirst();
+        User kalle = userService.getUsersByName("Kalle").getFirst();
 
         userService.addEquipmentUUIDToFavorite(football.getId(), kalle);
         userService.addEquipmentUUIDToFavorite(volvo.getId(), kalle);

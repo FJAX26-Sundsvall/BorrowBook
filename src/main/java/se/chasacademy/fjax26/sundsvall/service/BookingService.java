@@ -8,7 +8,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
-public class BookingService implements Service<Booking> {
+public class BookingService {
 
     private final BookingRepository repository;
     private final ActivityService activityService;
@@ -103,7 +103,6 @@ public class BookingService implements Service<Booking> {
         return savedBooking;
     }
 
-    @Override
     public List<Booking> getAll() {
         return repository.findAll().stream().toList();
     }

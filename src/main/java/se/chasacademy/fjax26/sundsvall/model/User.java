@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-public class User implements SearchableByName, SearchableByRole {
+public class User {
 
     private final UUID id;
     private String name;
@@ -28,7 +28,6 @@ public class User implements SearchableByName, SearchableByRole {
 
     public String getContactInfo() { return contactInfo; }
 
-    @Override
     public UserRole getRole() { return role; }
 
     public Set<UUID> getEquipmentFavorites() {

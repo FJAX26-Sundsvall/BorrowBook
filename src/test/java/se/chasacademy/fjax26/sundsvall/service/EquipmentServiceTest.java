@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 public class EquipmentServiceTest {
 
@@ -102,7 +103,7 @@ public class EquipmentServiceTest {
          equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
 
          // Act
-        String actual = SearchService.getByName(equipmentService, "Fotball").get(0).getName();
+        String actual = equipmentService.getEquipmentByName("Fotball").getFirst().getName();
 
          // Assert
          assertEquals("Fotball", actual);
@@ -118,13 +119,13 @@ public class EquipmentServiceTest {
         equipmentService.createEquipment("Volvo", "Bil", "VEHICLE_CAR", null, null, null);
 
         // Act
-        List<Equipment> actual = SearchService.getByCategory(equipmentService, "VEHICLE_CAR");
+        List<Equipment> actual = equipmentService.getEquipmentByCategory("VEHICLE_CAR");
 
         // Assert
 
         assertEquals(1, actual.size());
-        assertEquals("Volvo", actual.get(0).getName());
-        assertEquals("VEHICLE_CAR", SearchService.getByCategory(equipmentService, "VEHICLE_CAR").get(0).getCategory());
+        assertEquals("Volvo", actual.getFirst().getName());
+        assertEquals("VEHICLE_CAR", equipmentService.getEquipmentByCategory("VEHICLE_CAR").getFirst().getCategory());
     }
 
     @Test
@@ -168,7 +169,7 @@ public class EquipmentServiceTest {
          equipmentService.createEquipment("Fotball", "Rounder", "SPORT", null, null, null);
 
          // Act
-         List<Equipment> actual = SearchService.getByName(equipmentService, "Fotball");
+         List<Equipment> actual = equipmentService.getEquipmentByName("Fotball");
 
          // Assert
          assertEquals(2, actual.size());
@@ -366,5 +367,301 @@ public class EquipmentServiceTest {
         assertThrows(IllegalStateException.class, () ->
                 equipmentService.markAsAvailable(yamaha.getId()));
 
+    }
+
+    @Test
+    void searchShouldReturnAllWhenNameAndCategoryAreNull() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, guitar));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters(null, null);
+
+        // Assert
+        assertEquals(List.of(football, guitar), searchResult);
+    }
+
+    @Test
+    void searchShouldReturnAllWhenNameAndCategoryAreBlank() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, guitar));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("", "   ");
+
+        // Assert
+        assertEquals(List.of(football, guitar), searchResult);
+    }
+
+    @Test
+    void searchShouldFilterOnPartOfName() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+        Equipment footballGoal = new Equipment(UUID.randomUUID(), "Football goal", "Large", "SPORT", null, null, null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, footballGoal, guitar));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("foot", null);
+
+        // Assert
+        assertEquals(List.of(football, footballGoal), searchResult);
+    }
+
+    @Test
+    void searchShouldIgnoreCaseOnName() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, guitar));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("FOOTBALL", null);
+
+        // Assert
+        assertEquals(List.of(football), searchResult);
+    }
+
+    @Test
+    void searchShouldFilterOnCategoryIgnoringCase() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+        Equipment volvo = new Equipment(UUID.randomUUID(), "Volvo", "Car", "VEHICLE_CAR", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, guitar, volvo));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters(null, "music");
+
+        // Assert
+        assertEquals(List.of(guitar), searchResult);
+    }
+
+    @Test
+    void searchShouldOnlyReturnItemsMatchingBothNameAndCategory() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+        Equipment tennisRacket = new Equipment(UUID.randomUUID(), "Tennis racket", "Light", "SPORT", null, null, null);
+        Equipment tennisGame = new Equipment(UUID.randomUUID(), "Tennis game", "Board game", "GAMES", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, tennisRacket, tennisGame));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("tennis", "sport");
+
+        // Assert
+        assertEquals(List.of(tennisRacket), searchResult);
+    }
+
+    @Test
+    void searchShouldReturnEmptyListWhenNoMatch() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("xyz", null);
+
+        // Assert
+        assertTrue(searchResult.isEmpty());
+    }
+
+    @Test
+    void searchShouldReturnEmptyListWhenNameMatchesButCategoryDoesNot() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("football", "vehicle");
+
+        // Assert
+        assertTrue(searchResult.isEmpty());
+    }
+
+    @Test
+    void getEquipmentByNameShouldMatchPartOfNameIgnoringCase() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+        Equipment footballGoal = new Equipment(UUID.randomUUID(), "Football goal", "Large", "SPORT", null, null, null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, footballGoal, guitar));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> actual = equipmentService.getEquipmentByName("FOOT");
+
+        // Assert
+        assertEquals(List.of(football, footballGoal), actual);
+    }
+
+    @Test
+    void getEquipmentByNameShouldThrowWhenNameIsNullOrBlank() {
+        // Arrange
+        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class));
+
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByName(null));
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByName(""));
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByName("   "));
+    }
+
+    @Test
+    void getEquipmentByCategoryShouldMatchPartOfCategoryIgnoringCase() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+        Equipment volvo = new Equipment(UUID.randomUUID(), "Volvo", "Car", "VEHICLE_CAR", null, null, null);
+        Equipment bike = new Equipment(UUID.randomUUID(), "Bike", "Two wheels", "VEHICLE_BIKE", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, volvo, bike));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> actual = equipmentService.getEquipmentByCategory("vehicle");
+
+        // Assert
+        assertEquals(List.of(volvo, bike), actual);
+    }
+
+    @Test
+    void getEquipmentByCategoryShouldThrowWhenCategoryIsNullOrBlank() {
+        // Arrange
+        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class));
+
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByCategory(null));
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByCategory(""));
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByCategory("   "));
+    }
+
+    @Test
+    void getEquipmentByIdShouldThrowWhenIdIsNull() {
+        // Arrange
+        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class));
+
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentById(null));
+    }
+
+    @Test
+    void getEquipmentByManufacturerShouldIgnoreCase() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, baseball));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> actual = equipmentService.getEquipmentByManufacturer("adidas");
+
+        // Assert
+        assertEquals(List.of(football), actual);
+    }
+
+    @Test
+    void getEquipmentByManufacturerShouldSkipEquipmentWithoutManufacturer() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+        Equipment hammer = new Equipment(UUID.randomUUID(), "Hammer", "Heavy", "TOOLS", null, null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, hammer));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> actual = equipmentService.getEquipmentByManufacturer("Adidas");
+
+        // Assert
+        assertEquals(List.of(football), actual);
+    }
+
+    @Test
+    void getEquipmentByManufacturerShouldReturnEmptyListWhenNoMatch() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> actual = equipmentService.getEquipmentByManufacturer("Puma");
+
+        // Assert
+        assertTrue(actual.isEmpty());
+    }
+
+    @Test
+    void getEquipmentByManufacturerShouldMatchPartOfManufacturer() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
+
+        when(repository.getAll()).thenReturn(List.of(football, baseball));
+
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        List<Equipment> actual = equipmentService.getEquipmentByManufacturer("adi");
+
+        // Assert
+        assertEquals(List.of(football), actual);
+    }
+
+    @Test
+    void getEquipmentByManufacturerShouldThrowWhenManufacturerIsNullOrBlank() {
+        // Arrange
+        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class));
+
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByManufacturer(null));
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByManufacturer(""));
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByManufacturer("   "));
     }
 }

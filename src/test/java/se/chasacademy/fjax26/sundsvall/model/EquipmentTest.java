@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EquipmentTest {
@@ -71,5 +73,45 @@ class EquipmentTest {
 
         // Assert
         assertTrue(result.contains("Status: Available"));
+    }
+
+    @Test
+    void getDescriptionShouldReturnDescription() {
+        // Arrange
+        Equipment equipment = new Equipment(
+                UUID.randomUUID(),
+                "Football",
+                "Just a regular football",
+                "BALL",
+                null,
+                null,
+                null
+        );
+
+        // Act
+        String result = equipment.getDescription();
+
+        // Assert
+        assertEquals("Just a regular football", result);
+    }
+
+    @Test
+    void getDescriptionShouldReturnNullWhenNoDescription() {
+        // Arrange
+        Equipment equipment = new Equipment(
+                UUID.randomUUID(),
+                "Football",
+                null,
+                "BALL",
+                null,
+                null,
+                null
+        );
+
+        // Act
+        String result = equipment.getDescription();
+
+        // Assert
+        assertNull(result);
     }
 }
