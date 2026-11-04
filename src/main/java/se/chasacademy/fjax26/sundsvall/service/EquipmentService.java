@@ -185,24 +185,28 @@ public class EquipmentService {
                 .toList();
     }
 
-    public List<Equipment> getEquipmentSortedByName() {
-        List<Equipment> equipment = repository.getAll();
-        List<Equipment> eq = new ArrayList<>(equipment);
-        eq.sort(Comparator.comparing(Equipment::getName));
+    private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
+        List<Equipment> eq = new ArrayList<>(repository.getAll());
+        eq.sort(comparator);
         return eq;
+    }
+
+    public List<Equipment> getEquipmentSortedByName() {
+       return getSortedEquipment(Comparator.comparing(Equipment::getName));
     }
 
     public List<Equipment> getEquipmentSortedByCategory() {
-        List<Equipment> equipment = repository.getAll();
-        List<Equipment> eq = new ArrayList<>(equipment);
-        eq.sort(Comparator.comparing(Equipment::getCategory));
-        return eq;
+        return getSortedEquipment(Comparator.comparing(Equipment::getCategory));
     }
 
     public List<Equipment> getEquipmentSortedByCategoryAndName() {
-        List<Equipment> equipment = repository.getAll();
-        List<Equipment> eq = new ArrayList<>(equipment);
-        eq.sort(Comparator.comparing(Equipment::getCategory).thenComparing(Equipment::getName));
-        return eq;
+        return getSortedEquipment(Comparator.comparing(Equipment::getCategory).thenComparing(Equipment::getName));
+
+    }
+
+    public List<Equipment> getEquipmentSortedByManufacturer() {
+        return getSortedEquipment(Comparator.comparing(
+                (Equipment e) -> e.getManufacturer().equals("Unknown")
+        ).thenComparing(Equipment::getManufacturer));
     }
 }

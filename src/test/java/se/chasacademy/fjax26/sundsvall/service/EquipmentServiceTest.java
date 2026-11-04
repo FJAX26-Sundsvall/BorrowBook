@@ -766,4 +766,35 @@ public class EquipmentServiceTest {
         assertEquals("Baseball", result.get(1).getName());
         assertEquals("Football", result.get(2).getName());
     }
+
+    @Test
+    void getEquipmentSortedByManufacturerShouldPlaceUnknownLast() {
+        // Arrange
+        InMemoryEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", null, "Berners", null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Electric guitar", "MUSIC_INSTRUMENTS", "Fender", null, null);
+        Equipment bike = new Equipment(UUID.randomUUID(), "Mountain Bike", "Bicycle", "SPORT", "Yamaha", null, null);
+
+        equipmentRepository.saveEquipment(bike);
+        equipmentRepository.saveEquipment(football);
+        equipmentRepository.saveEquipment(baseball);
+        equipmentRepository.saveEquipment(car);
+        equipmentRepository.saveEquipment(guitar);
+        // Act
+        List<Equipment> result = equipmentService.getEquipmentSortedByManufacturer();
+        // Assert
+        assertEquals(5, result.size());
+        assertEquals("Adidas", result.get(0).getManufacturer());
+        assertEquals("Fender", result.get(1).getManufacturer());
+        assertEquals("Nike", result.get(2).getManufacturer());
+        assertEquals("Yamaha", result.get(3).getManufacturer());
+        assertEquals("Unknown", result.get(4).getManufacturer());
+    }
 }

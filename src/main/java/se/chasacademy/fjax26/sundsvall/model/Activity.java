@@ -7,5 +7,4 @@ public record Activity(
         ActivityType type,
         String description,
         LocalDateTime timestamp
-) {
-}
+) {}
