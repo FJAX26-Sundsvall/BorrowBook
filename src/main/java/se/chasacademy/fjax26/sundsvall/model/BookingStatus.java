@@ -2,7 +2,7 @@ package se.chasacademy.fjax26.sundsvall.model;
 
 public enum BookingStatus {
     PENDING,
-    BORROWED,
+    BORROWED, // or ACTIVE?
     CANCELED,
     RETURNED;
 
