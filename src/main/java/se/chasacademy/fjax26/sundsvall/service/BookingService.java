@@ -1,6 +1,10 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.model.*;
+import se.chasacademy.fjax26.sundsvall.model.ActivityType;
+import se.chasacademy.fjax26.sundsvall.model.Booking;
+import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
+import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.time.LocalDateTime;
@@ -13,23 +17,35 @@ public class BookingService {
 
     private final BookingRepository repository;
     private final ActivityService activityService;
+    private final List<BookingRule> bookingRules;
 
     public BookingService(BookingRepository repository, ActivityService activityService) {
         this.repository = java.util.Objects.requireNonNull(repository);
         this.activityService = java.util.Objects.requireNonNull(activityService);
+        this.bookingRules = createBookingRules();
+
+    }
+
+    private List<BookingRule> createBookingRules() {
+
+        return List.of(
+                new BookingRule(
+                        (equipment, user) -> equipment.isAvailable(),
+                        (equipment, user) -> equipment.getName() + " is not available for booking"
+                ),
+                new BookingRule(
+                        (equipment, user) -> repository.countActiveBookingsByCustomerId(user.getId())
+                                < user.getRole().getMaxActiveBookings(),
+                        (equipment, user) -> user.getRole() + "s can only have "
+                                + user.getRole().getMaxActiveBookings() + " active bookings"
+                )
+        );
     }
 
     public Booking createBooking(Equipment equipment, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
-        int maxActive = user.getRole().getMaxActiveBookings();
-        long activeBookings = repository.countActiveBookingsByCustomerId(user.getId());
 
-        if (!equipment.isAvailable()) {
-            throw new IllegalStateException(equipment.getName() + " is not available for booking");
-        }
-        if (activeBookings >= maxActive) {
-            throw new IllegalStateException(
-                    user.getRole() + "s can only have " + maxActive + " active bookings");
-        }
+        bookingRules.forEach(rule -> rule.ruleCheck(equipment, user));
+
         Booking booking = new Booking(
                 repository.generateRandomId(),
                 equipment.getId(),
@@ -67,11 +83,11 @@ public class BookingService {
     /// @param bookingId unique identifier of the booking to cancel
     /// @return the updated booking instance with status CANCELED
     /// @throws IllegalArgumentException if no booking matches the given ID
-    /// @throws IllegalStateException if attempting to cancel an already returned booking
+    /// @throws IllegalStateException    if attempting to cancel an already returned booking
 
     public Booking cancelBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                        .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
         if (booking.status() == BookingStatus.RETURNED) {
             throw new IllegalStateException("Cannot cancel an already returned order");
         }
@@ -126,7 +142,7 @@ public class BookingService {
                 .toList();
     }
 
-    public List<Booking> getActiveBookings(UUID userId){
+    public List<Booking> getActiveBookings(UUID userId) {
         return repository.findActiveByCustomerId(userId).stream()
                 .sorted(Comparator.comparing(Booking::dueDate))
                 .toList();
