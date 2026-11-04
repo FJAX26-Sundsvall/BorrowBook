@@ -3,9 +3,7 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.*;
-import se.chasacademy.fjax26.sundsvall.repository.ActivityRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryActivityRepository;
-import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
+import se.chasacademy.fjax26.sundsvall.repository.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -47,9 +45,16 @@ class ActivityServiceTest {
 
     @Test
     void createBookingShouldLogActivity() {
-        BookingRepository repository = mock(BookingRepository.class);
-        ActivityService activityService =
-                new ActivityService(new InMemoryActivityRepository());
+        // Arrange
+        BookingRepository mockBookingRepo = mock(BookingRepository.class);
+        EquipmentService mockEquipmentService = mock(EquipmentService.class);
+        ActivityService mockActivityService = mock(ActivityService.class);
+
+        BookingService bookingService = new BookingService(
+                mockBookingRepo,
+                mockActivityService,
+                mockEquipmentService
+        );
 
         UUID itemId = UUID.randomUUID();
         UUID customerId = UUID.randomUUID();
@@ -62,11 +67,8 @@ class ActivityServiceTest {
                 LocalDateTime.now().plusDays(7)
         );
 
-        when(repository.generateRandomId()).thenReturn(booking.id());
-        when(repository.save(any(Booking.class))).thenReturn(booking);
-
-        BookingService bookingService =
-                new BookingService(repository, activityService);
+        when(mockBookingRepo.generateRandomId()).thenReturn(booking.id());
+        when(mockBookingRepo.save(any(Booking.class))).thenReturn(booking);
 
         Equipment equipment = mock(Equipment.class);
         User user = mock(User.class);
@@ -76,6 +78,7 @@ class ActivityServiceTest {
         when(user.getId()).thenReturn(customerId);
         when(user.getRole()).thenReturn(UserRole.MEMBER);
 
+        // Act
         Booking result = bookingService.createBooking(
                 equipment,
                 user,
@@ -83,21 +86,12 @@ class ActivityServiceTest {
                 booking.dueDate()
         );
 
+        // Assert
         assertEquals(booking.id(), result.id());
-
-        User admin = new User(
-                UUID.randomUUID(),
-                "Admin",
-                "admin@example.com",
-                UserRole.ADMIN
+        verify(mockActivityService).logActivity(
+                eq(ActivityType.BOOKING_CREATED),
+                argThat(desc -> desc.contains("A booking was created") && desc.contains(booking.id().toString()))
         );
-
-        List<String> activities =
-                activityService.getFormattedActivitiesForAdmin(admin);
-
-        assertEquals(1, activities.size());
-        assertTrue(activities.getFirst().contains("Booking created"));
-        assertTrue(activities.getFirst().contains(booking.id().toString()));
     }
 
     @Test

@@ -17,8 +17,8 @@ public class Main {
         ActivityService activityService = new ActivityService(activityRepository);
 
         EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository);
-        BookingService bookingService = new BookingService(bookingRepository, activityService);
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService);
         UserService userService = new UserService(userRepository, equipmentService);
 
         DemoItems demoItems = new DemoItems(

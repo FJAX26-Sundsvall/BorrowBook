@@ -1,27 +1,26 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.model.ActivityType;
-import se.chasacademy.fjax26.sundsvall.model.Booking;
-import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
-import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.model.User;
+import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public class BookingService {
 
     private final BookingRepository repository;
     private final ActivityService activityService;
+    private final EquipmentService equipmentService;
     private final List<BookingRule> bookingRules;
 
-    public BookingService(BookingRepository repository, ActivityService activityService) {
-        this.repository = java.util.Objects.requireNonNull(repository);
-        this.activityService = java.util.Objects.requireNonNull(activityService);
+    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService) {
+        this.repository = Objects.requireNonNull(repository);
+        this.activityService = Objects.requireNonNull(activityService);
+        this.equipmentService = equipmentService;
         this.bookingRules = createBookingRules();
 
     }
@@ -55,6 +54,7 @@ public class BookingService {
         );
 
         Booking savedBooking = repository.save(booking);
+        equipmentService.markAsBooked(savedBooking.itemId());
 
         activityService.logActivity(
                 ActivityType.BOOKING_CREATED,
@@ -96,6 +96,8 @@ public class BookingService {
 
         Booking savedBooking = repository.save(updatedBooking);
 
+        equipmentService.markAsAvailable(savedBooking.itemId());
+
         activityService.logActivity(
                 ActivityType.BOOKING_CANCELED,
                 "A booking was canceled: " + savedBooking.id()
@@ -111,6 +113,7 @@ public class BookingService {
         Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
 
         Booking savedBooking = repository.save(updatedBooking);
+        equipmentService.markAsAvailable(savedBooking.itemId());
 
         activityService.logActivity(
                 ActivityType.BOOKING_RETURNED,
