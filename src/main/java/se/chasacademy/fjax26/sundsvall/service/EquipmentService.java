@@ -7,11 +7,7 @@ import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class EquipmentService {
@@ -187,5 +183,12 @@ public class EquipmentService {
                         .toLowerCase(Locale.ROOT)
                         .contains(categoryString.toLowerCase(Locale.ROOT)))
                 .toList();
+    }
+
+    public List<Equipment> getEquipmentSortedByName() {
+        List<Equipment> equipment = repository.getAll();
+        List<Equipment> eq = new ArrayList<>(equipment);
+        eq.sort(Comparator.comparing(Equipment::getName));
+        return eq;
     }
 }
