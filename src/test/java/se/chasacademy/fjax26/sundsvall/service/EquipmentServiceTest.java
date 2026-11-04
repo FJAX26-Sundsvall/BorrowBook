@@ -664,4 +664,137 @@ public class EquipmentServiceTest {
         assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByManufacturer(""));
         assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByManufacturer("   "));
     }
+
+    @Test
+    void getEquipmentSortedByNameShouldReturnEquipmentInAlphabeticalOrder() {
+        // Arrange
+        InMemoryEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
+
+        equipmentRepository.saveEquipment(football);
+        equipmentRepository.saveEquipment(baseball);
+        equipmentRepository.saveEquipment(car);
+        // Act
+        List<Equipment> result = equipmentService.getEquipmentSortedByName();
+        // Assert
+        assertEquals(3, result.size());
+        assertEquals("Baseball", result.get(0).getName());
+        assertEquals("Football", result.get(1).getName());
+        assertEquals("Volvo", result.get(2).getName());
+    }
+
+    @Test
+    void getEquipmentSortedByNameShouldNotModifyRepositoryOrder() {
+        // Arrange
+        InMemoryEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
+
+        equipmentRepository.saveEquipment(football);
+        equipmentRepository.saveEquipment(baseball);
+        equipmentRepository.saveEquipment(car);
+
+        List<Equipment> originalOrder = equipmentRepository.getAll();
+        // Act
+        List<Equipment> result = equipmentService.getEquipmentSortedByName();
+        // Assert
+        assertEquals(originalOrder, equipmentRepository.getAll());
+        assertEquals(3, result.size());
+        assertEquals("Baseball", result.get(0).getName());
+        assertEquals("Football", result.get(1).getName());
+        assertEquals("Volvo", result.get(2).getName());
+    }
+
+    @Test
+    void getEquipmentSortedByCategoryShouldReturnEquipmentInCategoryOrder() {
+        // Arrange
+        InMemoryEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
+
+        equipmentRepository.saveEquipment(football);
+        equipmentRepository.saveEquipment(baseball);
+        equipmentRepository.saveEquipment(car);
+        // Act
+        List<Equipment> result = equipmentService.getEquipmentSortedByCategory();
+        // Assert
+        assertEquals(3, result.size());
+        assertEquals("CAR", result.get(0).getCategory());
+        assertEquals("SPORT", result.get(1).getCategory());
+        assertEquals("SPORT", result.get(2).getCategory());
+    }
+
+    @Test
+    void getEquipmentSortedByCategoryAndNameShouldSortByBothFields() {
+        // Arrange
+        InMemoryEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
+
+        equipmentRepository.saveEquipment(football);
+        equipmentRepository.saveEquipment(baseball);
+        equipmentRepository.saveEquipment(car);
+        // Act
+        List<Equipment> result = equipmentService.getEquipmentSortedByCategoryAndName();
+        // Assert
+        assertEquals(3, result.size());
+        assertEquals("CAR", result.get(0).getCategory());
+        assertEquals("SPORT", result.get(1).getCategory());
+        assertEquals("SPORT", result.get(2).getCategory());
+        assertEquals("Volvo", result.get(0).getName());
+        assertEquals("Baseball", result.get(1).getName());
+        assertEquals("Football", result.get(2).getName());
+    }
+
+    @Test
+    void getEquipmentSortedByManufacturerShouldPlaceUnknownLast() {
+        // Arrange
+        InMemoryEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", null, "Berners", null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Electric guitar", "MUSIC_INSTRUMENTS", "Fender", null, null);
+        Equipment bike = new Equipment(UUID.randomUUID(), "Mountain Bike", "Bicycle", "SPORT", "Yamaha", null, null);
+
+        equipmentRepository.saveEquipment(bike);
+        equipmentRepository.saveEquipment(football);
+        equipmentRepository.saveEquipment(baseball);
+        equipmentRepository.saveEquipment(car);
+        equipmentRepository.saveEquipment(guitar);
+        // Act
+        List<Equipment> result = equipmentService.getEquipmentSortedByManufacturer();
+        // Assert
+        assertEquals(5, result.size());
+        assertEquals("Adidas", result.get(0).getManufacturer());
+        assertEquals("Fender", result.get(1).getManufacturer());
+        assertEquals("Nike", result.get(2).getManufacturer());
+        assertEquals("Yamaha", result.get(3).getManufacturer());
+        assertEquals("Unknown", result.get(4).getManufacturer());
+    }
 }

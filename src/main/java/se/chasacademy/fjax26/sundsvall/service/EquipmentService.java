@@ -7,11 +7,7 @@ import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class EquipmentService {
@@ -187,5 +183,30 @@ public class EquipmentService {
                         .toLowerCase(Locale.ROOT)
                         .contains(categoryString.toLowerCase(Locale.ROOT)))
                 .toList();
+    }
+
+    private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
+        List<Equipment> eq = new ArrayList<>(repository.getAll());
+        eq.sort(comparator);
+        return eq;
+    }
+
+    public List<Equipment> getEquipmentSortedByName() {
+       return getSortedEquipment(Comparator.comparing(Equipment::getName));
+    }
+
+    public List<Equipment> getEquipmentSortedByCategory() {
+        return getSortedEquipment(Comparator.comparing(Equipment::getCategory));
+    }
+
+    public List<Equipment> getEquipmentSortedByCategoryAndName() {
+        return getSortedEquipment(Comparator.comparing(Equipment::getCategory).thenComparing(Equipment::getName));
+
+    }
+
+    public List<Equipment> getEquipmentSortedByManufacturer() {
+        return getSortedEquipment(Comparator.comparing(
+                (Equipment e) -> e.getManufacturer().equals("Unknown")
+        ).thenComparing(Equipment::getManufacturer));
     }
 }
