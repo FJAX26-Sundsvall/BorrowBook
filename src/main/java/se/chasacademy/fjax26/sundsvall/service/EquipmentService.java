@@ -191,4 +191,18 @@ public class EquipmentService {
         eq.sort(Comparator.comparing(Equipment::getName));
         return eq;
     }
+
+    public List<Equipment> getEquipmentSortedByCategory() {
+        List<Equipment> equipment = repository.getAll();
+        List<Equipment> eq = new ArrayList<>(equipment);
+        eq.sort(Comparator.comparing(Equipment::getCategory));
+        return eq;
+    }
+
+    public List<Equipment> getEquipmentSortedByCategoryAndName() {
+        List<Equipment> equipment = repository.getAll();
+        List<Equipment> eq = new ArrayList<>(equipment);
+        eq.sort(Comparator.comparing(Equipment::getCategory).thenComparing(Equipment::getName));
+        return eq;
+    }
 }
