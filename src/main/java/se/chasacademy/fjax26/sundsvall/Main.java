@@ -21,6 +21,11 @@ public class Main {
         BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService);
         UserService userService = new UserService(userRepository, equipmentService);
 
+        bookingService.addListener(event ->
+                IO.println(event.loggedAtTime() + " - " + event.type() + ": "
+                        + userService.getUserById(event.customerId()) + " – " + event.itemName()));
+
+
         DemoItems demoItems = new DemoItems(
                 equipmentService,
                 categoryService,

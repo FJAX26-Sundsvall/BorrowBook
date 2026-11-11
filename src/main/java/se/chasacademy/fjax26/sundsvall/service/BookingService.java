@@ -1,5 +1,8 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventListener;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
@@ -9,6 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class BookingService {
 
@@ -16,6 +20,7 @@ public class BookingService {
     private final ActivityService activityService;
     private final EquipmentService equipmentService;
     private final List<BookingRule> bookingRules;
+    private final List<BookingEventListener> listeners = new CopyOnWriteArrayList<>();
 
     public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService) {
         this.repository = Objects.requireNonNull(repository);
@@ -23,6 +28,24 @@ public class BookingService {
         this.equipmentService = equipmentService;
         this.bookingRules = createBookingRules();
 
+    }
+
+    public void addListener(BookingEventListener listener) {
+        if (listener != null) {
+            listeners.add(listener);
+        }
+    }
+
+    public void removeListener(BookingEventListener listener) {
+        if (listener != null) {
+            listeners.removeIf(i -> i == listener);
+        }
+    }
+
+    private void notifyListeners(BookingEvent event) {
+        for (BookingEventListener listener : listeners) {
+            listener.onBookingEvent(event);
+        }
     }
 
     private List<BookingRule> createBookingRules() {
@@ -60,6 +83,11 @@ public class BookingService {
                 ActivityType.BOOKING_CREATED,
                 "A booking was created: " + savedBooking.id()
         );
+
+        notifyListeners(new BookingEvent(
+                BookingEventType.CREATED, savedBooking.id(),
+                savedBooking.itemId(), savedBooking.customerId(),
+                equipment.getName(), LocalDateTime.now()));
 
 
         return savedBooking;
