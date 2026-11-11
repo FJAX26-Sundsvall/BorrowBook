@@ -24,7 +24,10 @@ public class Equipment {
             String supplier,
             Map<String, Object> attributes
     ) {
+        Objects.requireNonNull(id, "ID cannot be null");
         Objects.requireNonNull(categoryId, "Category cannot be null");
+        Objects.requireNonNull(name, "Name cannot be null");
+        Objects.requireNonNull(description, "Description cannot be null");
 
         this.id = id;
         this.name = name;
