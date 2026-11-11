@@ -58,10 +58,6 @@ public class UserService {
                 .toList();
     }
 
-    public void removeUser(UUID id) {
-        repository.removeUser(id);
-    }
-
     /// @param user User to get Favorites for
     /// @throws IllegalArgumentException if User is null
     public List<Equipment> getUserFavorites(User user) {
