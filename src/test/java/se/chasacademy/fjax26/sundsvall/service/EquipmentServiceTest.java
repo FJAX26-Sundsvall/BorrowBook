@@ -13,6 +13,7 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -96,18 +97,18 @@ public class EquipmentServiceTest {
 
     @Test
     void shouldGetEquipmentByName() {
-         // Arrange
-         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-         EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-         equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
+        // Arrange
+        InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
 
-         // Act
+        // Act
         String actual = equipmentService.getEquipmentByName("Fotball").getFirst().getName();
 
-         // Assert
-         assertEquals("Fotball", actual);
-     }
+        // Assert
+        assertEquals("Fotball", actual);
+    }
 
     @Test
     void shouldGetEquipmentByCategory() {
@@ -159,21 +160,21 @@ public class EquipmentServiceTest {
     }
 
 
-     @Test
+    @Test
     void getEquipmentByNameShouldReturnAllEquipmentWithSameName() {
-         // Arrange
-         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-         EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-         equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
-         equipmentService.createEquipment("Fotball", "Rounder", "SPORT", null, null, null);
+        // Arrange
+        InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
+        equipmentService.createEquipment("Fotball", "Rounder", "SPORT", null, null, null);
 
-         // Act
-         List<Equipment> actual = equipmentService.getEquipmentByName("Fotball");
+        // Act
+        List<Equipment> actual = equipmentService.getEquipmentByName("Fotball");
 
-         // Assert
-         assertEquals(2, actual.size());
-     }
+        // Assert
+        assertEquals(2, actual.size());
+    }
 
     @Test
     void shouldCreateEquipmentWithValidAttributeDefinitions() {
@@ -218,10 +219,10 @@ public class EquipmentServiceTest {
         // Act & Assert: Missing Required attribute: `transmission` is required(true) in definition
         assertThrows(IllegalArgumentException.class, () ->
                 equipmentService.createEquipment(
-                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
-                "Yamaha", "Yamaha Center",
-                Map.of("engine_cc", 599
-                )));
+                        "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                        "Yamaha", "Yamaha Center",
+                        Map.of("engine_cc", 599
+                        )));
     }
 
     @Test
@@ -335,7 +336,7 @@ public class EquipmentServiceTest {
         // Act & Assert
         assertThrows(IllegalStateException.class, () ->
                 equipmentService.markAsBooked(yamaha.getId())
-                );
+        );
     }
 
     @Test
@@ -797,4 +798,108 @@ public class EquipmentServiceTest {
         assertEquals("Yamaha", result.get(3).getManufacturer());
         assertEquals("Unknown", result.get(4).getManufacturer());
     }
+
+    @Test
+    void shouldSearchEquipmentUsingPredicate() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+
+        Equipment football = new Equipment(
+                UUID.randomUUID(), "Football", "Round",
+                "SPORT", "Adidas", null, null
+        );
+
+        Equipment guitar = new Equipment(
+                UUID.randomUUID(), "Guitar", "Acoustic",
+                "MUSIC", "Fender", null, null
+        );
+
+        when(repository.getAll()).thenReturn(List.of(football, guitar));
+
+        EquipmentService service =
+                new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        Predicate<Equipment> filter =
+                equipment -> equipment.getManufacturer().equals("Adidas");
+
+        List<Equipment> result = service.searchEquipment(filter);
+
+        // Assert
+        assertEquals(List.of(football), result);
+    }
+
+    @Test
+    void shouldCombinePredicatesUsingAnd() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+
+        Equipment football = new Equipment(
+                UUID.randomUUID(), "Football", "Round",
+                "SPORT", "Adidas", null, null
+        );
+
+        Equipment guitar = new Equipment(
+                UUID.randomUUID(), "Guitar", "Acoustic",
+                "MUSIC", "Adidas", null, null
+        );
+
+        when(repository.getAll()).thenReturn(List.of(football, guitar));
+
+        EquipmentService service =
+                new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        Predicate<Equipment> isAdidas =
+                equipment -> equipment.getManufacturer().equals("Adidas");
+
+        Predicate<Equipment> isSport =
+                equipment -> equipment.getCategory().equals("SPORT");
+
+        List<Equipment> result =
+                service.searchEquipment(isAdidas.and(isSport));
+
+        // Assert
+        assertEquals(List.of(football), result);
+    }
+
+    @Test
+    void shouldCombinePredicatesUsingOr() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+
+        Equipment football = new Equipment(
+                UUID.randomUUID(), "Football", "Round",
+                "SPORT", "Adidas", null, null
+        );
+
+        Equipment guitar = new Equipment(
+                UUID.randomUUID(), "Guitar", "Acoustic",
+                "MUSIC", "Fender", null, null
+        );
+
+        Equipment car = new Equipment(
+                UUID.randomUUID(), "Volvo", "Car",
+                "VEHICLE_CAR", "Volvo", null, null
+        );
+
+        when(repository.getAll()).thenReturn(List.of(football, guitar, car));
+
+        EquipmentService service =
+                new EquipmentService(repository, mock(CategoryService.class));
+
+        // Act
+        Predicate<Equipment> isAdidas =
+                equipment -> equipment.getManufacturer().equals("Adidas");
+
+        Predicate<Equipment> isMusic =
+                equipment -> equipment.getCategory().equals("MUSIC");
+
+        List<Equipment> result =
+                service.searchEquipment(isAdidas.or(isMusic));
+
+        // Assert
+        assertEquals(List.of(football, guitar), result);
+    }
+
 }

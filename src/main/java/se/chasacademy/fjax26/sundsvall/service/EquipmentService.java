@@ -8,6 +8,7 @@ import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public class EquipmentService {
@@ -170,19 +171,28 @@ public class EquipmentService {
                 .toList();
     }
 
-    public List<Equipment> searchEquipmentWithSeveralFilters(String nameString, String categoryString) {
+    public List<Equipment> searchEquipment(Predicate<Equipment> filter) {
+        Objects.requireNonNull(filter, "Filter cannot be null");
+
         return getAll().stream()
-                .filter(equipment -> nameString == null
-                        || nameString.isBlank()
-                        || equipment.getName()
-                        .toLowerCase(Locale.ROOT)
-                        .contains(nameString.toLowerCase(Locale.ROOT)))
-                .filter(equipment -> categoryString == null
-                        || categoryString.isBlank()
-                        || equipment.getCategory()
-                        .toLowerCase(Locale.ROOT)
-                        .contains(categoryString.toLowerCase(Locale.ROOT)))
+                .filter(filter)
                 .toList();
+    }
+
+    public List<Equipment> searchEquipmentWithSeveralFilters(String nameString, String categoryString) {
+        Predicate<Equipment> nameFilter =
+                equipment -> nameString == null
+                        || nameString.isBlank()
+                        || equipment.getName().toLowerCase(Locale.ROOT)
+                        .contains(nameString.toLowerCase(Locale.ROOT));
+
+        Predicate<Equipment> categoryFilter =
+                equipment -> categoryString == null
+                        || categoryString.isBlank()
+                        || equipment.getCategory().toLowerCase(Locale.ROOT)
+                        .contains(categoryString.toLowerCase(Locale.ROOT));
+
+        return searchEquipment(nameFilter.and(categoryFilter));
     }
 
     private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
@@ -192,7 +202,7 @@ public class EquipmentService {
     }
 
     public List<Equipment> getEquipmentSortedByName() {
-       return getSortedEquipment(Comparator.comparing(Equipment::getName));
+        return getSortedEquipment(Comparator.comparing(Equipment::getName));
     }
 
     public List<Equipment> getEquipmentSortedByCategory() {
