@@ -1,5 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.event;
 
+import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;

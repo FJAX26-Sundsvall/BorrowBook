@@ -83,6 +83,11 @@ public class BookingService {
                 ActivityType.BOOKING_CREATED,
                 "A booking was created: " + savedBooking.id()
         );
+// TODO
+//        notifyListeners(new BookingEvent(
+//                BookingEventType.CREATED, savedBooking.id(),
+//                savedBooking.itemId(), savedBooking.customerId(),
+//                equipmentService.getEquipmentById(booking.id()).getName(), LocalDateTime.now()));
 
         notifyListeners(new BookingEvent(
                 BookingEventType.CREATED, savedBooking.id(),
