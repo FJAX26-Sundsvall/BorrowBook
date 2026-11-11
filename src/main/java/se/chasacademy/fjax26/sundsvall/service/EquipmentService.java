@@ -95,11 +95,7 @@ public class EquipmentService {
     }
 
     public Equipment getEquipmentById(UUID id) {
-        if (id == null) {
-            throw new IllegalArgumentException("ID cannot be null");
-        }
-
-        return repository.getEquipmentById(id).orElse(null);
+        return findEquipmentById(id).orElse(null);
     }
 
     public List<Equipment> getEquipmentByName(String name) {
