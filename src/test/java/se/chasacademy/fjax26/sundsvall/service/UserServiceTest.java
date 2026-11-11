@@ -66,21 +66,48 @@ public class UserServiceTest {
         assertThrows(IllegalArgumentException.class, () -> userService.getUsersByName("   "));
     }
 
-//    @Test
-//    public void shouldCreateLeader() {
-//        // Arrange
-//        UserRepository repo = mock(InMemoryUserRepository.class);
-//
-//        UserService userService = new UserService(repo);
-//
-//        when(repo.generateRandomId()).thenReturn(UUID.fromString("1"));
-//
-//        // Act
-//        userService.createUser("Testo", "gemälj.com", UserRole.LEADER);
-//
-//
-//        // Assert
-//        verify(repo.generateRandomId());
-//    }
+    @Test
+    void shouldReturnUserWhenEmailExists() {
+        // Arrange
 
+        // Act
+
+        // Assert
+    }
+
+    @Test
+    void shouldReturnUserWhenContactInfoContainsEmailAndPhone() {
+        // Arrange
+
+        // Act
+
+        // Assert
+    }
+
+    @Test
+    void shouldReturnEmptyOptionalWhenEmailDoesNotExist() {
+        // Arrange
+
+        // Act
+
+        // Assert
+    }
+
+    @Test
+    void shouldFindEmailIgnoringCaseAndWhitespace() {
+        // Arrange
+
+        // Act
+
+        // Assert
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEmailIsInvalid() {
+        // Arrange
+
+        // Act
+
+        // Assert
+    }
 }
