@@ -857,8 +857,8 @@ class BookingServiceTest {
 
         // Assert
         assertEquals(1, receivedEvents.size());
-        assertEquals(BookingEventType.CREATED, receivedEvents.get(0).type());
-        assertEquals(booking.id(), receivedEvents.get(0).bookingId());
+        assertEquals(BookingEventType.CREATED, receivedEvents.getFirst().type());
+        assertEquals(booking.id(), receivedEvents.getFirst().bookingId());
     }
 
     @Test
