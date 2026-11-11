@@ -49,7 +49,7 @@ public class Equipment {
     @Override
     public String toString() {
         return String.format(
-                "ID: %s%n\tEquipment: %s%n\tDescription: %s%n\tStatus: %s%n\tCategory: %s%n\tManufacturer: %s%n\tSupplier: %s", //bytte till %n for new line
+                "ID: %s%n\tEquipment: %s%n\tDescription: %s%n\tStatus: %s%n\tCategory: %s%n\tManufacturer: %s%n\tSupplier: %s",
                 id,
                 name,
                 description,
