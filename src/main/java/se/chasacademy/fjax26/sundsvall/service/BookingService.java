@@ -56,9 +56,9 @@ public class BookingService {
                         (equipment, user) -> equipment.getName() + " is not available for booking"
                 ),
                 new BookingRule(
-                        (equipment, user) -> repository.countActiveBookingsByCustomerId(user.getId())
+                        (_, user) -> repository.countActiveBookingsByCustomerId(user.getId())
                                 < user.getRole().getMaxActiveBookings(),
-                        (equipment, user) -> user.getRole() + "s can only have "
+                        (_, user) -> user.getRole() + "s can only have "
                                 + user.getRole().getMaxActiveBookings() + " active bookings"
                 )
         );
