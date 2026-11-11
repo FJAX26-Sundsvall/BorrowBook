@@ -3,10 +3,14 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.List;
 import java.util.UUID;
@@ -16,6 +20,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class BookingServiceTest {
+    Clock clock;
     BookingRepository bookingRepository;
     EquipmentService equipmentService;
     BookingService bookingService;
@@ -25,11 +30,12 @@ class BookingServiceTest {
 
     @BeforeEach
     void setup() {
+        clock = Clock.systemUTC();
         bookingRepository = new InMemoryBookingRepository();
         categoryService = new CategoryService(new InMemoryCategoryRepository());
         equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService);
         activityService = new ActivityService(new InMemoryActivityRepository());
-        bookingService = new BookingService(bookingRepository, activityService, equipmentService);
+        bookingService = new BookingService(bookingRepository, activityService, equipmentService, clock);
         Category sport = new Category("SPORT", "Sport", createdBy, null);
     }
 
@@ -432,7 +438,8 @@ class BookingServiceTest {
         BookingService bookingServiceMockedRepos = new BookingService(
                 mockBookingRepo,
                 mockActivityService,
-                mockEquipmentService
+                mockEquipmentService,
+                clock
         );
 
         UUID bookingId = UUID.randomUUID();
@@ -475,15 +482,18 @@ class BookingServiceTest {
         BookingService bookingServiceMockedRepos = new BookingService(
                 mockBookingRepo,
                 mockActivityService,
-                mockEquipmentService
+                mockEquipmentService,
+                clock
         );
 
         UUID bookingId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        UUID customerId = UUID.randomUUID();
 
         Booking original = new Booking(
                 bookingId,
-                UUID.randomUUID(),
-                UUID.randomUUID(),
+                itemId,
+                customerId,
                 LocalDateTime.of(2026, 10, 20, 10, 0),
                 LocalDateTime.of(2026, 10, 22, 10, 0)
         );
@@ -493,6 +503,8 @@ class BookingServiceTest {
 
         when(mockBookingRepo.save(any(Booking.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
+
+        when(mockEquipmentService.getEquipmentById(itemId)).thenReturn(createEquipment());
 
         // Act
         Booking result = bookingServiceMockedRepos.cancelBooking(bookingId);
@@ -515,15 +527,18 @@ class BookingServiceTest {
         BookingService bookingServiceMockedRepos = new BookingService(
                 mockBookingRepo,
                 mockActivityService,
-                mockEquipmentService
+                mockEquipmentService,
+                clock
         );
 
         UUID bookingId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        UUID customerId = UUID.randomUUID();
 
         Booking original = new Booking(
                 bookingId,
-                UUID.randomUUID(),
-                UUID.randomUUID(),
+                itemId,
+                customerId,
                 LocalDateTime.of(2026, 10, 20, 10, 0),
                 LocalDateTime.of(2026, 10, 22, 10, 0)
         );
@@ -533,6 +548,8 @@ class BookingServiceTest {
 
         when(mockBookingRepo.save(any(Booking.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
+
+        when(mockEquipmentService.getEquipmentById(itemId)).thenReturn(createEquipment());
 
         // Act
         Booking result = bookingServiceMockedRepos.returnBooking(bookingId);
@@ -555,7 +572,8 @@ class BookingServiceTest {
         BookingService bookingServiceMockedRepos = new BookingService(
                 mockBookingRepo,
                 mockActivityService,
-                mockEquipmentService
+                mockEquipmentService,
+                clock
         );
 
         UUID bookingId = UUID.randomUUID();
@@ -594,7 +612,8 @@ class BookingServiceTest {
         BookingService bookingServiceMockedRepos = new BookingService(
                 mockBookingRepo,
                 mockActivityService,
-                mockEquipmentService
+                mockEquipmentService,
+                clock
         );
 
         UUID bookingId = UUID.randomUUID();
@@ -824,5 +843,42 @@ class BookingServiceTest {
 
         // Assert
         assertEquals(2, result.size());
+    }
+
+    @Test
+    void createBookingShouldNotifyListenerWithCreatedEvent() {
+        // Arrange
+        List<BookingEvent> receivedEvents = new ArrayList<>();
+        bookingService.addListener(receivedEvents::add);
+
+        // Act
+        Booking booking = bookingService.createBooking(
+                createEquipment(),
+                createUser(),
+                LocalDateTime.now(clock),
+                LocalDateTime.now(clock).plusDays(3));
+
+        // Assert
+        assertEquals(1, receivedEvents.size());
+        assertEquals(BookingEventType.CREATED, receivedEvents.get(0).type());
+        assertEquals(booking.id(), receivedEvents.get(0).bookingId());
+    }
+
+    @Test
+    void checkOverdueBookingsShouldNotifyListenerWithOverdueEvent() {
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(clock);
+        Booking booking = bookingService.createBooking(
+                createEquipment(), createUser(), now.minusDays(7), now.minusDays(1));
+        List<BookingEvent> receivedEvents = new ArrayList<>();
+        bookingService.addListener(receivedEvents::add);
+
+        // Act
+        bookingService.checkOverdueBookings();
+
+        // Assert
+        assertEquals(1, receivedEvents.size());
+        assertEquals(BookingEventType.OVERDUE, receivedEvents.getFirst().type());
+        assertEquals(booking.id(), receivedEvents.getFirst().bookingId());
     }
 }

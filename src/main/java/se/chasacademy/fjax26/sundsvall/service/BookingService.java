@@ -6,12 +6,10 @@ import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class BookingService {
@@ -19,15 +17,18 @@ public class BookingService {
     private final BookingRepository repository;
     private final ActivityService activityService;
     private final EquipmentService equipmentService;
+    private final Clock clock;
     private final List<BookingRule> bookingRules;
     private final List<BookingEventListener> listeners = new CopyOnWriteArrayList<>();
+    private final Set<UUID> overdueDateBookings;
 
-    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService) {
+    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, Clock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.activityService = Objects.requireNonNull(activityService);
         this.equipmentService = equipmentService;
         this.bookingRules = createBookingRules();
-
+        this.clock = Objects.requireNonNull(clock);
+        this.overdueDateBookings = new HashSet<>();
     }
 
     public void addListener(BookingEventListener listener) {
@@ -46,6 +47,27 @@ public class BookingService {
         for (BookingEventListener listener : listeners) {
             listener.onBookingEvent(event);
         }
+    }
+
+    public List<Booking> checkOverdueBookings() {
+        LocalDateTime now = LocalDateTime.now(clock);
+
+        List<Booking> overdueDate = repository.findAllActive().stream()
+                .filter(booking -> booking.dueDate().isBefore(now))
+                .filter(booking -> overdueDateBookings.add(booking.id()))
+                .toList();
+
+        for (Booking booking : overdueDate) {
+            notifyListeners(new BookingEvent(
+                    BookingEventType.OVERDUE,
+                    booking.id(),
+                    booking.itemId(),
+                    booking.customerId(),
+                    equipmentService.getEquipmentById(booking.itemId()).getName(),
+                    now));
+        }
+
+        return overdueDate;
     }
 
     private List<BookingRule> createBookingRules() {
@@ -83,16 +105,11 @@ public class BookingService {
                 ActivityType.BOOKING_CREATED,
                 "A booking was created: " + savedBooking.id()
         );
-// TODO
-//        notifyListeners(new BookingEvent(
-//                BookingEventType.CREATED, savedBooking.id(),
-//                savedBooking.itemId(), savedBooking.customerId(),
-//                equipmentService.getEquipmentById(booking.id()).getName(), LocalDateTime.now()));
 
         notifyListeners(new BookingEvent(
                 BookingEventType.CREATED, savedBooking.id(),
                 savedBooking.itemId(), savedBooking.customerId(),
-                equipment.getName(), LocalDateTime.now()));
+                equipment.getName(), LocalDateTime.now(clock)));
 
 
         return savedBooking;
@@ -136,6 +153,15 @@ public class BookingService {
                 "A booking was canceled: " + savedBooking.id()
         );
 
+        notifyListeners(new BookingEvent(
+                BookingEventType.CANCELLED,
+                savedBooking.id(),
+                booking.itemId(),
+                booking.customerId(),
+                equipmentService.getEquipmentById(booking.itemId()).getName(),
+                LocalDateTime.now(clock)
+        ));
+
         return savedBooking;
     }
 
@@ -152,6 +178,15 @@ public class BookingService {
                 ActivityType.BOOKING_RETURNED,
                 "A booking was returned: " + savedBooking.id()
         );
+
+        notifyListeners(new BookingEvent(
+                BookingEventType.RETURNED,
+                savedBooking.id(),
+                booking.itemId(),
+                booking.customerId(),
+                equipmentService.getEquipmentById(booking.itemId()).getName(),
+                LocalDateTime.now(clock)
+        ));
 
         return savedBooking;
     }
