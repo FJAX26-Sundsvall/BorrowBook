@@ -1,4 +1,4 @@
-package se.chasacademy.fjax26.sundsvall.repository;
+package se.chasacademy.fjax26.sundsvall.repository.json;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;

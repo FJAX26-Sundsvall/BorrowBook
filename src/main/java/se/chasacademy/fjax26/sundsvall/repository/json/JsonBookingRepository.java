@@ -1,6 +1,7 @@
-package se.chasacademy.fjax26.sundsvall.repository;
+package se.chasacademy.fjax26.sundsvall.repository.json;
 
 import se.chasacademy.fjax26.sundsvall.model.Booking;
+import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.nio.file.Path;
 import java.util.List;

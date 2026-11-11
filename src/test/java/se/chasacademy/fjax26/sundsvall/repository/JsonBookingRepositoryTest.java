@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
+import se.chasacademy.fjax26.sundsvall.repository.json.JsonBookingRepository;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

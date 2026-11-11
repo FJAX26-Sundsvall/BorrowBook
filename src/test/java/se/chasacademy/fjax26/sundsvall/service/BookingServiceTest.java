@@ -391,7 +391,7 @@ class BookingServiceTest {
         User member = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
 
         //Act
-        eqRepo.saveEquipment(equipment);
+        eqRepo.save(equipment);
         equipmentService.markAsBooked(equipment.getId());
 
         // Act & Assert
