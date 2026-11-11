@@ -1,8 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.event;
 
-import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
-
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -13,7 +11,7 @@ public record BookingEvent(
         UUID itemId,
         UUID customerId,
         String itemName,
-        LocalDateTime loggedAtTime
+        Instant loggedAtTime
 
         ) {
     public BookingEvent {

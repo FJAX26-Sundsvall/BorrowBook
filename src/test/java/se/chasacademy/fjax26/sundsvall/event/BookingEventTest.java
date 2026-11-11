@@ -3,7 +3,7 @@ package se.chasacademy.fjax26.sundsvall.event;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -15,7 +15,7 @@ class BookingEventTest {
     private final UUID bookingId = UUID.randomUUID();
     private final UUID itemId = UUID.randomUUID();
     private final UUID customerId = UUID.randomUUID();
-    private final LocalDateTime time = LocalDateTime.of(2026, 1, 1, 12, 0);
+    private final Instant time = Instant.parse("2026-01-01T12:00:00Z");
 
     @Test
     void eventShouldIdentifyBookingAndType() {

@@ -3,11 +3,14 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventListener;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
+import se.chasacademy.fjax26.sundsvall.exceptions.NotEnoughPrivileges;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -50,10 +53,12 @@ public class BookingService {
     }
 
     public List<Booking> checkOverdueBookings() {
-        LocalDateTime now = LocalDateTime.now(clock);
+        Instant now = clock.instant();
 
         List<Booking> overdueDate = repository.findAllActive().stream()
-                .filter(booking -> booking.dueDate().isBefore(now))
+                .filter(booking -> booking.dueDate().isBefore(LocalDateTime.ofInstant(
+                        clock.instant(),
+                        ZoneId.systemDefault())))
                 .filter(booking -> overdueDateBookings.add(booking.id()))
                 .toList();
 
@@ -109,7 +114,7 @@ public class BookingService {
         notifyListeners(new BookingEvent(
                 BookingEventType.CREATED, savedBooking.id(),
                 savedBooking.itemId(), savedBooking.customerId(),
-                equipment.getName(), LocalDateTime.now(clock)));
+                equipment.getName(), clock.instant()));
 
 
         return savedBooking;
@@ -159,7 +164,7 @@ public class BookingService {
                 booking.itemId(),
                 booking.customerId(),
                 equipmentService.getEquipmentById(booking.itemId()).getName(),
-                LocalDateTime.now(clock)
+                clock.instant()
         ));
 
         return savedBooking;
@@ -185,11 +190,22 @@ public class BookingService {
                 booking.itemId(),
                 booking.customerId(),
                 equipmentService.getEquipmentById(booking.itemId()).getName(),
-                LocalDateTime.now(clock)
+                clock.instant()
         ));
 
         return savedBooking;
     }
+
+    public void setBookingStatusBorrowed(Booking booking, User user) {
+        Objects.requireNonNull(booking);
+        Objects.requireNonNull(user);
+        if (user.getRole() == UserRole.LEADER || user.getRole() == UserRole.ADMIN) {
+            repository.save(booking.withStatus(BookingStatus.BORROWED));
+        } else {
+            throw new NotEnoughPrivileges("Member cant change equipment status to Borrowed");
+        }
+    }
+
 
     public List<Booking> getAll() {
         return repository.findAll().stream().toList();

@@ -6,6 +6,7 @@ import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
 import java.time.Clock;
+import java.time.ZoneId;
 import java.util.List;
 
 public class Main {
@@ -27,7 +28,7 @@ public class Main {
         UserService userService = new UserService(userRepository, equipmentService);
 
         bookingService.addListener(event ->
-                IO.println(event.loggedAtTime() + " - " + event.type() + ": "
+                IO.println(event.loggedAtTime().atZone(ZoneId.systemDefault()) + " - " + event.type() + ": "
                         + userService.getUserById(event.customerId()).getName() + " – " + event.itemName()));
 
 
@@ -38,6 +39,17 @@ public class Main {
                 bookingService);
 
         demoItems.demoItems();
+
+        bookingService.checkOverdueBookings().stream()
+                .forEach(booking -> {
+
+                    StringBuilder sb = new StringBuilder();
+                    sb.append("OVERDUE: ");
+                    sb.append(equipmentService.getEquipmentById(booking.itemId()).getName() + ", ");
+                    sb.append(userService.getUserById(booking.customerId()).getName() + ", ");
+                    sb.append(booking.bookingDate() + ", ")
+
+                });
 
 
 
