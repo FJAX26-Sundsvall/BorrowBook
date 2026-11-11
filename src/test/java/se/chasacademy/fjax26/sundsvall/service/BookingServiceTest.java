@@ -26,13 +26,15 @@ class BookingServiceTest {
     BookingService bookingService;
     CategoryService categoryService;
     ActivityService activityService;
+    EquipmentRepository equipmentRepository;
 
     @BeforeEach
     void setup() {
         clock = Clock.systemUTC();
+        equipmentRepository = new InMemoryEquipmentRepository();
         bookingRepository = new InMemoryBookingRepository();
         categoryService = new CategoryService(new InMemoryCategoryRepository());
-        equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService);
+        equipmentService = new EquipmentService(equipmentRepository, categoryService);
         activityService = new ActivityService(new InMemoryActivityRepository());
         bookingService = new BookingService(bookingRepository, activityService, equipmentService, clock);
     }
@@ -388,14 +390,10 @@ class BookingServiceTest {
     void unavailableEquipmentShouldNotBeBookable() {
         // Arrange
         Equipment equipment = createEquipment();
-        EquipmentRepository eqRepo = new InMemoryEquipmentRepository();
-        CategoryRepository categoryRepo = new InMemoryCategoryRepository();
-        CategoryService categoryService = new CategoryService(categoryRepo);
-        EquipmentService equipmentService = new EquipmentService(eqRepo, categoryService);
         User member = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
 
         //Act
-        eqRepo.saveEquipment(equipment);
+        equipmentRepository.saveEquipment(equipment);
         equipmentService.markAsBooked(equipment.getId());
 
         // Act & Assert
