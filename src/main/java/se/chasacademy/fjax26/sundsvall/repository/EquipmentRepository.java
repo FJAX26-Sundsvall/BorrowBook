@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall.repository;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface EquipmentRepository {
@@ -13,7 +14,7 @@ public interface EquipmentRepository {
 
     void saveEquipment(Equipment equipment);
 
-    Equipment getEquipmentById(UUID id);
+    Optional<Equipment> getEquipmentById(UUID id);
 
     List<Equipment> getAll();
 

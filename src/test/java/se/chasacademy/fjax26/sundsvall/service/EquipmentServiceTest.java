@@ -34,7 +34,7 @@ public class EquipmentServiceTest {
         assertNotNull(actual.getId());
         assertEquals("Fotboll", actual.getName());
         assertEquals("SPORT", actual.getCategory());
-        assertEquals(actual, repository.getEquipmentById(actual.getId()));
+        assertEquals(actual, repository.getEquipmentById(actual.getId()).orElseThrow());
     }
 
     @Test
