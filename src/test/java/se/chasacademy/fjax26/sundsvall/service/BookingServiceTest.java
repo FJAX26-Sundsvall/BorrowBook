@@ -3,6 +3,9 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.exception.BookingLimitExceededException;
+import se.chasacademy.fjax26.sundsvall.exception.BookingNotFoundException;
+import se.chasacademy.fjax26.sundsvall.exception.ResourceUnavailableException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
@@ -113,17 +116,16 @@ class BookingServiceTest {
     @Test
     void cancelBookingShouldThrowWhenBookingDoesNotExist() {
         // Arrange
-
+        UUID bookingId = UUID.randomUUID();
         // Act & Assert
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> bookingService.cancelBooking(UUID.randomUUID())
-        );
+        assertThrows(BookingNotFoundException.class, () ->
+                bookingService.cancelBooking(bookingId));
     }
 
     @Test
     void cancelBookingShouldThrowWhenBookingIsAlreadyReturned() {
         // Arrange
+        UUID bookingId = UUID.randomUUID();
 
         bookingService.createBooking(
                 createEquipment(), createUser(), bookingDate(), dueDate()
@@ -161,12 +163,10 @@ class BookingServiceTest {
     @Test
     void returnBookingShouldThrowWhenBookingDoesNotExist() {
         // Arrange
-
+        UUID bookingId = UUID.randomUUID();
         // Act & Assert
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> bookingService.returnBooking(UUID.randomUUID())
-        );
+        assertThrows(BookingNotFoundException.class, () ->
+                bookingService.returnBooking(bookingId));
     }
 
     @Test
@@ -192,12 +192,10 @@ class BookingServiceTest {
     @Test
     void getBookingDescriptionShouldThrowWhenBookingDoesNotExist() {
         // Arrange
-
+        UUID bookingId = UUID.randomUUID();
         // Act & Assert
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> bookingService.getBookingDescription(UUID.randomUUID())
-        );
+        assertThrows(BookingNotFoundException.class, () ->
+                bookingService.getBookingDescription(bookingId));
     }
 
     @Test
@@ -252,7 +250,7 @@ class BookingServiceTest {
         bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
 
         //Assert
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(BookingLimitExceededException.class, () ->
                 bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate())
         );
     }
@@ -330,7 +328,7 @@ class BookingServiceTest {
         bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
 
         //Assert
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(BookingLimitExceededException.class, () ->
                 bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate())
         );
     }
@@ -375,7 +373,7 @@ class BookingServiceTest {
         bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
 
         //Assert
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(BookingLimitExceededException.class, () ->
                 bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate())
         );
     }
@@ -395,7 +393,7 @@ class BookingServiceTest {
         equipmentService.markAsBooked(equipment.getId());
 
         // Act & Assert
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(ResourceUnavailableException.class, () ->
                 bookingService.createBooking(equipment, member, bookingDate(), dueDate())
         );
     }

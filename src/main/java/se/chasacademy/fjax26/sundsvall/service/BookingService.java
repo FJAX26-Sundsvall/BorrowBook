@@ -1,5 +1,8 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.exception.BookingLimitExceededException;
+import se.chasacademy.fjax26.sundsvall.exception.BookingNotFoundException;
+import se.chasacademy.fjax26.sundsvall.exception.ResourceUnavailableException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
@@ -20,7 +23,7 @@ public class BookingService {
     public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService) {
         this.repository = Objects.requireNonNull(repository);
         this.activityService = Objects.requireNonNull(activityService);
-        this.equipmentService = equipmentService;
+        this.equipmentService = Objects.requireNonNull(equipmentService);
         this.bookingRules = createBookingRules();
 
     }
@@ -30,13 +33,18 @@ public class BookingService {
         return List.of(
                 new BookingRule(
                         (equipment, user) -> equipment.isAvailable(),
-                        (equipment, user) -> equipment.getName() + " is not available for booking"
+                        (equipment, user) ->
+                                new ResourceUnavailableException(equipment.getId())
                 ),
                 new BookingRule(
-                        (equipment, user) -> repository.countActiveBookingsByCustomerId(user.getId())
-                                < user.getRole().getMaxActiveBookings(),
-                        (equipment, user) -> user.getRole() + "s can only have "
-                                + user.getRole().getMaxActiveBookings() + " active bookings"
+                        (equipment, user) ->
+                                repository.countActiveBookingsByCustomerId(user.getId())
+                                        < user.getRole().getMaxActiveBookings(),
+                        (equipment, user) ->
+                                new BookingLimitExceededException(
+                                        user.getId(),
+                                        user.getRole().getMaxActiveBookings()
+                                )
                 )
         );
     }
@@ -87,7 +95,7 @@ public class BookingService {
 
     public Booking cancelBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
         if (booking.status() == BookingStatus.RETURNED) {
             throw new IllegalStateException("Cannot cancel an already returned order");
         }
@@ -108,7 +116,7 @@ public class BookingService {
 
     public Booking returnBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
 
@@ -129,7 +137,7 @@ public class BookingService {
 
     public String getBookingDescription(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         return String.format("Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
                 booking.id(), booking.bookingDate().truncatedTo(ChronoUnit.MINUTES), booking.dueDate().truncatedTo(ChronoUnit.MINUTES), booking.status());
