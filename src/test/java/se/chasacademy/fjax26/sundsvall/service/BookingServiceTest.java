@@ -26,7 +26,6 @@ class BookingServiceTest {
     BookingService bookingService;
     CategoryService categoryService;
     ActivityService activityService;
-    UUID createdBy = UUID.fromString("00000000-0000-0000-0000-000000000001");
 
     @BeforeEach
     void setup() {
@@ -36,7 +35,6 @@ class BookingServiceTest {
         equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService);
         activityService = new ActivityService(new InMemoryActivityRepository());
         bookingService = new BookingService(bookingRepository, activityService, equipmentService, clock);
-        Category sport = new Category("SPORT", "Sport", createdBy, null);
     }
 
     private Equipment createEquipment() {
@@ -656,7 +654,7 @@ class BookingServiceTest {
         // Arrange
         Equipment equipment = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
-        Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
+        bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
 
         // Act
         List<Booking> result = bookingService.getAllActiveBookings();
@@ -672,7 +670,7 @@ class BookingServiceTest {
         Equipment equipment2 = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        Booking bengtsBooking2 = bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
+        bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
 
         // Act
         bookingService.cancelBooking(bengtsBooking.id());
@@ -689,7 +687,7 @@ class BookingServiceTest {
         Equipment equipment2 = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        Booking bengtsBooking2 = bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
+        bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
 
         // Act
         bookingService.returnBooking(bengtsBooking.id());
@@ -702,7 +700,6 @@ class BookingServiceTest {
     @Test
     void getBookingHistoryShouldReturnEmptyListWhenUserHasNoBookings() {
         // Arrange
-        Equipment equipment = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
 
         // Act
@@ -720,9 +717,9 @@ class BookingServiceTest {
         Equipment equipment3 = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
-        Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        Booking bengtsBooking2 = bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
-        Booking jannesBooking = bookingService.createBooking(equipment3, janne, bookingDate(), dueDate());
+        bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
+        bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
+        bookingService.createBooking(equipment3, janne, bookingDate(), dueDate());
 
         // Act
         List<Booking> resultBengt = bookingService.getBookingHistory(bengt.getId());
@@ -743,7 +740,7 @@ class BookingServiceTest {
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
         Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        Booking bengtsBooking2 = bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
+        bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
         Booking jannesBooking = bookingService.createBooking(equipment3, janne, bookingDate(), dueDate());
 
         // Act
@@ -789,7 +786,7 @@ class BookingServiceTest {
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
         Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        Booking jannesBooking = bookingService.createBooking(equipment2, janne, bookingDate(), dueDate());
+        bookingService.createBooking(equipment2, janne, bookingDate(), dueDate());
 
         // Act
         bookingService.cancelBooking(bengtsBooking.id());
@@ -834,7 +831,7 @@ class BookingServiceTest {
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
         Booking bengtsBooking2 = bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
-        Booking bengtsBooking3 = bookingService.createBooking(equipment3, bengt, bookingDate(), dueDate());
+        bookingService.createBooking(equipment3, bengt, bookingDate(), dueDate());
 
         // Act
         bookingService.cancelBooking(bengtsBooking.id());
