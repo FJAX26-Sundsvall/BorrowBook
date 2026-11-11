@@ -52,8 +52,8 @@ public class BookingService {
 
         return List.of(
                 new BookingRule(
-                        (equipment, user) -> equipment.isAvailable(),
-                        (equipment, user) -> equipment.getName() + " is not available for booking"
+                        (equipment, _) -> equipment.isAvailable(),
+                        (equipment, _) -> equipment.getName() + " is not available for booking"
                 ),
                 new BookingRule(
                         (_, user) -> repository.countActiveBookingsByCustomerId(user.getId())
