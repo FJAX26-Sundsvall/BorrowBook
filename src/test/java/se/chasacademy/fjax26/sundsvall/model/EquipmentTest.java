@@ -5,10 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class EquipmentTest {
 
@@ -96,22 +93,13 @@ class EquipmentTest {
     }
 
     @Test
-    void getDescriptionShouldReturnNullWhenNoDescription() {
+    void shouldRejectNullDescription() {
         // Arrange
-        Equipment equipment = new Equipment(
-                UUID.randomUUID(),
-                "Football",
-                null,
-                "BALL",
-                null,
-                null,
-                null
+        UUID id = UUID.randomUUID();
+
+        // Act & Assert
+        assertThrows(NullPointerException.class, () ->
+                new Equipment(id, "Football", null, "BALL", null, null, null)
         );
-
-        // Act
-        String result = equipment.getDescription();
-
-        // Assert
-        assertNull(result);
     }
 }

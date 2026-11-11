@@ -36,6 +36,15 @@ public class UserService {
         return List.copyOf(repository.getAll());
     }
 
+    public User getUserById(UUID uuid) {
+        User gettedUser = repository.getUserById(uuid);
+        if (gettedUser == null) {
+            throw new IllegalArgumentException("Could not find user with ID: " + uuid);
+        }
+
+        return gettedUser;
+    }
+
     public List<User> getUsersByName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name cant be null or blank");
