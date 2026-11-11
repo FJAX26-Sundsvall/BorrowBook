@@ -3,7 +3,10 @@ package se.chasacademy.fjax26.sundsvall.service;
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
+import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -16,7 +19,11 @@ public class EquipmentStatisticsServiceTest {
     public void shouldNotIncreaseUsageCountWhenBookingIsReturned() {
         //Arrange
         InMemoryBookingRepository repository = new InMemoryBookingRepository();
-        EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(repository);
+        InMemoryEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(repository, equipmentService);
 
         UUID equipmentId = UUID.randomUUID();
 
@@ -51,8 +58,11 @@ public class EquipmentStatisticsServiceTest {
     void shouldNotCountPendingOrCanceledBookings() {
         // Arrange
         InMemoryBookingRepository repository = new InMemoryBookingRepository();
-        EquipmentStatisticsService statisticsService =
-                new EquipmentStatisticsService(repository);
+        InMemoryEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(repository, equipmentService);
 
         UUID equipmentId = UUID.randomUUID();
         UUID customerId = UUID.randomUUID();
@@ -93,8 +103,11 @@ public class EquipmentStatisticsServiceTest {
     void shouldCountMultipleBookingsForSameEquipment() {
         // Arrange
         InMemoryBookingRepository repository = new InMemoryBookingRepository();
-        EquipmentStatisticsService statisticsService =
-                new EquipmentStatisticsService(repository);
+        InMemoryEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(repository, equipmentService);
 
         UUID equipmentId = UUID.randomUUID();
         UUID customerId = UUID.randomUUID();
@@ -145,8 +158,11 @@ public class EquipmentStatisticsServiceTest {
     void shouldCountUsageSeparatelyForDifferentEquipment() {
         // Arrange
         InMemoryBookingRepository repository = new InMemoryBookingRepository();
-        EquipmentStatisticsService statisticsService =
-                new EquipmentStatisticsService(repository);
+        InMemoryEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(repository, equipmentService);
 
         UUID firstEquipmentId = UUID.randomUUID();
         UUID secondEquipmentId = UUID.randomUUID();
