@@ -66,7 +66,7 @@ class BookingEventTest {
     void listenerCanBeImplementedWithLambda() {
         // Arrange
         List<BookingEvent> received = new ArrayList<>();
-        BookingEventListener listener = received::add;
+        BookingEventListener listener = event -> received.add(event);
         BookingEvent event = new BookingEvent(
                 BookingEventType.RETURNED, bookingId, itemId, customerId, "Football", time);
 
