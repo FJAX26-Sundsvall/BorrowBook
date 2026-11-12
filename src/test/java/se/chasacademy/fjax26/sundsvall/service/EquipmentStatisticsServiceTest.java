@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class EquipmentStatisticsServiceTest {
 
@@ -268,7 +269,7 @@ public class EquipmentStatisticsServiceTest {
         // Assert
         assertEquals(3L, bookingsCountByCategory.get("SPORT"));
         assertEquals(1L, bookingsCountByCategory.get("TOOL"));
-        assertEquals(null, bookingsCountByCategory.get("VEHICLE"));
+        assertNull(bookingsCountByCategory.get("VEHICLE"));
     }
 
 }
