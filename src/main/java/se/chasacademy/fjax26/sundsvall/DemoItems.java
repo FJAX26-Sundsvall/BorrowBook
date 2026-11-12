@@ -10,6 +10,10 @@ import java.awt.print.Book;
 import java.time.LocalDateTime;
 import java.util.Map;
 
+/// Seeds the application with demo data so that the console overview has something to show.
+///
+/// Categories themselves are seeded by `InMemoryCategoryRepository`; this class adds equipment,
+/// users, a booking history and favorites on top of them.
 public class DemoItems {
 
     EquipmentService equipmentService;
@@ -17,6 +21,12 @@ public class DemoItems {
     UserService userService;
     BookingService bookingService;
 
+    /// Creates the seeder with the services it will populate.
+    ///
+    /// @param equipmentService Receives demo equipment.
+    /// @param categoryService  Currently unused; categories are seeded by the repository.
+    /// @param userService      Receives demo users and favorites.
+    /// @param bookingService   Receives demo bookings.
     public DemoItems(
             EquipmentService equipmentService,
             CategoryService categoryService,
@@ -29,6 +39,11 @@ public class DemoItems {
         this.bookingService = bookingService;
     }
 
+    /// Populates the services with demo data.
+    ///
+    /// Creates nine pieces of equipment (some with `"Unknown"` manufacturer/supplier), puts one Mazda under
+    /// maintenance, creates three users with different roles, runs a series of create-and-return bookings
+    /// to build up usage statistics, and registers a few favorites (including one duplicate that must be ignored).
     public void demoItems() {
 
         // Initial categories are seeded in InMemoryCategoryRepository: seedInitialCategories()

@@ -6,8 +6,12 @@ import se.chasacademy.fjax26.sundsvall.service.*;
 
 import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.DATE_FORMATTER;
 
+/// Application entry point. Wires the in-memory repositories and services by hand,
+/// seeds demo data and prints an overview to the console.
 public class Main {
 
+    /// Builds the object graph (repositories, then services), runs [DemoItems#demoItems()]
+    /// and finally prints everything via [PrintOutAllThroughServicesFromRepositories#printOutAll].
     static void main() {
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();

@@ -10,16 +10,25 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
+/// Service layer for managing [User]s and their equipment favorites.
+///
+/// Persistence goes through a [UserRepository]; favorites are resolved against [EquipmentService].
 public class UserService {
 
     private final UserRepository repository;
     private final EquipmentService equipmentService;
 
+    /// Creates a new service backed by the given repository and equipment service.
+    ///
+    /// @param repository       Storage for users.
+    /// @param equipmentService Used to validate and resolve favorite equipment.
     public UserService(UserRepository repository, EquipmentService equipmentService) {
         this.repository = repository;
         this.equipmentService = equipmentService;
     }
 
+    /// Guard helper that rejects a null user.
+    ///
     /// @param user User to modify Favorite on
     /// @throws IllegalArgumentException if User is null
     private static void checkUserNotNull(User user) {
@@ -28,10 +37,18 @@ public class UserService {
         }
     }
 
+    /// Creates a new user with a generated ID and stores it in the repository.
+    ///
+    /// @param name        Display name of the user.
+    /// @param contactInfo Free-text contact details (e.g. email and phone).
+    /// @param role        Role controlling the user's permissions and booking limit.
     public void createUser(String name, String contactInfo, UserRole role) {
         repository.saveUser(new User(repository.generateRandomId(), name, contactInfo, role));
     }
 
+    /// Returns all users as an immutable copy.
+    ///
+    /// @return Immutable list of all users.
     public List<User> getAll() {
         return List.copyOf(repository.getAll());
     }
@@ -45,6 +62,11 @@ public class UserService {
         return foundUser;
     }
 
+    /// Finds users whose name contains the given text (case-insensitive).
+    ///
+    /// @param name Partial or full name to search for.
+    /// @return List of matching users; empty if nothing matches.
+    /// @throws IllegalArgumentException if name is null or blank.
     public List<User> getUsersByName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name cant be null or blank");
@@ -58,7 +80,19 @@ public class UserService {
                 .toList();
     }
 
+    /// Removes the user with the given ID. Does nothing if no such user exists.
+    ///
+    /// @param id Unique identifier of the user to remove.
+    public void removeUser(UUID id) {
+        repository.removeUser(id);
+    }
+
+    /// Resolves the user's favorite equipment IDs into [Equipment] instances.
+    ///
+    /// Favorites pointing at equipment that no longer exists are silently skipped.
+    ///
     /// @param user User to get Favorites for
+    /// @return List of the user's favorite equipment that currently exists; empty if none.
     /// @throws IllegalArgumentException if User is null
     public List<Equipment> getUserFavorites(User user) {
         checkUserNotNull(user);
@@ -68,6 +102,8 @@ public class UserService {
                 .toList();
     }
 
+    /// Adds an existing piece of equipment to the user's favorites. Adding the same equipment twice has no effect.
+    ///
     /// @param uuid UUID of Equipment
     /// @param user User to modify Favorite on
     /// @throws IllegalArgumentException if any of above is null or if equipment dont exist
@@ -93,6 +129,13 @@ public class UserService {
         user.removeEquipmentFavorite(uuid);
     }
 
+    /// Removes the given equipment ID from every user's favorites. Requires an `ADMIN` caller.
+    ///
+    /// Typically called after [EquipmentService#removeEquipment(UUID)] so that no user keeps a dangling favorite.
+    ///
+    /// @param uuid UUID of the equipment to remove from all favorite lists.
+    /// @param user The user performing the operation; must have role `ADMIN`.
+    /// @throws IllegalArgumentException if user is null or is not an `ADMIN`.
     public void removeFavoriteFromAllUsers(UUID uuid, User user) {
         if (user == null) {
             throw new IllegalArgumentException("User cant be null");

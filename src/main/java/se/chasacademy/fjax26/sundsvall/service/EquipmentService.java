@@ -11,11 +11,19 @@ import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+/// Service layer for managing [Equipment]: creation with category-based attribute validation,
+/// lookup, search, sorting and lifecycle status transitions.
+///
+/// All persistence goes through an [EquipmentRepository]; category rules are resolved via [CategoryService].
 public class EquipmentService {
 
     private final EquipmentRepository repository;
     private final CategoryService categoryService;
 
+    /// Creates a new service backed by the given repository and category service.
+    ///
+    /// @param repository      Storage for equipment.
+    /// @param categoryService Used to resolve categories and their allowed attributes.
     public EquipmentService(EquipmentRepository repository, CategoryService categoryService) {
         this.repository = repository;
         this.categoryService = categoryService;
@@ -38,7 +46,6 @@ public class EquipmentService {
     /// @return The saved Equipment instance with a generated unique ID.
     /// @throws IllegalArgumentException if the category is not found, if unknown attributes are supplied,
     ///                                  if a required attribute is missing, or if an attribute value has the wrong type.
-
     public Equipment createEquipment(String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
         Category category = categoryService.getCategoryById(categoryId);
         Map<String, Object> inputAttributes = attributes != null ? attributes : Map.of();
@@ -68,10 +75,20 @@ public class EquipmentService {
         return equipment;
     }
 
+    /// Returns all equipment currently stored in the repository.
+    ///
+    /// @return List of all equipment, in repository order.
     public List<Equipment> getAll() {
         return repository.getAll();
     }
 
+    /// Finds equipment whose manufacturer contains the given text (case-insensitive).
+    ///
+    /// Equipment without a manufacturer is excluded from the result.
+    ///
+    /// @param manufacturer Partial or full manufacturer name to search for.
+    /// @return List of matching equipment; empty if nothing matches.
+    /// @throws IllegalArgumentException if manufacturer is null or blank.
     public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
         if (manufacturer == null || manufacturer.isBlank()) {
             throw new IllegalArgumentException("Manufacturer cannot be null or blank");
@@ -86,6 +103,11 @@ public class EquipmentService {
                 .toList();
     }
 
+    /// Looks up a single piece of equipment by its ID.
+    ///
+    /// @param id Unique identifier of the equipment.
+    /// @return The matching equipment, or `null` if the repository has no entry for the ID.
+    /// @throws IllegalArgumentException if id is null.
     public Equipment getEquipmentById(UUID id) {
         if (id == null) {
             throw new IllegalArgumentException("ID cannot be null");
@@ -94,6 +116,11 @@ public class EquipmentService {
         return repository.getEquipmentById(id);
     }
 
+    /// Finds equipment whose name contains the given text (case-insensitive).
+    ///
+    /// @param name Partial or full equipment name to search for.
+    /// @return List of matching equipment; empty if nothing matches.
+    /// @throws IllegalArgumentException if name is null or blank.
     public List<Equipment> getEquipmentByName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name cannot be null or blank");
@@ -107,28 +134,44 @@ public class EquipmentService {
 
     /// Permanent Removal of Equipment
     ///
+    /// Implementation note: remember to call [UserService#removeFavoriteFromAllUsers(UUID, User)] when using this method.
+    ///
     /// @param id UUID of Equipment to Remove
-    /// @implNote Remember to call Method in [UserService#removeFavoriteFromAllUsers(UUID, User)] when using this method.
     public void removeEquipment(UUID id) {
         repository.removeEquipment(id);
     }
 
     /// Marks the specified equipment as under maintenance (e.g. for inspection, repair, or cleaning).
+    ///
+    /// @param id Unique identifier of the target equipment.
+    /// @throws IllegalArgumentException if id is null.
+    /// @throws IllegalStateException    if the equipment is retired.
     public void markUnderMaintenance(UUID id) {
         updateStatus(id, EquipmentStatus.MAINTENANCE);
     }
 
     /// Restores the specified equipment to available status, allowing it to be booked again.
+    ///
+    /// @param id Unique identifier of the target equipment.
+    /// @throws IllegalArgumentException if id is null.
+    /// @throws IllegalStateException    if the equipment is retired.
     public void markAsAvailable(UUID id) {
         updateStatus(id, EquipmentStatus.AVAILABLE);
     }
 
     /// Marks the specified equipment as booked.
+    ///
+    /// @param id Unique identifier of the target equipment.
+    /// @throws IllegalArgumentException if id is null.
+    /// @throws IllegalStateException    if the equipment is not currently `AVAILABLE`.
     public void markAsBooked(UUID id) {
         updateStatus(id, EquipmentStatus.BOOKED);
     }
 
     /// Permanently retires the specified equipment from service.
+    ///
+    /// @param id Unique identifier of the target equipment.
+    /// @throws IllegalArgumentException if id is null.
     public void retireEquipment(UUID id) {
         updateStatus(id, EquipmentStatus.RETIRED);
     }
@@ -161,6 +204,11 @@ public class EquipmentService {
         repository.saveEquipment(equipment);
     }
 
+    /// Finds equipment whose category ID contains the given text (case-insensitive).
+    ///
+    /// @param categoryString Partial or full category ID to search for (e.g. `"SPORT"`).
+    /// @return List of matching equipment; empty if nothing matches.
+    /// @throws IllegalArgumentException if categoryString is null or blank.
     public List<Equipment> getEquipmentByCategory(String categoryString) {
         if (categoryString == null || categoryString.isBlank()) {
             throw new IllegalArgumentException("Category string cannot be null or blank");
@@ -171,6 +219,14 @@ public class EquipmentService {
                 .toList();
     }
 
+    /// Returns all equipment matching an arbitrary predicate.
+    ///
+    /// Intended as a general-purpose building block for composed filters,
+    /// see [#searchEquipmentWithSeveralFilters(String, String)].
+    ///
+    /// @param filter Predicate each piece of equipment must satisfy.
+    /// @return List of equipment accepted by the filter; empty if none match.
+    /// @throws NullPointerException if filter is null.
     public List<Equipment> searchEquipment(Predicate<Equipment> filter) {
         Objects.requireNonNull(filter, "Filter cannot be null");
 
@@ -179,6 +235,14 @@ public class EquipmentService {
                 .toList();
     }
 
+    /// Searches equipment by name and category at the same time.
+    ///
+    /// Both criteria are case-insensitive `contains` matches and are combined with AND.
+    /// A null or blank argument disables that criterion, so passing both as null returns everything.
+    ///
+    /// @param nameString     Partial name to match, or null/blank to ignore.
+    /// @param categoryString Partial category ID to match, or null/blank to ignore.
+    /// @return List of equipment satisfying all active criteria.
     public List<Equipment> searchEquipmentWithSeveralFilters(String nameString, String categoryString) {
         Predicate<Equipment> nameFilter =
                 equipment -> nameString == null
@@ -195,25 +259,43 @@ public class EquipmentService {
         return searchEquipment(nameFilter.and(categoryFilter));
     }
 
+    /// Returns a new, mutable list of all equipment sorted with the given comparator.
+    ///
+    /// @param comparator Ordering to apply.
+    /// @return Sorted copy of all equipment.
     private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
         List<Equipment> eq = new ArrayList<>(repository.getAll());
         eq.sort(comparator);
         return eq;
     }
 
+    /// Returns all equipment sorted alphabetically by name.
+    ///
+    /// @return Sorted list of equipment.
     public List<Equipment> getEquipmentSortedByName() {
         return getSortedEquipment(Comparator.comparing(Equipment::getName));
     }
 
+    /// Returns all equipment sorted alphabetically by category ID.
+    ///
+    /// @return Sorted list of equipment.
     public List<Equipment> getEquipmentSortedByCategory() {
         return getSortedEquipment(Comparator.comparing(Equipment::getCategory));
     }
 
+    /// Returns all equipment sorted by category ID, then by name within each category.
+    ///
+    /// @return Sorted list of equipment.
     public List<Equipment> getEquipmentSortedByCategoryAndName() {
         return getSortedEquipment(Comparator.comparing(Equipment::getCategory).thenComparing(Equipment::getName));
 
     }
 
+    /// Returns all equipment sorted alphabetically by manufacturer.
+    ///
+    /// Equipment with the placeholder manufacturer `"Unknown"` is placed last.
+    ///
+    /// @return Sorted list of equipment.
     public List<Equipment> getEquipmentSortedByManufacturer() {
         return getSortedEquipment(Comparator.comparing(
                 (Equipment e) -> e.getManufacturer().equals("Unknown")

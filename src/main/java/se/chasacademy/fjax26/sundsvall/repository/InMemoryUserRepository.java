@@ -7,9 +7,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/// [UserRepository] backed by an in-memory `HashMap` keyed by user ID. Not thread-safe; data is lost when the JVM exits.
 public class InMemoryUserRepository implements UserRepository {
     private final Map<UUID, User> users = new HashMap<>();
 
+    /// Returns the user with the given ID, or `null` if the map has no such key.
+    ///
+    /// @param id User ID.
+    /// @return The matching user, or `null`.
     public User getUserById(UUID id) {
         return users.get(id);
     }
@@ -19,6 +24,14 @@ public class InMemoryUserRepository implements UserRepository {
         return List.copyOf(users.values());
     }
 
+    @Override
+    public void removeUser(UUID id) {
+        users.remove(id);
+    }
+
+    /// Inserts or replaces the user under its own ID (upsert).
+    ///
+    /// @param user User to store.
     public void saveUser(User user) {
         users.put(user.getId(), user);
     }

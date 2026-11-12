@@ -5,9 +5,13 @@ import se.chasacademy.fjax26.sundsvall.model.Category;
 
 import java.util.*;
 
+/// [CategoryRepository] backed by an in-memory `HashMap` keyed by category ID. Not thread-safe.
+///
+/// A fixed set of demo categories is seeded in the constructor, see [#seedInitialCategories()].
 public class InMemoryCategoryRepository implements CategoryRepository {
     private final Map<String, Category> categories;
 
+    /// Creates an empty repository and immediately seeds it with the initial demo categories.
     public InMemoryCategoryRepository() {
         this.categories = new HashMap<>();
 
@@ -43,7 +47,6 @@ public class InMemoryCategoryRepository implements CategoryRepository {
     /// This is a temporary method; save of initial categories. It has more to do with showing how they are structured and made.
     /// Size in SHOES take in Integer, while Size in SPORT takes String, this is because size in sport can be XL, 1, 5, 40, etc.
     /// String for flexibility there.
-
     private void seedInitialCategories() {
         UUID user = UUID.randomUUID();
 

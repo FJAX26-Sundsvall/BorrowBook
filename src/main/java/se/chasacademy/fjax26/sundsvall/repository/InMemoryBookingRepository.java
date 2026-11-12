@@ -4,12 +4,16 @@ import se.chasacademy.fjax26.sundsvall.model.Booking;
 
 import java.util.*;
 
+/// [BookingRepository] backed by an in-memory `HashMap` keyed by booking ID. Not thread-safe; data is lost when the JVM exits.
 public class InMemoryBookingRepository implements BookingRepository {
     private final Map<UUID, Booking> bookings = new HashMap<>();
 
 
-    ///// Map.put() returns null for a new entry and the previous value when updating.
-    /// // We return the saved booking so BookingService always receives the correct object.
+    /// Stores the booking, replacing any previous version with the same ID.
+    ///
+    /// `Map.put()` returns `null` for a new entry and the previous value when updating,
+    /// so the saved booking itself is returned to make sure [se.chasacademy.fjax26.sundsvall.service.BookingService]
+    /// always receives the correct object.
     @Override
     public Booking save(Booking booking) {
         bookings.put(booking.id(), booking);

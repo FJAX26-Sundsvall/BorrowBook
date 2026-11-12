@@ -7,8 +7,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/// Formats equipment usage statistics as plain text for console output.
 public class EquipmentStatisticsPrinter {
 
+    /// Renders one line per piece of equipment, most borrowed first.
+    ///
+    /// Each line has the form `<name> - <count> loans` followed by a newline.
+    /// Equipment missing from `usageCounts` is shown with a count of 0.
+    ///
+    /// @param equipment   Equipment to include.
+    /// @param usageCounts Map from equipment ID to number of loans.
+    /// @return Multi-line string; empty if the equipment list is empty.
     public String formatStatistics(
             List<Equipment> equipment,
             Map<UUID, Long> usageCounts) {

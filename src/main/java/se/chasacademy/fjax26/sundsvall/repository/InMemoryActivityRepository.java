@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall.repository;
 import se.chasacademy.fjax26.sundsvall.model.Activity;
 import java.util.*;
 
+/// [ActivityRepository] backed by an in-memory `ArrayList`. Not thread-safe; data is lost when the JVM exits.
 public class InMemoryActivityRepository implements ActivityRepository {
 
     private final List<Activity> activities = new ArrayList<>();
