@@ -91,7 +91,7 @@ public class EquipmentService {
             throw new IllegalArgumentException("ID cannot be null");
         }
 
-        return repository.findById(id);
+        return repository.findById(id).orElseThrow();
     }
 
     public List<Equipment> getEquipmentByName(String name) {
