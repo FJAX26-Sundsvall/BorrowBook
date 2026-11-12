@@ -1,13 +1,13 @@
 package se.chasacademy.fjax26.sundsvall;
 
 
-import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
 import java.time.Clock;
 import java.time.ZoneId;
-import java.util.List;
+
+import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.dateFormatter;
 
 public class Main {
 
@@ -40,17 +40,18 @@ public class Main {
 
         demoItems.demoItems();
 
-        bookingService.checkOverdueBookings().stream()
-                .forEach(booking -> {
+        bookingService.checkOverdueBookings().forEach(booking -> {
 
-                    StringBuilder sb = new StringBuilder();
-                    sb.append("OVERDUE: ");
-                    sb.append(equipmentService.getEquipmentById(booking.itemId()).getName() + ", ");
-                    sb.append(userService.getUserById(booking.customerId()).getName() + ", ");
-                    sb.append(booking.bookingDate() + ", ")
+            //Just for demoOutput
+            String overDueString = "OVERDUE: " +
+                    equipmentService.getEquipmentById(booking.itemId()).getName() + ", " +
+                    userService.getUserById(booking.customerId()).getName() + ", " +
+                    dateFormatter.format(booking.bookingDate()) + ", " +
+                    dateFormatter.format(booking.dueDate()) + ", " +
+                    booking.status();
+            IO.println(overDueString);
 
-                });
-
+        });
 
 
         PrintOutAllThroughServicesFromRepositories.printOutAll(
