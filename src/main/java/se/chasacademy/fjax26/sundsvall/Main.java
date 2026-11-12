@@ -5,7 +5,6 @@ import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
 import java.time.Clock;
-import java.time.ZoneId;
 
 import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.dateFormatter;
 
@@ -28,7 +27,7 @@ public class Main {
         UserService userService = new UserService(userRepository, equipmentService);
 
         bookingService.addListener(event ->
-                IO.println(event.loggedAtTime().atZone(ZoneId.systemDefault()) + " - " + event.type() + ": "
+                IO.println(dateFormatter.format(event.loggedAtTime()) + " - " + event.type() + ": "
                         + userService.getUserById(event.customerId()).getName() + " – " + event.itemName()));
 
 

@@ -54,11 +54,12 @@ public class BookingService {
 
     public List<Booking> checkOverdueBookings() {
         Instant now = clock.instant();
+        LocalDateTime localNow = LocalDateTime.ofInstant(
+                now,
+                ZoneId.systemDefault());
 
         List<Booking> overdueDate = repository.findAllActive().stream()
-                .filter(booking -> booking.dueDate().isBefore(LocalDateTime.ofInstant(
-                        clock.instant(),
-                        ZoneId.systemDefault())))
+                .filter(booking -> booking.dueDate().isBefore(localNow))
                 .filter(booking -> overdueDateBookings.add(booking.id()))
                 .toList();
 
