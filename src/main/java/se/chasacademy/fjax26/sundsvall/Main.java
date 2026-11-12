@@ -21,7 +21,6 @@ public class Main {
         BookingRepository bookingRepository = new InMemoryBookingRepository();
         ActivityService activityService = new ActivityService(activityRepository);
 
-        EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository);
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
         BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService, clock);
         UserService userService = new UserService(userRepository, equipmentService);

@@ -14,6 +14,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Collectors;
 
 public class BookingService {
 
@@ -80,13 +81,13 @@ public class BookingService {
 
         return List.of(
                 new BookingRule(
-                        (equipment, _) -> equipment.isAvailable(),
-                        (equipment, _) -> equipment.getName() + " is not available for booking"
+                        (equipment, user) -> equipment.isAvailable(),
+                        (equipment, user) -> equipment.getName() + " is not available for booking"
                 ),
                 new BookingRule(
-                        (_, user) -> repository.countActiveBookingsByCustomerId(user.getId())
+                        (equipment, user) -> repository.countActiveBookingsByCustomerId(user.getId())
                                 < user.getRole().getMaxActiveBookings(),
-                        (_, user) -> user.getRole() + "s can only have "
+                        (equipment, user) -> user.getRole() + "s can only have "
                                 + user.getRole().getMaxActiveBookings() + " active bookings"
                 )
         );
@@ -242,4 +243,5 @@ public class BookingService {
                 .sorted(Comparator.comparing(Booking::bookingDate).reversed())
                 .toList();
     }
+
 }
