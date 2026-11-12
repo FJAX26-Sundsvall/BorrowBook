@@ -4,14 +4,11 @@ package se.chasacademy.fjax26.sundsvall;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
-import java.time.Clock;
-
 import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.DATE_FORMATTER;
 
 public class Main {
 
     static void main() {
-        Clock clock = Clock.systemUTC();
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
         UserRepository userRepository = new InMemoryUserRepository();
@@ -23,7 +20,7 @@ public class Main {
 
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
         EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
-        BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService, clock);
+        BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService);
         UserService userService = new UserService(userRepository, equipmentService);
 
         bookingService.addListener(event ->

@@ -27,6 +27,10 @@ public class BookingService {
     private final List<BookingEventListener> listeners = new CopyOnWriteArrayList<>();
     private final Set<UUID> overdueDateBookings;
 
+    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService){
+        this(repository, activityService, equipmentService, Clock.systemUTC());
+    }
+
     public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, Clock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.activityService = Objects.requireNonNull(activityService);
