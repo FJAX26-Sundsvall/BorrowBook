@@ -6,7 +6,7 @@ import se.chasacademy.fjax26.sundsvall.service.*;
 
 import java.time.Clock;
 
-import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.dateFormatter;
+import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.DATE_FORMATTER;
 
 public class Main {
 
@@ -27,7 +27,7 @@ public class Main {
         UserService userService = new UserService(userRepository, equipmentService);
 
         bookingService.addListener(event ->
-                IO.println(dateFormatter.format(event.loggedAtTime()) + " - " + event.type() + ": "
+                IO.println(DATE_FORMATTER.format(event.loggedAtTime()) + " - " + event.type() + ": "
                         + userService.getUserById(event.customerId()).getName() + " – " + event.itemName()));
 
 
@@ -45,8 +45,8 @@ public class Main {
             String overDueString = "OVERDUE: " +
                     equipmentService.getEquipmentById(booking.itemId()).getName() + ", " +
                     userService.getUserById(booking.customerId()).getName() + ", " +
-                    dateFormatter.format(booking.bookingDate()) + ", " +
-                    dateFormatter.format(booking.dueDate()) + ", " +
+                    DATE_FORMATTER.format(booking.bookingDate()) + ", " +
+                    DATE_FORMATTER.format(booking.dueDate()) + ", " +
                     booking.status();
             IO.println(overDueString);
 

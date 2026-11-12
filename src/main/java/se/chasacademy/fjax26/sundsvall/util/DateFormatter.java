@@ -7,7 +7,7 @@ public class DateFormatter {
 
     private DateFormatter() {}
 
-    public static final DateTimeFormatter dateFormatter = DateTimeFormatter
+    public static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter
             .ofPattern("yyyy-MM-dd HH:mm:ss")
             .withZone(ZoneId.systemDefault());
 }
