@@ -46,6 +46,7 @@ public class AbstractJsonRepository<T, ID> {
 
             if (Files.notExists(filePath)) {
                 Files.createFile(filePath);
+                saveToFile();
                 return;
             }
 
