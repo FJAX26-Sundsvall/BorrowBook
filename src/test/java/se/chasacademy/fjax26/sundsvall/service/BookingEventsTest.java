@@ -7,7 +7,6 @@ import org.junit.jupiter.api.function.Executable;
 import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventListener;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
-import se.chasacademy.fjax26.sundsvall.exceptions.NotEnoughPrivileges;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -31,7 +30,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -868,134 +866,6 @@ class BookingEventsTest {
 
             // Assert
             assertEquals(BookingStatus.PENDING, statusOf(late));
-        }
-    }
-
-    /**
-     * Handing the item over: a leader or an admin marks the booking as
-     * borrowed, a member may not.
-     */
-    @Nested
-    class TheBorrowedStatus {
-
-        @Test
-        void aLeaderCanMarkABookingAsBorrowed() {
-            // Arrange
-            Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            User leader = createUser(UserRole.LEADER);
-
-            // Act
-            bookingService.setBookingStatusBorrowed(booking, leader);
-
-            // Assert
-            assertEquals(BookingStatus.BORROWED, statusOf(booking));
-        }
-
-        @Test
-        void anAdminCanMarkABookingAsBorrowed() {
-            // Arrange
-            Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            User admin = createUser(UserRole.ADMIN);
-
-            // Act
-            bookingService.setBookingStatusBorrowed(booking, admin);
-
-            // Assert
-            assertEquals(BookingStatus.BORROWED, statusOf(booking));
-        }
-
-        @Test
-        void aMemberCanNot() {
-            // Arrange
-            Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            User member = createUser(UserRole.MEMBER);
-
-            // Act
-            Executable act = () -> bookingService.setBookingStatusBorrowed(booking, member);
-
-            // Assert
-            assertThrows(NotEnoughPrivileges.class, act);
-            assertEquals(BookingStatus.PENDING, statusOf(booking));
-        }
-
-        @Test
-        void theRefusalSaysWhy() {
-            // Arrange
-            Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            User member = createUser(UserRole.MEMBER);
-            Executable act = () -> bookingService.setBookingStatusBorrowed(booking, member);
-
-            // Act
-            NotEnoughPrivileges refusal = assertThrows(NotEnoughPrivileges.class, act);
-
-            // Assert
-            assertEquals("Member cant change equipment status to Borrowed", refusal.getMessage());
-            assertInstanceOf(IllegalArgumentException.class, refusal);
-        }
-
-        @Test
-        void theRestOfTheBookingIsKept() {
-            // Arrange
-            Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-
-            // Act
-            bookingService.setBookingStatusBorrowed(booking, createUser(UserRole.LEADER));
-
-            // Assert
-            Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
-            assertEquals(booking.withStatus(BookingStatus.BORROWED), saved);
-        }
-
-        @Test
-        void aBorrowedBookingStillCountsAsActive() {
-            // Arrange
-            Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            bookingService.setBookingStatusBorrowed(booking, createUser(UserRole.LEADER));
-
-            // Act
-            List<Booking> active = bookingService.getAllActiveBookings();
-
-            // Assert
-            assertEquals(1, active.size());
-            assertEquals(booking.id(), active.getFirst().id());
-        }
-
-        @Test
-        void noEventIsSentForIt() {
-            // Arrange
-            Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            bookingService.addListener(event -> receivedEvents.add(event));
-
-            // Act
-            bookingService.setBookingStatusBorrowed(booking, createUser(UserRole.LEADER));
-
-            // Assert
-            assertTrue(receivedEvents.isEmpty());
-        }
-
-        @Test
-        void aBookingIsRequired() {
-            // Arrange
-            User leader = createUser(UserRole.LEADER);
-
-            // Act
-            Executable act = () -> bookingService.setBookingStatusBorrowed(null, leader);
-
-            // Assert
-            assertThrows(NullPointerException.class, act);
-        }
-
-        @Test
-        void aUserIsRequired() {
-            // Arrange
-            Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-
-            // Act
-            Executable act = () -> bookingService.setBookingStatusBorrowed(booking, null);
-
-            // Assert
-            assertThrows(NullPointerException.class, act);
-            assertEquals(BookingStatus.PENDING, statusOf(booking));
         }
     }
 

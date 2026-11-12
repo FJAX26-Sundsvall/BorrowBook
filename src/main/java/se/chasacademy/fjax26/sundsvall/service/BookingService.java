@@ -3,7 +3,9 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventListener;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
-import se.chasacademy.fjax26.sundsvall.exceptions.NotEnoughPrivileges;
+import se.chasacademy.fjax26.sundsvall.exceptions.BookingHasWrongStateBeforeBorrowedException;
+import se.chasacademy.fjax26.sundsvall.exceptions.BookingNotFoundException;
+import se.chasacademy.fjax26.sundsvall.exceptions.NotEnoughPrivilegesException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
@@ -14,7 +16,6 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.stream.Collectors;
 
 public class BookingService {
 
@@ -139,12 +140,12 @@ public class BookingService {
     ///
     /// @param bookingId unique identifier of the booking to cancel
     /// @return the updated booking instance with status CANCELED
-    /// @throws IllegalArgumentException if no booking matches the given ID
+    /// @throws BookingNotFoundException if no booking matches the given ID
     /// @throws IllegalStateException    if attempting to cancel an already returned booking
 
     public Booking cancelBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
         if (booking.status() == BookingStatus.RETURNED) {
             throw new IllegalStateException("Cannot cancel an already returned order");
         }
@@ -174,7 +175,7 @@ public class BookingService {
 
     public Booking returnBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
 
@@ -201,10 +202,18 @@ public class BookingService {
     public void setBookingStatusBorrowed(Booking booking, User user) {
         Objects.requireNonNull(booking);
         Objects.requireNonNull(user);
+
+        Booking currentBooking = repository.findById(booking.id()).orElseThrow(
+                () -> new BookingNotFoundException(booking.id())
+        );
+
+        if (currentBooking.status() != BookingStatus.PENDING) {
+            throw new BookingHasWrongStateBeforeBorrowedException();
+        }
         if (user.getRole() == UserRole.LEADER || user.getRole() == UserRole.ADMIN) {
-            repository.save(booking.withStatus(BookingStatus.BORROWED));
+            repository.save(currentBooking.withStatus(BookingStatus.BORROWED));
         } else {
-            throw new NotEnoughPrivileges("Member cant change equipment status to Borrowed");
+            throw new NotEnoughPrivilegesException("Member cant change booking status to Borrowed");
         }
     }
 
@@ -215,7 +224,7 @@ public class BookingService {
 
     public String getBookingDescription(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         return String.format("Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
                 booking.id(), booking.bookingDate().truncatedTo(ChronoUnit.MINUTES), booking.dueDate().truncatedTo(ChronoUnit.MINUTES), booking.status());
