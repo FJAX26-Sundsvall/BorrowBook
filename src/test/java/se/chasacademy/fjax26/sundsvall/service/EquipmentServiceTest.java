@@ -12,6 +12,7 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -34,7 +35,7 @@ public class EquipmentServiceTest {
         assertNotNull(actual.getId());
         assertEquals("Fotboll", actual.getName());
         assertEquals("SPORT", actual.getCategory());
-        assertEquals(actual, repository.findById(actual.getId()));
+        assertEquals(actual, repository.findById(actual.getId()).get());
     }
 
     @Test
@@ -91,7 +92,7 @@ public class EquipmentServiceTest {
         equipmentService.removeEquipment(expectedRemoved.getId());
 
         // Assert
-        assertNull(equipmentService.getEquipmentById(expectedRemoved.getId()));
+        assertThrows(NoSuchElementException.class, () -> equipmentService.getEquipmentById(expectedRemoved.getId()));
         assertNotNull(equipmentService.getEquipmentById(expectedRemaining.getId()));
     }
 
