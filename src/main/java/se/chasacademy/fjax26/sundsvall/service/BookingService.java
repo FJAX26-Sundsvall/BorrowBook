@@ -5,10 +5,7 @@ import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 public class BookingService {
 
@@ -128,11 +125,15 @@ public class BookingService {
     }
 
     public String getBookingDescription(UUID bookingId) {
-        Booking booking = repository.findById(bookingId)
+        return repository.findById(bookingId)
+                .map(booking -> String.format(
+                        "Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
+                        booking.id(),
+                        booking.bookingDate().truncatedTo(ChronoUnit.MINUTES),
+                        booking.dueDate().truncatedTo(ChronoUnit.MINUTES),
+                        booking.status()
+                ))
                 .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
-
-        return String.format("Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
-                booking.id(), booking.bookingDate().truncatedTo(ChronoUnit.MINUTES), booking.dueDate().truncatedTo(ChronoUnit.MINUTES), booking.status());
     }
 
     public List<Booking> getAllActiveBookings() {
@@ -156,5 +157,13 @@ public class BookingService {
                 .filter(b -> !b.status().isActive())
                 .sorted(Comparator.comparing(Booking::bookingDate).reversed())
                 .toList();
+    }
+
+    public Optional<Booking> findActiveBookingById(UUID id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Booking ID cannot be null");
+        }
+
+        return repository.findActiveById(id);
     }
 }

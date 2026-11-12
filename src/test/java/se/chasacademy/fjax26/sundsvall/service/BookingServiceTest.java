@@ -825,4 +825,55 @@ class BookingServiceTest {
         // Assert
         assertEquals(2, result.size());
     }
+
+    @Test
+    void shouldReturnActiveBookingWhenIdExists() {
+        // Arrange
+        Equipment equipment = createEquipment();
+        User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
+        Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
+        // Act
+        Optional<Booking> result = bookingService.findActiveBookingById(bengtsBooking.id());
+        // Assert
+        assertTrue(result.isPresent());
+        assertEquals(bengtsBooking, result.get());
+    }
+
+    @Test
+    void shouldReturnEmptyOptionalWhenBookingDoesNotExist() {
+        // Arrange
+        UUID bookingId = UUID.randomUUID();
+        // Act
+        Optional<Booking> result = bookingService.findActiveBookingById(bookingId);
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void shouldReturnEmptyOptionalWhenBookingIsNotActive() {
+        // Arrange
+        Booking booking = new Booking(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                bookingDate(),
+                dueDate()
+        );
+
+        Booking returnedBooking = booking.withStatus(BookingStatus.RETURNED);
+        bookingRepository.save(returnedBooking);
+        // Act
+        Optional<Booking> result = bookingService.findActiveBookingById(returnedBooking.id());
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenBookingIdIsNull() {
+        // Arrange
+
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> bookingService.findActiveBookingById(null));
+    }
 }

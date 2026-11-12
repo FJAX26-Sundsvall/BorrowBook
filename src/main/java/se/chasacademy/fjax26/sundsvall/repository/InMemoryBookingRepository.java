@@ -63,4 +63,10 @@ public class InMemoryBookingRepository implements BookingRepository {
                 .toList();
     }
 
+    @Override
+    public Optional<Booking> findActiveById(UUID id) {
+        return findById(id)
+                .filter(booking -> booking.status().isActive());
+    }
+
 }
