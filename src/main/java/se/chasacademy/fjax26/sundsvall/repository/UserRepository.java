@@ -17,5 +17,4 @@ public interface UserRepository {
 
     User getUserById(UUID id);
 
-    void removeUser(UUID id);
 }

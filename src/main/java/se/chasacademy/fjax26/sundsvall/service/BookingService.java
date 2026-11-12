@@ -1,26 +1,85 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventListener;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
+import se.chasacademy.fjax26.sundsvall.exceptions.BookingHasWrongStateBeforeBorrowedException;
+import se.chasacademy.fjax26.sundsvall.exceptions.BookingNotFoundException;
+import se.chasacademy.fjax26.sundsvall.exceptions.NotEnoughPrivilegesException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.stream.Collectors;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class BookingService {
 
     private final BookingRepository repository;
     private final ActivityService activityService;
     private final EquipmentService equipmentService;
+    private final Clock clock;
     private final List<BookingRule> bookingRules;
+    private final List<BookingEventListener> listeners = new CopyOnWriteArrayList<>();
+    private final Set<UUID> overdueDateBookings;
 
-    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService) {
+    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService){
+        this(repository, activityService, equipmentService, Clock.systemUTC());
+    }
+
+    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, Clock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.activityService = Objects.requireNonNull(activityService);
         this.equipmentService = equipmentService;
         this.bookingRules = createBookingRules();
+        this.clock = Objects.requireNonNull(clock);
+        this.overdueDateBookings = new HashSet<>();
+    }
 
+    public void addListener(BookingEventListener listener) {
+        if (listener != null) {
+            listeners.add(listener);
+        }
+    }
+
+    public void removeListener(BookingEventListener listener) {
+        if (listener != null) {
+            listeners.removeIf(i -> i == listener);
+        }
+    }
+
+    private void notifyListeners(BookingEvent event) {
+        for (BookingEventListener listener : listeners) {
+            listener.onBookingEvent(event);
+        }
+    }
+
+    public List<Booking> checkOverdueBookings() {
+        Instant now = clock.instant();
+        LocalDateTime localNow = LocalDateTime.ofInstant(
+                now,
+                ZoneId.systemDefault());
+
+        List<Booking> overdueDate = repository.findAllActive().stream()
+                .filter(booking -> booking.dueDate().isBefore(localNow))
+                .filter(booking -> overdueDateBookings.add(booking.id()))
+                .toList();
+
+        for (Booking booking : overdueDate) {
+            notifyListeners(new BookingEvent(
+                    BookingEventType.OVERDUE,
+                    booking.id(),
+                    booking.itemId(),
+                    booking.customerId(),
+                    equipmentService.getEquipmentById(booking.itemId()).getName(),
+                    now));
+        }
+
+        return overdueDate;
     }
 
     private List<BookingRule> createBookingRules() {
@@ -59,6 +118,11 @@ public class BookingService {
                 "A booking was created: " + savedBooking.id()
         );
 
+        notifyListeners(new BookingEvent(
+                BookingEventType.CREATED, savedBooking.id(),
+                savedBooking.itemId(), savedBooking.customerId(),
+                equipment.getName(), clock.instant()));
+
 
         return savedBooking;
     }
@@ -80,12 +144,12 @@ public class BookingService {
     ///
     /// @param bookingId unique identifier of the booking to cancel
     /// @return the updated booking instance with status CANCELED
-    /// @throws IllegalArgumentException if no booking matches the given ID
+    /// @throws BookingNotFoundException if no booking matches the given ID
     /// @throws IllegalStateException    if attempting to cancel an already returned booking
 
     public Booking cancelBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
         if (booking.status() == BookingStatus.RETURNED) {
             throw new IllegalStateException("Cannot cancel an already returned order");
         }
@@ -101,12 +165,21 @@ public class BookingService {
                 "A booking was canceled: " + savedBooking.id()
         );
 
+        notifyListeners(new BookingEvent(
+                BookingEventType.CANCELLED,
+                savedBooking.id(),
+                booking.itemId(),
+                booking.customerId(),
+                equipmentService.getEquipmentById(booking.itemId()).getName(),
+                clock.instant()
+        ));
+
         return savedBooking;
     }
 
     public Booking returnBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
 
@@ -118,8 +191,36 @@ public class BookingService {
                 "A booking was returned: " + savedBooking.id()
         );
 
+        notifyListeners(new BookingEvent(
+                BookingEventType.RETURNED,
+                savedBooking.id(),
+                booking.itemId(),
+                booking.customerId(),
+                equipmentService.getEquipmentById(booking.itemId()).getName(),
+                clock.instant()
+        ));
+
         return savedBooking;
     }
+
+    public void setBookingStatusBorrowed(Booking booking, User user) {
+        Objects.requireNonNull(booking);
+        Objects.requireNonNull(user);
+
+        Booking currentBooking = repository.findById(booking.id()).orElseThrow(
+                () -> new BookingNotFoundException(booking.id())
+        );
+
+        if (currentBooking.status() != BookingStatus.PENDING) {
+            throw new BookingHasWrongStateBeforeBorrowedException();
+        }
+        if (user.getRole() == UserRole.LEADER || user.getRole() == UserRole.ADMIN) {
+            repository.save(currentBooking.withStatus(BookingStatus.BORROWED));
+        } else {
+            throw new NotEnoughPrivilegesException("Member cant change booking status to Borrowed");
+        }
+    }
+
 
     public List<Booking> getAll() {
         return repository.findAll().stream().toList();
@@ -127,7 +228,7 @@ public class BookingService {
 
     public String getBookingDescription(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new IllegalArgumentException("Could not find booking with ID: " + bookingId));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         return String.format("Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
                 booking.id(), booking.bookingDate().truncatedTo(ChronoUnit.MINUTES), booking.dueDate().truncatedTo(ChronoUnit.MINUTES), booking.status());
