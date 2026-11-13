@@ -93,16 +93,13 @@ class EquipmentTest {
     }
 
     @Test
-    void getDescriptionShouldReturnErrorMessageWhenNoDescription() {
-        //Arrange & Act & Assert
-        assertThrows(NullPointerException.class, () -> new Equipment(
-                UUID.randomUUID(),
-                "Football",
-                null,
-                "BALL",
-                null,
-                null,
-                null
-        ));
+    void shouldRejectNullDescription() {
+        // Arrange
+        UUID id = UUID.randomUUID();
+
+        // Act & Assert
+        assertThrows(NullPointerException.class, () ->
+                new Equipment(id, "Football", null, "BALL", null, null, null)
+        );
     }
 }
