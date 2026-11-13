@@ -33,6 +33,15 @@ public class UserService {
         return List.copyOf(repository.getAll());
     }
 
+    public User getUserById(UUID uuid) {
+        User foundUser = repository.getUserById(uuid);
+        if (foundUser == null) {
+            throw new IllegalArgumentException("Could not find user with ID: " + uuid);
+        }
+
+        return foundUser;
+    }
+
     public List<User> getUsersByName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name cant be null or blank");
@@ -44,10 +53,6 @@ public class UserService {
                 .filter(e -> e.getName().toLowerCase(Locale.ROOT)
                         .contains(name.toLowerCase(Locale.ROOT)))
                 .toList();
-    }
-
-    public void removeUser(UUID id) {
-        repository.removeUser(id);
     }
 
     /// @param user User to get Favorites for

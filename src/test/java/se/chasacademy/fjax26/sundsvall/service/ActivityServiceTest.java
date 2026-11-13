@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
-import java.time.LocalDateTime;
+import java.time.*;
 import java.util.List;
 import java.util.UUID;
 
@@ -46,6 +46,7 @@ class ActivityServiceTest {
     @Test
     void createBookingShouldLogActivity() {
         // Arrange
+        Clock clock = Clock.systemUTC();
         BookingRepository mockBookingRepo = mock(BookingRepository.class);
         EquipmentService mockEquipmentService = mock(EquipmentService.class);
         ActivityService mockActivityService = mock(ActivityService.class);
@@ -53,7 +54,8 @@ class ActivityServiceTest {
         BookingService bookingService = new BookingService(
                 mockBookingRepo,
                 mockActivityService,
-                mockEquipmentService
+                mockEquipmentService,
+                clock
         );
 
         UUID itemId = UUID.randomUUID();

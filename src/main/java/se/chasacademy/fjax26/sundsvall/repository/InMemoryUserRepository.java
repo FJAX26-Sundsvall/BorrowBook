@@ -16,11 +16,6 @@ public class InMemoryUserRepository implements UserRepository {
         return List.copyOf(users.values());
     }
 
-    @Override
-    public void removeUser(UUID id) {
-        users.remove(id);
-    }
-
     public void saveUser(User user) {
         users.put(user.getId(), user);
     }
