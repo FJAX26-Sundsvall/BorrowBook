@@ -5,6 +5,7 @@ import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class JsonBookingRepository extends AbstractJsonRepository<Booking, UUID> implements BookingRepository {
@@ -41,5 +42,11 @@ public class JsonBookingRepository extends AbstractJsonRepository<Booking, UUID>
                 .filter(b -> b.status().isActive())
                 .filter(b -> b.customerId().equals(customerId))
                 .toList();
+    }
+
+    @Override
+    public Optional<Booking> findActiveById(UUID id) {
+        return findById(id)
+                .filter(b -> b.status().isActive());
     }
 }

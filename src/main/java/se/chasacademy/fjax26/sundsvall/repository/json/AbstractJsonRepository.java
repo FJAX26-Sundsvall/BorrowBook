@@ -23,7 +23,7 @@ import java.util.function.Function;
 /// @param <ID> eg., ID of Category or Equipment
 
 
-public class AbstractJsonRepository<T, ID> {
+public abstract class AbstractJsonRepository<T, ID> {
 
     private final Path filePath;
     private final Class<T> saveClass;
