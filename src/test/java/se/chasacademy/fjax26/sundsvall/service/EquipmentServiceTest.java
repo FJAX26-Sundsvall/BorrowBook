@@ -12,7 +12,7 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -35,7 +35,7 @@ public class EquipmentServiceTest {
         assertNotNull(actual.getId());
         assertEquals("Fotboll", actual.getName());
         assertEquals("SPORT", actual.getCategory());
-        assertEquals(actual, repository.findById(actual.getId()).get());
+        assertEquals(actual, repository.findById(actual.getId()).orElseThrow());
     }
 
     @Test
@@ -92,7 +92,7 @@ public class EquipmentServiceTest {
         equipmentService.removeEquipment(expectedRemoved.getId());
 
         // Assert
-        assertThrows(NoSuchElementException.class, () -> equipmentService.getEquipmentById(expectedRemoved.getId()));
+        assertNull(equipmentService.getEquipmentById(expectedRemoved.getId()));
         assertNotNull(equipmentService.getEquipmentById(expectedRemaining.getId()));
     }
 
@@ -901,6 +901,51 @@ public class EquipmentServiceTest {
 
         // Assert
         assertEquals(List.of(football, guitar), result);
+    }
+
+    @Test
+    void shouldReturnEquipmentWhenIdExists() {
+        // Arrange
+        InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+
+        Equipment expected = equipmentService.createEquipment(
+                "Fotboll", "Round", "SPORT", null, null, null
+        );
+
+        // Act
+        Optional<Equipment> result = equipmentService.findEquipmentById(expected.getId());
+
+        // Assert
+        assertTrue(result.isPresent());
+        assertEquals(expected, result.get());
+    }
+
+    @Test
+    void shouldReturnEmptyOptionalWhenEquipmentDoesNotExist() {
+        // Arrange
+        InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+
+        UUID id = UUID.randomUUID();
+        // Act
+        Optional<Equipment> result = equipmentService.findEquipmentById(id);
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEquipmentIdIsNull() {
+        // Arrange
+        InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> equipmentService.findEquipmentById(null));
     }
 
 }

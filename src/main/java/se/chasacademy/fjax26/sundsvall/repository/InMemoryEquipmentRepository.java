@@ -7,6 +7,7 @@ import java.util.*;
 public class InMemoryEquipmentRepository implements EquipmentRepository {
     private final Map<UUID, Equipment> equipment = new HashMap<>();
 
+    @Override
     public Optional<Equipment> findById(UUID id) {
         return Optional.ofNullable(equipment.get(id));
     }

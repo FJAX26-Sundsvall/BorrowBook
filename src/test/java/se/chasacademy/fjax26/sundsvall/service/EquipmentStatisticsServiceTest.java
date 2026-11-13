@@ -8,12 +8,16 @@ import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class EquipmentStatisticsServiceTest {
 
@@ -26,6 +30,7 @@ public class EquipmentStatisticsServiceTest {
     UUID createdBy = UUID.fromString("00000000-0000-0000-0000-000000000001");
     UUID createdBy2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
     UUID createdBy3 = UUID.fromString("00000000-0000-0000-0000-000000000003");
+    Clock clock = Clock.fixed(Instant.now(), ZoneId.systemDefault());
 
     @BeforeEach
     void setup() {
@@ -33,7 +38,7 @@ public class EquipmentStatisticsServiceTest {
         categoryService = new CategoryService(new InMemoryCategoryRepository());
         equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService);
         activityService = new ActivityService(new InMemoryActivityRepository());
-        bookingService = new BookingService(bookingRepository, activityService, equipmentService);
+        bookingService = new BookingService(bookingRepository, activityService, equipmentService, clock);
         statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
         Category sport = new Category("SPORT", "Sport", createdBy, null);
         Category tool = new Category("TOOL", "Tool", createdBy2, null);
@@ -264,7 +269,7 @@ public class EquipmentStatisticsServiceTest {
         // Assert
         assertEquals(3L, bookingsCountByCategory.get("SPORT"));
         assertEquals(1L, bookingsCountByCategory.get("TOOL"));
-        assertEquals(null, bookingsCountByCategory.get("VEHICLE"));
+        assertNull(bookingsCountByCategory.get("VEHICLE"));
     }
 
 }
