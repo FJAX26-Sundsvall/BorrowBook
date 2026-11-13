@@ -27,7 +27,7 @@ public class BookingService {
     private final List<BookingEventListener> listeners = new CopyOnWriteArrayList<>();
     private final Set<UUID> overdueDateBookings;
 
-    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService){
+    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService) {
         this(repository, activityService, equipmentService, Clock.systemUTC());
     }
 
@@ -279,5 +279,17 @@ public class BookingService {
                 .forEach(b -> counts.merge(b.itemId(), 1L, Long::sum));
 
         return counts;
+    }
+
+    public Optional<Equipment> findMostBookedItem(Map<UUID, Long> counts) {
+        return counts.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .flatMap(e -> equipmentService.findEquipmentById(e.getKey()));
+    }
+
+    public Optional<Equipment> findLeastBookedItem(Map<UUID, Long> counts) {
+        return counts.entrySet().stream()
+                .min(Map.Entry.comparingByValue())
+                .flatMap(e -> equipmentService.findEquipmentById(e.getKey()));
     }
 }
