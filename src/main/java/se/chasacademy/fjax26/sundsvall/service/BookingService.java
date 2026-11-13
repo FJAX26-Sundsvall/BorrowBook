@@ -72,7 +72,8 @@ public class BookingService {
         Instant now = clock.instant();
         LocalDateTime localNow = LocalDateTime.ofInstant(
                 now,
-                ZoneId.systemDefault());
+                ZoneId.systemDefault()
+        );
         List<Booking> overdueDate = repository.findAllActive().stream()
                 .filter(booking -> booking.dueDate().isBefore(localNow))
                 .filter(booking -> overdueDateBookings.add(booking.id()))
@@ -85,10 +86,13 @@ public class BookingService {
                     booking.itemId(),
                     booking.customerId(),
                     equipmentService.getEquipmentById(booking.itemId()).getName(),
-                    now));
+                    now
+            ));
         }
 
         return overdueDate;
+    }
+
     /// Builds the list of rules every new booking must pass.
     ///
     /// Current rules:
