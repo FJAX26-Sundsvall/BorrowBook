@@ -17,10 +17,13 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/// Service layer for the booking lifecycle: creating, cancelling and returning [Booking]s, plus queries per user.
+/// Service layer for the booking lifecycle: creating, cancelling, borrowing and returning [Booking]s,
+/// detecting overdue bookings, plus queries per user.
 ///
 /// Every state change also updates the equipment status via [EquipmentService]
 /// and writes an audit entry via [ActivityService]. Business constraints are expressed as [BookingRule]s.
+/// Registered [BookingEventListener]s are notified with a [BookingEvent] on create, cancel, return and overdue.
+/// Time is read from an injectable [Clock] so tests can control "now".
 public class BookingService {
 
     private final BookingRepository repository;
@@ -31,7 +34,7 @@ public class BookingService {
     private final List<BookingEventListener> listeners = new CopyOnWriteArrayList<>();
     private final Set<UUID> overdueDateBookings;
 
-    /// Creates a new service and initializes the booking rules.
+    /// Creates a new service using the system UTC clock. See the four-argument constructor for details.
     ///
     /// @param repository       Storage for bookings.
     /// @param activityService  Receives an audit log entry for every booking event.
@@ -41,6 +44,13 @@ public class BookingService {
         this(repository, activityService, equipmentService, Clock.systemUTC());
     }
 
+    /// Creates a new service with an explicit clock and initializes the booking rules.
+    ///
+    /// @param repository       Storage for bookings.
+    /// @param activityService  Receives an audit log entry for every booking event.
+    /// @param equipmentService Used to flip equipment between `BOOKED` and `AVAILABLE`.
+    /// @param clock            Source of "now" for event timestamps and overdue detection; inject a fixed clock in tests.
+    /// @throws NullPointerException if repository, activityService or clock is null.
     public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, Clock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.activityService = Objects.requireNonNull(activityService);
@@ -50,24 +60,42 @@ public class BookingService {
         this.overdueDateBookings = new HashSet<>();
     }
 
+    /// Registers a listener that will receive every subsequent [BookingEvent].
+    /// A null listener is ignored. Registering the same listener twice makes it fire twice.
+    ///
+    /// @param listener Listener to add.
     public void addListener(BookingEventListener listener) {
         if (listener != null) {
             listeners.add(listener);
         }
     }
 
+    /// Unregisters a listener, matched by identity (`==`). Null or unknown listeners are ignored.
+    ///
+    /// @param listener Listener to remove.
     public void removeListener(BookingEventListener listener) {
         if (listener != null) {
             listeners.removeIf(i -> i == listener);
         }
     }
 
+    /// Delivers an event to all registered listeners, in registration order, on the calling thread.
+    ///
+    /// @param event Event to deliver.
     private void notifyListeners(BookingEvent event) {
         for (BookingEventListener listener : listeners) {
             listener.onBookingEvent(event);
         }
     }
 
+    /// Finds active bookings whose due date has passed and emits an `OVERDUE` event for each one.
+    ///
+    /// "Now" is taken from the service's clock and compared in the system default time zone.
+    /// Each booking is reported at most once per service instance: IDs already reported are remembered
+    /// and skipped on later calls, so the returned list contains only newly detected overdue bookings.
+    ///
+    /// @return Bookings that became overdue since the previous call; empty if none.
+    /// @throws NullPointerException if an overdue booking refers to equipment that no longer exists.
     public List<Booking> checkOverdueBookings() {
         Instant now = clock.instant();
         LocalDateTime localNow = LocalDateTime.ofInstant(
@@ -123,6 +151,7 @@ public class BookingService {
     /// 2. Persist a new `PENDING` booking with a generated ID.
     /// 3. Mark the equipment as `BOOKED`.
     /// 4. Log a `BOOKING_CREATED` activity.
+    /// 5. Notify listeners with a `CREATED` event.
     ///
     /// @param equipment   Equipment to book.
     /// @param user        User making the booking.
@@ -175,6 +204,7 @@ public class BookingService {
     /// 4. Persist the updated instance back to the repository (`Map.put` overwrites the key).
     ///
     /// Returning the updated record directly simplifies consumption for future UI and REST layers.
+    /// Listeners are notified with a `CANCELLED` event.
     ///
     /// @param bookingId unique identifier of the booking to cancel
     /// @return the updated booking instance with status CANCELED
@@ -210,14 +240,15 @@ public class BookingService {
         return savedBooking;
     }
 
-    /// Marks a booking as `RETURNED`, makes the equipment available again and logs a `BOOKING_RETURNED` activity.
+    /// Marks a booking as `RETURNED`, makes the equipment available again, logs a `BOOKING_RETURNED` activity
+    /// and notifies listeners with a `RETURNED` event.
     ///
     /// Unlike [#cancelBooking(UUID)], no check is made on the booking's current status,
     /// so a canceled or already returned booking can be returned again.
     ///
     /// @param bookingId Unique identifier of the booking to return.
     /// @return The updated booking instance with status `RETURNED`.
-    /// @throws IllegalArgumentException if no booking matches the given ID.
+    /// @throws BookingNotFoundException if no booking matches the given ID.
     public Booking returnBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
@@ -244,9 +275,18 @@ public class BookingService {
         return savedBooking;
     }
 
-    /// Returns every booking regardless of status.
+    /// Moves a `PENDING` booking to `BORROWED`, i.e. the equipment has physically been handed out.
     ///
-    /// @return List of all bookings.
+    /// Only a `LEADER` or `ADMIN` may do this. The booking is re-read from the repository so the
+    /// check is made against the stored state, not the instance passed in. The state check runs
+    /// before the privilege check. No activity is logged and no event is emitted.
+    ///
+    /// @param booking Booking to update; only its ID is used.
+    /// @param user    User performing the hand-out; must be `LEADER` or `ADMIN`.
+    /// @throws NullPointerException                       if booking or user is null.
+    /// @throws BookingNotFoundException                   if no stored booking matches the ID.
+    /// @throws BookingHasWrongStateBeforeBorrowedException if the stored booking is not `PENDING`.
+    /// @throws NotEnoughPrivilegesException               if the user is a `MEMBER`.
     public void setBookingStatusBorrowed(Booking booking, User user) {
         Objects.requireNonNull(booking);
         Objects.requireNonNull(user);
@@ -266,6 +306,9 @@ public class BookingService {
     }
 
 
+    /// Returns every booking regardless of status.
+    ///
+    /// @return List of all bookings.
     public List<Booking> getAll() {
         return repository.findAll().stream().toList();
     }
@@ -276,7 +319,7 @@ public class BookingService {
     ///
     /// @param bookingId Unique identifier of the booking.
     /// @return Formatted description string.
-    /// @throws IllegalArgumentException if no booking matches the given ID.
+    /// @throws BookingNotFoundException if no booking matches the given ID.
     public String getBookingDescription(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));

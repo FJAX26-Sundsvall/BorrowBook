@@ -53,6 +53,11 @@ public class UserService {
         return List.copyOf(repository.getAll());
     }
 
+    /// Looks up a user by ID.
+    ///
+    /// @param uuid Unique identifier of the user.
+    /// @return The matching user.
+    /// @throws IllegalArgumentException if no user has the given ID (including when uuid is null).
     public User getUserById(UUID uuid) {
         User foundUser = repository.getUserById(uuid);
         if (foundUser == null) {

@@ -6,7 +6,6 @@ import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
-import java.awt.print.Book;
 import java.time.LocalDateTime;
 import java.util.Map;
 
@@ -41,9 +40,12 @@ public class DemoItems {
 
     /// Populates the services with demo data.
     ///
-    /// Creates nine pieces of equipment (some with `"Unknown"` manufacturer/supplier), puts one Mazda under
-    /// maintenance, creates three users with different roles, runs a series of create-and-return bookings
-    /// to build up usage statistics, and registers a few favorites (including one duplicate that must be ignored).
+    /// Creates ten pieces of equipment (some with `"Unknown"` manufacturer/supplier), puts one Mazda under
+    /// maintenance, creates four users with different roles, and registers a few favorites (including one
+    /// duplicate that must be ignored). Bookings are set up in two ways:
+    /// - One booking for "Mr Sleepy" on `OverDueItem` with a due date a week in the past, moved to `BORROWED`
+    ///   by the admin, so that `BookingService.checkOverdueBookings()` has something to report.
+    /// - A series of create-and-return bookings for "Kalle" to build up usage statistics.
     public void demoItems() {
 
         // Initial categories are seeded in InMemoryCategoryRepository: seedInitialCategories()

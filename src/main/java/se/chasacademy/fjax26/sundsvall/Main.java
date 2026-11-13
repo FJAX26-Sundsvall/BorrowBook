@@ -10,8 +10,10 @@ import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.DATE_FORMATTER;
 /// seeds demo data and prints an overview to the console.
 public class Main {
 
-    /// Builds the object graph (repositories, then services), runs [DemoItems#demoItems()]
-    /// and finally prints everything via [PrintOutAllThroughServicesFromRepositories#printOutAll].
+    /// Builds the object graph (repositories, then services), registers a console listener that prints
+    /// every booking event, runs [DemoItems#demoItems()], prints any overdue bookings found by
+    /// `BookingService.checkOverdueBookings()` and finally prints everything via
+    /// [PrintOutAllThroughServicesFromRepositories#printOutAll].
     static void main() {
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();

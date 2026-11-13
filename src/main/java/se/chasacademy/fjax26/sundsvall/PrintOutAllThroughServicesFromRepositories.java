@@ -16,6 +16,7 @@ import java.util.List;
 /// the `print*` methods only add a header and write to the console.
 public class PrintOutAllThroughServicesFromRepositories {
 
+    /// Prevents instantiation; all members are static.
     private PrintOutAllThroughServicesFromRepositories() {}
 
     /// Prints the full report: a banner followed by the five numbered sections.
