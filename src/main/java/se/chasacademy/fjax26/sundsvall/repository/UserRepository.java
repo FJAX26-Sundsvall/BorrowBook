@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall.repository;
 import se.chasacademy.fjax26.sundsvall.model.User;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /// Storage contract for [User]s, keyed by the user's UUID.
@@ -35,4 +36,6 @@ public interface UserRepository {
     ///
     /// @param id User ID.
     void removeUser(UUID id);
+
+    Optional<User> findUserByEmail(String email);
 }

@@ -68,4 +68,5 @@ public interface BookingRepository {
     default UUID generateRandomId() {
         return UUID.randomUUID();
     }
+    Optional<Booking> findActiveById(UUID id);
 }

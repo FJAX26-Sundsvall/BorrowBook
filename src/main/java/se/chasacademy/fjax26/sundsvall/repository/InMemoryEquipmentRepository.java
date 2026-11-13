@@ -2,10 +2,7 @@ package se.chasacademy.fjax26.sundsvall.repository;
 
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 /// [EquipmentRepository] backed by an in-memory `HashMap` keyed by equipment ID. Not thread-safe; data is lost when the JVM exits.
 public class InMemoryEquipmentRepository implements EquipmentRepository {
@@ -15,8 +12,9 @@ public class InMemoryEquipmentRepository implements EquipmentRepository {
     ///
     /// @param id Equipment ID.
     /// @return The matching equipment, or `null`.
-    public Equipment getEquipmentById(UUID id) {
-        return equipment.get(id);
+    @Override
+    public Optional<Equipment> getEquipmentById(UUID id) {
+        return Optional.ofNullable(equipment.get(id));
     }
 
     @Override

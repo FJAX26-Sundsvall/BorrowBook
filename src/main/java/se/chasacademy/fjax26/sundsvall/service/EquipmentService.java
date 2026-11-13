@@ -108,12 +108,16 @@ public class EquipmentService {
     /// @param id Unique identifier of the equipment.
     /// @return The matching equipment, or `null` if the repository has no entry for the ID.
     /// @throws IllegalArgumentException if id is null.
-    public Equipment getEquipmentById(UUID id) {
+    public Optional<Equipment> findEquipmentById(UUID id) {
         if (id == null) {
             throw new IllegalArgumentException("ID cannot be null");
         }
 
         return repository.getEquipmentById(id);
+    }
+
+    public Equipment getEquipmentById(UUID id) {
+        return findEquipmentById(id).orElse(null);
     }
 
     /// Finds equipment whose name contains the given text (case-insensitive).
@@ -134,9 +138,8 @@ public class EquipmentService {
 
     /// Permanent Removal of Equipment
     ///
-    /// Implementation note: remember to call [UserService#removeFavoriteFromAllUsers(UUID, User)] when using this method.
-    ///
     /// @param id UUID of Equipment to Remove
+    /// @implNote Remember to call Method in [UserService#removeFavoriteFromAllUsers(UUID, User)] when using this method.
     public void removeEquipment(UUID id) {
         repository.removeEquipment(id);
     }

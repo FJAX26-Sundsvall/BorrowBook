@@ -14,8 +14,8 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.*;
 
 /// Service layer for the booking lifecycle: creating, cancelling, borrowing and returning [Booking]s,
 /// detecting overdue bookings, plus queries per user.
@@ -321,11 +321,16 @@ public class BookingService {
     /// @return Formatted description string.
     /// @throws BookingNotFoundException if no booking matches the given ID.
     public String getBookingDescription(UUID bookingId) {
-        Booking booking = repository.findById(bookingId)
+        return repository.findById(bookingId)
+                .map(booking -> String.format(
+                        "Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
+                        booking.id(),
+                        booking.bookingDate().truncatedTo(ChronoUnit.MINUTES),
+                        booking.dueDate().truncatedTo(ChronoUnit.MINUTES),
+                        booking.status()
+                ))
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
-        return String.format("Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
-                booking.id(), booking.bookingDate().truncatedTo(ChronoUnit.MINUTES), booking.dueDate().truncatedTo(ChronoUnit.MINUTES), booking.status());
     }
 
     /// Returns all bookings whose status is active (see [BookingStatus#isActive()]).
@@ -366,4 +371,11 @@ public class BookingService {
                 .toList();
     }
 
+    public Optional<Booking> findActiveBookingById(UUID id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Booking ID cannot be null");
+        }
+
+        return repository.findActiveById(id);
+    }
 }

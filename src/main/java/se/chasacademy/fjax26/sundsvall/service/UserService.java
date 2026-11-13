@@ -5,10 +5,7 @@ import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 /// Service layer for managing [User]s and their equipment favorites.
 ///
@@ -152,5 +149,9 @@ public class UserService {
         getAll().stream()
                 .filter(u -> u.getEquipmentFavorites().contains(uuid))
                 .forEach(u -> u.removeEquipmentFavorite(uuid));
+    }
+
+    public Optional<User> findUserByEmail(String email) {
+        return repository.findUserByEmail(email);
     }
 }

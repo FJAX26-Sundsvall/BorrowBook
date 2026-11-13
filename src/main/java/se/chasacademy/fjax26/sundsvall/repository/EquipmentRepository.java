@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall.repository;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /// Storage contract for [Equipment], keyed by the equipment's UUID.
@@ -24,7 +25,7 @@ public interface EquipmentRepository {
     ///
     /// @param id Equipment ID.
     /// @return The matching equipment, or `null` if none exists.
-    Equipment getEquipmentById(UUID id);
+    Optional<Equipment> getEquipmentById(UUID id);
 
     /// Returns all stored equipment.
     ///
