@@ -269,4 +269,15 @@ public class BookingService {
 
         return repository.findActiveById(id);
     }
+
+    public Map<UUID, Long> countBookingsPerItem() {
+        Map<UUID, Long> counts = new HashMap<>();
+        equipmentService.getAll().forEach(e -> counts.put(e.getId(), 0L));
+
+        repository.findAll().stream()
+                .filter(b -> b.status() != BookingStatus.CANCELED)
+                .forEach(b -> counts.merge(b.itemId(), 1L, Long::sum));
+
+        return counts;
+    }
 }
