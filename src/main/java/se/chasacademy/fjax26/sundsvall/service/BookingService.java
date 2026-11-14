@@ -16,6 +16,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class BookingService {
 
@@ -270,26 +271,29 @@ public class BookingService {
         return repository.findActiveById(id);
     }
 
-    public Map<UUID, Long> countBookingsPerItem() {
-        Map<UUID, Long> counts = new HashMap<>();
-        equipmentService.getAll().forEach(e -> counts.put(e.getId(), 0L));
-
-        repository.findAll().stream()
+    public Map<UUID, Long> countBookingsPerItem(LocalDateTime from, LocalDateTime to) {
+        Objects.requireNonNull(from, "from cannot be null");
+        Objects.requireNonNull(to, "to cannot be null");
+        if (from.isAfter(to)) {
+            throw new IllegalArgumentException("from cannot be after to");
+        }
+        return repository.findAll().stream()
                 .filter(b -> b.status() != BookingStatus.CANCELED)
-                .forEach(b -> counts.merge(b.itemId(), 1L, Long::sum));
-
-        return counts;
+                .filter(b -> b.bookingDate().isBefore(to) && b.dueDate().isAfter(from))
+                .collect(Collectors.groupingBy(Booking::itemId, Collectors.counting()));
     }
 
     public Optional<Equipment> findMostBookedItem(Map<UUID, Long> counts) {
-        return counts.entrySet().stream()
-                .max(Map.Entry.comparingByValue())
-                .flatMap(e -> equipmentService.findEquipmentById(e.getKey()));
+        return equipmentService.getAll().stream()
+                .filter(e -> counts.containsKey(e.getId()))
+                .max(Comparator.comparingLong((Equipment e) -> counts.get(e.getId()))
+                        .thenComparing(Equipment::getName, Comparator.reverseOrder()));
     }
 
-    public Optional<Equipment> findLeastBookedItem(Map<UUID, Long> counts) {
-        return counts.entrySet().stream()
-                .min(Map.Entry.comparingByValue())
-                .flatMap(e -> equipmentService.findEquipmentById(e.getKey()));
+    public List<Equipment> findItemsWithNoBookings(Map<UUID, Long> counts) {
+        return equipmentService.getAll().stream()
+                .filter(e -> !counts.containsKey(e.getId()))
+                .sorted(Comparator.comparing(Equipment::getName))
+                .toList();
     }
 }
