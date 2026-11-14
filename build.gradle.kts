@@ -30,11 +30,8 @@ dependencies {
         isTransitive = false
     }
 
-    // Jackson Databind (kärnan för JSON-mappning)
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.18.2")
-
-    // Stöd för Java 8+ Date & Time (LocalDateTime, etc.)
-    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.2")
+    implementation(libs.jackson.databind)
+    implementation(libs.jackson.jsr310)
 
 }
 
