@@ -8,6 +8,8 @@ import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.repository.json.JsonBookingRepository;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -46,6 +48,68 @@ class JsonBookingRepositoryTest {
                 now.plusDays(2),
                 status
         );
+    }
+
+    @Test
+    @DisplayName("Corrupt JSON file should not crash initialization and should start with empty repository")
+    void testCorruptJsonFileStartsEmptyWithoutCrashing() throws IOException {
+        Files.writeString(jsonFile, "{ this is borkbork borken json [", StandardCharsets.UTF_8);
+
+        JsonBookingRepository corruptRepo = assertDoesNotThrow(() -> new JsonBookingRepository(jsonFile));
+
+        assertTrue(corruptRepo.findAll().isEmpty());
+    }
+
+    @Test
+    @DisplayName("Wrong JSON structure (object instead of array) should recover as empty repository")
+    void testWrongJsonStructureStartsEmptyWithoutCrashing() throws IOException {
+        Files.writeString(jsonFile, "{ \"not\": \"an array\" }", StandardCharsets.UTF_8);
+
+        JsonBookingRepository corruptRepo = assertDoesNotThrow(() -> new JsonBookingRepository(jsonFile));
+
+        assertTrue(corruptRepo.findAll().isEmpty());
+    }
+
+    @Test
+    @DisplayName("Repository initialized from corrupt JSON file should recover and persist on next save")
+    void testCorruptJsonFileRecoversOnSave() throws IOException {
+        Files.writeString(jsonFile, "corrupt content", StandardCharsets.UTF_8);
+
+        JsonBookingRepository repo = new JsonBookingRepository(jsonFile);
+        Booking booking = new Booking(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                LocalDateTime.of(2026, 10, 20, 10, 0),
+                LocalDateTime.of(2026, 10, 22, 10, 0)
+        );
+        repo.save(booking);
+
+        JsonBookingRepository reloadedRepo = new JsonBookingRepository(jsonFile);
+        assertEquals(1, reloadedRepo.findAll().size());
+        assertEquals(booking, reloadedRepo.findById(booking.id()).orElseThrow());
+    }
+
+    @Test
+    @DisplayName("Save and delete should not leave temporary files behind")
+    void testNoTempFilesLeftBehindAfterSaveAndDelete() throws IOException {
+        JsonBookingRepository repo = new JsonBookingRepository(jsonFile);
+        Booking booking = new Booking(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                LocalDateTime.of(2026, 10, 20, 10, 0),
+                LocalDateTime.of(2026, 10, 22, 10, 0)
+        );
+
+        repo.save(booking);
+        repo.deleteById(booking.id());
+
+        try (var files = Files.list(tempDir)) {
+            List<Path> remainingFiles = files.toList();
+            assertEquals(1, remainingFiles.size());
+            assertEquals(jsonFile, remainingFiles.getFirst());
+        }
     }
 
     @Test

@@ -1,8 +1,10 @@
 package se.chasacademy.fjax26.sundsvall.repository.json;
 
 
+import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.CollectionType;
+import se.chasacademy.fjax26.sundsvall.exceptions.StorageException;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -41,7 +43,7 @@ public abstract class AbstractJsonRepository<T, ID> {
                 Files.createDirectories(filePath.getParent());
             }
         } catch (IOException e) {
-        throw new RuntimeException("Failed to initialize storage", e);
+        throw new StorageException("Failed to initialize storage");
         }
 
         if (Files.exists(filePath)) {
@@ -69,7 +71,7 @@ public abstract class AbstractJsonRepository<T, ID> {
                     Files.deleteIfExists(tempFile);
                 } catch (IOException ignore) {}
             }
-            throw new RuntimeException("Failed to write JSON data to: " + filePath, e);
+           throw new StorageException("Failed to write JSON data to: " + filePath);
         }
     }
 
@@ -90,8 +92,11 @@ public abstract class AbstractJsonRepository<T, ID> {
             if (loadedData != null) {
                 loadedData.forEach(d -> data.put(idExtractor.apply(d), d));
             }
+        } catch (JacksonException e) {
+            data.clear();
+            IO.println(String.format("WARNING: Corrupt JSON in %s (%s). Starting with empty repository.", filePath, e.getOriginalMessage()));
         } catch (IOException e) {
-            throw new RuntimeException("Failed to read JSON data from: " + filePath, e);
+            throw new StorageException("Failed to read JSON data from: " + filePath);
         }
     }
 
