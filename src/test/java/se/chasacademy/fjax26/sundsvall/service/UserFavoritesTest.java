@@ -346,7 +346,7 @@ public class UserFavoritesTest {
         kalle.addEquipmentFavorite(footballId);
         karin.addEquipmentFavorite(footballId);
 
-        when(userRepository.getAll()).thenReturn(List.of(admin, kalle, karin));
+        when(userRepository.findAll()).thenReturn(List.of(admin, kalle, karin));
 
         // Act
         userService.removeFavoriteFromAllUsers(footballId, admin);
@@ -373,7 +373,7 @@ public class UserFavoritesTest {
         kalle.addEquipmentFavorite(guitarId);
         karin.addEquipmentFavorite(guitarId);
 
-        when(userRepository.getAll()).thenReturn(List.of(admin, kalle, karin));
+        when(userRepository.findAll()).thenReturn(List.of(admin, kalle, karin));
 
         // Act
         userService.removeFavoriteFromAllUsers(footballId, admin);
@@ -394,7 +394,7 @@ public class UserFavoritesTest {
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         UUID footballId = UUID.randomUUID();
 
-        when(userRepository.getAll()).thenReturn(List.of(admin, kalle));
+        when(userRepository.findAll()).thenReturn(List.of(admin, kalle));
 
         // Act
         Executable act = () -> userService.removeFavoriteFromAllUsers(footballId, admin);
@@ -417,7 +417,7 @@ public class UserFavoritesTest {
 
         kalle.addEquipmentFavorite(footballId);
 
-        when(userRepository.getAll()).thenReturn(List.of(leader, kalle));
+        when(userRepository.findAll()).thenReturn(List.of(leader, kalle));
 
         // Act
         Executable throwAct = () -> userService.removeFavoriteFromAllUsers(footballId, leader);
@@ -439,7 +439,7 @@ public class UserFavoritesTest {
 
         kalle.addEquipmentFavorite(footballId);
 
-        when(userRepository.getAll()).thenReturn(List.of(kalle));
+        when(userRepository.findAll()).thenReturn(List.of(kalle));
 
         // Act
         Executable throwAct = () -> userService.removeFavoriteFromAllUsers(footballId, null);

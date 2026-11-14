@@ -31,7 +31,11 @@ public class DemoItems {
 
     public void demoItems() {
 
-        // Initial categories are seeded in InMemoryCategoryRepository: seedInitialCategories()
+        // Initial categories are seeded from CategorySeeder.seedInitialCategories()
+
+        if (!equipmentService.getAll().isEmpty() || !userService.getAll().isEmpty()) {
+            return;
+        }
 
         equipmentService.createEquipment("OverDueItem", "DelayedItem", "SPORT", "Sleepy", "Alert AB", null);
         equipmentService.createEquipment("Football", "Round ball", "SPORT", "Adidas", "Unisport", Map.of("size", "M"));
@@ -63,12 +67,12 @@ public class DemoItems {
         LocalDateTime overDuedDate = bookingDate.minusDays(7);
 
         Booking overDueBooking = bookingService.createBooking(
-                overDueItem,
-                userOverDue,
-                bookingDate.minusDays(10),
-                overDuedDate
+                    overDueItem,
+                    userOverDue,
+                    bookingDate.minusDays(10),
+                    overDuedDate
 
-        );
+            );
 
         bookingService.setBookingStatusBorrowed(overDueBooking, admin);
 

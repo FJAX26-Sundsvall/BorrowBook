@@ -2,8 +2,7 @@ package se.chasacademy.fjax26.sundsvall;
 
 
 import se.chasacademy.fjax26.sundsvall.repository.*;
-import se.chasacademy.fjax26.sundsvall.repository.json.JsonBookingRepository;
-import se.chasacademy.fjax26.sundsvall.repository.json.JsonEquipmentRepository;
+import se.chasacademy.fjax26.sundsvall.repository.json.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
 import java.nio.file.Path;
@@ -13,20 +12,30 @@ import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.DATE_FORMATTER;
 public class Main {
 
     static void main() {
-        /*
-        Path bookingRepoPath = Path.of("repository/bookings.json");
-        Path equipmentRepoPath = Path.of("repository/equipment.json");
-        EquipmentRepository equipmentRepository = new JsonEquipmentRepository(equipmentRepoPath);
-        BookingRepository bookingRepository = new JsonBookingRepository(bookingRepoPath);
-         */
 
-        EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
-        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
-        UserRepository userRepository = new InMemoryUserRepository();
-        ActivityRepository activityRepository = new InMemoryActivityRepository();
+
+        EquipmentRepository equipmentRepository;
+        BookingRepository bookingRepository;
+        CategoryRepository categoryRepository;
+        UserRepository userRepository;
+        ActivityRepository activityRepository;
+
+        boolean JsonRepo = true; // just a fast switch for running demo with json or inMemory repo, got tired of commenting : )
+        if (JsonRepo) {
+            equipmentRepository = new JsonEquipmentRepository(Path.of("equipment.json"));
+            bookingRepository = new JsonBookingRepository(Path.of("bookings.json"));
+            categoryRepository = new JsonCategoryRepository(Path.of("categories.json"));
+            userRepository = new JsonUserRepository(Path.of("users.json"));
+            activityRepository = new JsonActivityRepository(Path.of("activity_log.json"));
+        } else {
+            equipmentRepository = new InMemoryEquipmentRepository();
+            categoryRepository = new InMemoryCategoryRepository();
+            bookingRepository = new InMemoryBookingRepository();
+            userRepository = new InMemoryUserRepository();
+            activityRepository = new InMemoryActivityRepository();
+        }
 
         CategoryService categoryService = new CategoryService(categoryRepository);
-        BookingRepository bookingRepository = new InMemoryBookingRepository();
         ActivityService activityService = new ActivityService(activityRepository);
 
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);

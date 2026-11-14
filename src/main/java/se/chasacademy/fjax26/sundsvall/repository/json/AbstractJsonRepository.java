@@ -10,13 +10,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
+import java.nio.file.StandardCopyOption;
+import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /// Abstract base class for all JsonRepos
 /// @param <T> eg., Category.class, Equipment.class
@@ -29,7 +26,7 @@ public abstract class AbstractJsonRepository<T, ID> {
     private final Class<T> saveClass;
     private final Function<T, ID> idExtractor;
     private final ObjectMapper mapper = JsonConfig.getMapper();
-    protected final Map<ID, T> data = new ConcurrentHashMap<>();
+    protected final Map<ID, T> data = new HashMap<>();
 
     protected AbstractJsonRepository(Path filePath, Class<T> saveClass, Function<T, ID> idExtractor) {
         this.filePath = Objects.requireNonNull(filePath, "FilePath cannot be null");
@@ -40,46 +37,57 @@ public abstract class AbstractJsonRepository<T, ID> {
 
     private void initializeStorage() {
         try {
-            if (filePath.getParent() != null && Files.notExists(filePath.getParent())) {
+            if (filePath.getParent() != null) {
                 Files.createDirectories(filePath.getParent());
             }
-
-            if (Files.notExists(filePath)) {
-                Files.createFile(filePath);
-                saveToFile();
-                return;
-            }
-
-            loadFromFile();
-
         } catch (IOException e) {
-            throw new RuntimeException("Failed to initialize storage", e);
+        throw new RuntimeException("Failed to initialize storage", e);
+        }
+
+        if (Files.exists(filePath)) {
+            loadFromFile();
+        } else {
+            saveToFile(data.values());
         }
     }
 
-    private void saveToFile() {
-        try (BufferedWriter writer = Files.newBufferedWriter(
-                filePath, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
-                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE
-        )) {
-            mapper.writeValue(writer, data.values());
+    private void saveToFile(Collection<T> entitiesToSave) {
+        Path parentDir = filePath.toAbsolutePath().getParent();
+        Path tempFile = null;
+
+        try {
+            tempFile = Files.createTempFile(parentDir, filePath.getFileName().toString(), ".tmp");
+
+            try (BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardCharsets.UTF_8)) {
+                mapper.writeValue(writer, entitiesToSave);
+            }
+
+            Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
+            if (tempFile != null) {
+                try {
+                    Files.deleteIfExists(tempFile);
+                } catch (IOException ignore) {}
+            }
             throw new RuntimeException("Failed to write JSON data to: " + filePath, e);
         }
     }
 
     private void loadFromFile() {
 
-        try {
-            if (Files.size(filePath) == 0) {
+        try (BufferedReader reader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8)) {
+            String content = reader.lines()
+                    .collect(Collectors.joining("\n"));
+            data.clear();
+
+            if (content.isBlank()) {
                 return;
             }
 
-            try (BufferedReader reader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8)) {
-                CollectionType listType = mapper.getTypeFactory().constructCollectionType(List.class, saveClass);
-                List<T> loadedData = mapper.readValue(reader, listType);
+            CollectionType listType = mapper.getTypeFactory().constructCollectionType(List.class, saveClass);
+            List<T> loadedData = mapper.readValue(content, listType);
 
-                data.clear();
+            if (loadedData != null) {
                 loadedData.forEach(d -> data.put(idExtractor.apply(d), d));
             }
         } catch (IOException e) {
@@ -91,8 +99,11 @@ public abstract class AbstractJsonRepository<T, ID> {
         Objects.requireNonNull(entity, "Entity cannot be null");
 
         ID id = idExtractor.apply(entity);
+        Map<ID, T> updatedData = new HashMap<>(data);
+        updatedData.put(id, entity);
+
+        saveToFile(updatedData.values());
         data.put(id, entity);
-        saveToFile();
         return entity;
     }
 
@@ -110,10 +121,15 @@ public abstract class AbstractJsonRepository<T, ID> {
     }
 
     public boolean deleteById(ID id) {
-        if (data.remove(id) != null) {
-            saveToFile();
-            return true;
+        if (!data.containsKey(id)) {
+            return false;
         }
-        return false;
+
+        Map<ID, T> updatedData = new HashMap<>(data);
+        updatedData.remove(id);
+
+        saveToFile(updatedData.values());
+        data.remove(id);
+        return true;
     }
 }
