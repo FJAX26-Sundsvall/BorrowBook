@@ -19,6 +19,8 @@ Decisions are added as the project evolves throughout Course 2.
 | D007 | Normalize missing manufacturer and supplier values | Accepted |
 | D008 | Reusable equipment sorting with Comparator | Accepted |
 | D009 | Booking availability and overlapping periods | Under review |
+| D010 | Booking events as an immutable record with a functional listener | Accepted |
+| D011 | Booking events through an injected publisher | Accepted |
 
 ---
 
@@ -159,6 +161,59 @@ private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
 - Which booking status transitions should be allowed?
 
 **Decision:** Not finalized.
+
+## D010 – Booking Events as an Immutable Record with a Functional Listener
+
+**Status:** Accepted
+
+**Context:** A booking event has to carry enough information for a listener to act on it without going back to the service, and it has to be safe to hand to several listeners. The time of the event must be testable, and a listener should be as easy to write as a lambda.
+
+**Alternatives considered:**
+- A mutable event class with setters. Rejected because a listener could change an event that other listeners have not seen yet.
+- `LocalDateTime.now()` inside the service. Rejected because tests could not compare timestamps exactly or move time forward to make a booking overdue.
+- A listener interface with one method per event type. Rejected because it cannot be a lambda and forces every listener to implement methods it does not care about.
+
+**Decision:** Represent events as the record `BookingEvent` with a `BookingEventType`, the booking, item and customer IDs, the item name and an `Instant` timestamp. The compact constructor rejects `null` for everything except the item name. `BookingEventListener` is a `@FunctionalInterface` with a single `onBookingEvent` method and extends `java.util.EventListener`. `BookingService` takes a `Clock` in its constructor and reads it for every timestamp and for overdue detection.
+
+**Rationale:**
+- A record is immutable and gives `equals`, `hashCode` and `toString` for free.
+- `Instant` is a point in time without a time zone, so it is stored and compared the same way everywhere; formatting into local time is left to `DateFormatter`.
+- A single-method interface lets a listener be a lambda, a method reference or a class.
+- An injected `Clock` lets tests freeze time and move it forward, which makes overdue tests deterministic.
+
+**Trade-offs:**
+- The item name is copied into the event, so a renamed item keeps its old name in events that were already sent.
+- The due date of a booking is a `LocalDateTime`, so the overdue check converts the clock's `Instant` with the system time zone.
+- `Main` uses the `Clock`-less constructor, which falls back to `Clock.systemUTC()`.
+
+**Related code:** `event.BookingEvent`, `event.BookingEventType`, `event.BookingEventListener`, `service.BookingService`, `util.DateFormatter`, `BookingEventTest`, `BookingEventContractTest`.
+
+## D011 – Booking Events Through an Injected Publisher
+
+**Status:** Accepted
+
+**Context:** Other parts of the application, such as console logging, need to react when a booking is created, cancelled, returned, or becomes overdue. `BookingService` should not know who is interested or what they do with the information.
+
+**Alternatives considered:**
+- Keeping the listener list inside `BookingService`. Rejected because it mixes notification with booking logic and grows the service.
+- A static `BookingEventPublisher` shared by the whole application. Tried and rejected because the listener list leaked between tests, which made unrelated tests fail depending on execution order.
+- `java.beans.PropertyChangeSupport`. Rejected because it is untyped and built around property names rather than domain events.
+
+**Decision:** Add a `BookingEventPublisher` to the `event` package from D010 and inject an instance into `BookingService` through its constructor. The publisher stores `BookingEventListener`s in a `CopyOnWriteArrayList` and notifies them sequentially in registration order. `Main` creates the publisher and registers the logging listener.
+
+**Rationale:**
+- The service only publishes; it has no knowledge of listeners or logging.
+- Each test creates its own publisher, so no state is shared between tests.
+- The dependency is visible in the constructor, consistent with how `Clock`, `ActivityService` and `EquipmentService` are injected.
+- Listeners can be written as lambdas or method references.
+- `CopyOnWriteArrayList` lets a listener remove itself while it is being notified.
+
+**Trade-offs:**
+- Notification is synchronous. A slow listener delays the booking operation, and an exception thrown by a listener aborts it after the booking has already been saved.
+- Events are not published for `setBookingStatusBorrowed`; only created, cancelled, returned and overdue have event types.
+- Overdue events are only produced when `checkOverdueBookings()` is called; nothing runs it on a schedule.
+
+**Related code:** `event.BookingEventPublisher`, `service.BookingService`, `Main`, `BookingEventsPublisherTest`.
 
 ---
 
