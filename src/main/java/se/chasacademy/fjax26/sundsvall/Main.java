@@ -22,7 +22,7 @@ public class Main {
             UserRepository userRepository;
             ActivityRepository activityRepository;
 
-            if (args[0].equals("JSON")) {
+            if (args.length > 0 && args[0].equals("JSON")) {
                 equipmentRepository = new JsonEquipmentRepository(Path.of("equipment.json"));
                 bookingRepository = new JsonBookingRepository(Path.of("bookings.json"));
                 categoryRepository = new JsonCategoryRepository(Path.of("categories.json"));
