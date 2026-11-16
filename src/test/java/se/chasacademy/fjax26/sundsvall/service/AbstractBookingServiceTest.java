@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -437,7 +438,6 @@ abstract class AbstractBookingServiceTest {
     }
 
 
-
     /// --------------------------------------------------------------------------------------------
     /// Mockito tests for BookingService
     @Test
@@ -837,7 +837,7 @@ abstract class AbstractBookingServiceTest {
     }
 
     @Test
-    void getCompletedBookingsShouldOnlyReturnCanceledAndReturnedBookings(){
+    void getCompletedBookingsShouldOnlyReturnCanceledAndReturnedBookings() {
         // Arrange
         Equipment equipment = createEquipment();
         Equipment equipment2 = createEquipment();

@@ -16,6 +16,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class BookingService {
 
@@ -27,7 +28,7 @@ public class BookingService {
     private final List<BookingEventListener> listeners = new CopyOnWriteArrayList<>();
     private final Set<UUID> overdueDateBookings;
 
-    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService){
+    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService) {
         this(repository, activityService, equipmentService, Clock.systemUTC());
     }
 
@@ -269,4 +270,5 @@ public class BookingService {
 
         return repository.findActiveById(id);
     }
+
 }
