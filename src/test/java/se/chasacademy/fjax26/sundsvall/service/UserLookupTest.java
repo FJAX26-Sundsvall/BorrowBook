@@ -6,6 +6,7 @@ import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,7 +30,7 @@ class UserLookupTest {
         UUID id = UUID.randomUUID();
         User kalle = new User(id, "Kalle", "kalle@mail.com", UserRole.MEMBER);
         UserRepository repository = mock(UserRepository.class);
-        when(repository.getUserById(id)).thenReturn(kalle);
+        when(repository.findById(id)).thenReturn(Optional.of(kalle));
         UserService userService = new UserService(repository, mock(EquipmentService.class));
 
         // Act
@@ -45,8 +46,8 @@ class UserLookupTest {
         UUID id = UUID.randomUUID();
         UUID otherId = UUID.randomUUID();
         UserRepository repository = mock(UserRepository.class);
-        when(repository.getUserById(id)).thenReturn(new User(id, "Kalle", "kalle@mail.com", UserRole.MEMBER));
-        when(repository.getUserById(otherId)).thenReturn(new User(otherId, "Lisa", "lisa@mail.com", UserRole.LEADER));
+        when(repository.findById(id)).thenReturn(Optional.of(new User(id, "Kalle", "kalle@mail.com", UserRole.MEMBER)));
+        when(repository.findById(otherId)).thenReturn(Optional.of(new User(otherId, "Lisa", "lisa@mail.com", UserRole.LEADER)));
         UserService userService = new UserService(repository, mock(EquipmentService.class));
 
         // Act
@@ -54,7 +55,7 @@ class UserLookupTest {
 
         // Assert
         assertEquals("Lisa", found.getName());
-        verify(repository).getUserById(otherId);
+        verify(repository).findById(otherId);
     }
 
     @Test
@@ -62,7 +63,7 @@ class UserLookupTest {
         // Arrange
         UUID unknown = UUID.randomUUID();
         UserRepository repository = mock(UserRepository.class);
-        when(repository.getUserById(unknown)).thenReturn(null);
+        when(repository.findById(unknown)).thenReturn(Optional.empty());
         UserService userService = new UserService(repository, mock(EquipmentService.class));
 
         // Act
@@ -77,7 +78,7 @@ class UserLookupTest {
         // Arrange
         UUID unknown = UUID.fromString("00000000-0000-0000-0000-000000000042");
         UserRepository repository = mock(UserRepository.class);
-        when(repository.getUserById(unknown)).thenReturn(null);
+        when(repository.findById(unknown)).thenReturn(Optional.empty());
         UserService userService = new UserService(repository, mock(EquipmentService.class));
         Executable act = () -> userService.getUserById(unknown);
 
@@ -94,7 +95,7 @@ class UserLookupTest {
     void aNullIdIsRefusedTheSameWay() {
         // Arrange
         UserRepository repository = mock(UserRepository.class);
-        when(repository.getUserById(null)).thenReturn(null);
+        when(repository.findById(null)).thenReturn(Optional.empty());
         UserService userService = new UserService(repository, mock(EquipmentService.class));
         Executable act = () -> userService.getUserById(null);
 

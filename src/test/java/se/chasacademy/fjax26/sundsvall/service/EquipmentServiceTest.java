@@ -35,7 +35,7 @@ public class EquipmentServiceTest {
         assertNotNull(actual.getId());
         assertEquals("Fotboll", actual.getName());
         assertEquals("SPORT", actual.getCategory());
-        assertEquals(actual, repository.getEquipmentById(actual.getId()).orElseThrow());
+        assertEquals(actual, repository.findById(actual.getId()).orElseThrow());
     }
 
     @Test
@@ -378,7 +378,7 @@ public class EquipmentServiceTest {
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
         Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, guitar));
+        when(repository.findAll()).thenReturn(List.of(football, guitar));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -396,7 +396,7 @@ public class EquipmentServiceTest {
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
         Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, guitar));
+        when(repository.findAll()).thenReturn(List.of(football, guitar));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -415,7 +415,7 @@ public class EquipmentServiceTest {
         Equipment footballGoal = new Equipment(UUID.randomUUID(), "Football goal", "Large", "SPORT", null, null, null);
         Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, footballGoal, guitar));
+        when(repository.findAll()).thenReturn(List.of(football, footballGoal, guitar));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -433,7 +433,7 @@ public class EquipmentServiceTest {
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
         Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, guitar));
+        when(repository.findAll()).thenReturn(List.of(football, guitar));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -452,7 +452,7 @@ public class EquipmentServiceTest {
         Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
         Equipment volvo = new Equipment(UUID.randomUUID(), "Volvo", "Car", "VEHICLE_CAR", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, guitar, volvo));
+        when(repository.findAll()).thenReturn(List.of(football, guitar, volvo));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -471,7 +471,7 @@ public class EquipmentServiceTest {
         Equipment tennisRacket = new Equipment(UUID.randomUUID(), "Tennis racket", "Light", "SPORT", null, null, null);
         Equipment tennisGame = new Equipment(UUID.randomUUID(), "Tennis game", "Board game", "GAMES", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, tennisRacket, tennisGame));
+        when(repository.findAll()).thenReturn(List.of(football, tennisRacket, tennisGame));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -488,7 +488,7 @@ public class EquipmentServiceTest {
         EquipmentRepository repository = mock(EquipmentRepository.class);
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football));
+        when(repository.findAll()).thenReturn(List.of(football));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -505,7 +505,7 @@ public class EquipmentServiceTest {
         EquipmentRepository repository = mock(EquipmentRepository.class);
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football));
+        when(repository.findAll()).thenReturn(List.of(football));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -524,7 +524,7 @@ public class EquipmentServiceTest {
         Equipment footballGoal = new Equipment(UUID.randomUUID(), "Football goal", "Large", "SPORT", null, null, null);
         Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, footballGoal, guitar));
+        when(repository.findAll()).thenReturn(List.of(football, footballGoal, guitar));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -554,7 +554,7 @@ public class EquipmentServiceTest {
         Equipment volvo = new Equipment(UUID.randomUUID(), "Volvo", "Car", "VEHICLE_CAR", null, null, null);
         Equipment bike = new Equipment(UUID.randomUUID(), "Bike", "Two wheels", "VEHICLE_BIKE", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, volvo, bike));
+        when(repository.findAll()).thenReturn(List.of(football, volvo, bike));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -592,7 +592,7 @@ public class EquipmentServiceTest {
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, baseball));
+        when(repository.findAll()).thenReturn(List.of(football, baseball));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -610,7 +610,7 @@ public class EquipmentServiceTest {
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
         Equipment hammer = new Equipment(UUID.randomUUID(), "Hammer", "Heavy", "TOOLS", null, null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, hammer));
+        when(repository.findAll()).thenReturn(List.of(football, hammer));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -627,7 +627,7 @@ public class EquipmentServiceTest {
         EquipmentRepository repository = mock(EquipmentRepository.class);
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football));
+        when(repository.findAll()).thenReturn(List.of(football));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -645,7 +645,7 @@ public class EquipmentServiceTest {
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
 
-        when(repository.getAll()).thenReturn(List.of(football, baseball));
+        when(repository.findAll()).thenReturn(List.of(football, baseball));
 
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
 
@@ -679,9 +679,9 @@ public class EquipmentServiceTest {
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
         Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
 
-        equipmentRepository.saveEquipment(football);
-        equipmentRepository.saveEquipment(baseball);
-        equipmentRepository.saveEquipment(car);
+        equipmentRepository.save(football);
+        equipmentRepository.save(baseball);
+        equipmentRepository.save(car);
         // Act
         List<Equipment> result = equipmentService.getEquipmentSortedByName();
         // Assert
@@ -703,15 +703,15 @@ public class EquipmentServiceTest {
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
         Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
 
-        equipmentRepository.saveEquipment(football);
-        equipmentRepository.saveEquipment(baseball);
-        equipmentRepository.saveEquipment(car);
+        equipmentRepository.save(football);
+        equipmentRepository.save(baseball);
+        equipmentRepository.save(car);
 
-        List<Equipment> originalOrder = equipmentRepository.getAll();
+        List<Equipment> originalOrder = equipmentRepository.findAll();
         // Act
         List<Equipment> result = equipmentService.getEquipmentSortedByName();
         // Assert
-        assertEquals(originalOrder, equipmentRepository.getAll());
+        assertEquals(originalOrder, equipmentRepository.findAll());
         assertEquals(3, result.size());
         assertEquals("Baseball", result.get(0).getName());
         assertEquals("Football", result.get(1).getName());
@@ -730,9 +730,9 @@ public class EquipmentServiceTest {
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
         Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
 
-        equipmentRepository.saveEquipment(football);
-        equipmentRepository.saveEquipment(baseball);
-        equipmentRepository.saveEquipment(car);
+        equipmentRepository.save(football);
+        equipmentRepository.save(baseball);
+        equipmentRepository.save(car);
         // Act
         List<Equipment> result = equipmentService.getEquipmentSortedByCategory();
         // Assert
@@ -754,9 +754,9 @@ public class EquipmentServiceTest {
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
         Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
 
-        equipmentRepository.saveEquipment(football);
-        equipmentRepository.saveEquipment(baseball);
-        equipmentRepository.saveEquipment(car);
+        equipmentRepository.save(football);
+        equipmentRepository.save(baseball);
+        equipmentRepository.save(car);
         // Act
         List<Equipment> result = equipmentService.getEquipmentSortedByCategoryAndName();
         // Assert
@@ -784,11 +784,11 @@ public class EquipmentServiceTest {
         Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Electric guitar", "MUSIC_INSTRUMENTS", "Fender", null, null);
         Equipment bike = new Equipment(UUID.randomUUID(), "Mountain Bike", "Bicycle", "SPORT", "Yamaha", null, null);
 
-        equipmentRepository.saveEquipment(bike);
-        equipmentRepository.saveEquipment(football);
-        equipmentRepository.saveEquipment(baseball);
-        equipmentRepository.saveEquipment(car);
-        equipmentRepository.saveEquipment(guitar);
+        equipmentRepository.save(bike);
+        equipmentRepository.save(football);
+        equipmentRepository.save(baseball);
+        equipmentRepository.save(car);
+        equipmentRepository.save(guitar);
         // Act
         List<Equipment> result = equipmentService.getEquipmentSortedByManufacturer();
         // Assert
@@ -815,7 +815,7 @@ public class EquipmentServiceTest {
                 "MUSIC", "Fender", null, null
         );
 
-        when(repository.getAll()).thenReturn(List.of(football, guitar));
+        when(repository.findAll()).thenReturn(List.of(football, guitar));
 
         EquipmentService service =
                 new EquipmentService(repository, mock(CategoryService.class));
@@ -845,7 +845,7 @@ public class EquipmentServiceTest {
                 "MUSIC", "Adidas", null, null
         );
 
-        when(repository.getAll()).thenReturn(List.of(football, guitar));
+        when(repository.findAll()).thenReturn(List.of(football, guitar));
 
         EquipmentService service =
                 new EquipmentService(repository, mock(CategoryService.class));
@@ -884,7 +884,7 @@ public class EquipmentServiceTest {
                 "VEHICLE_CAR", "Volvo", null, null
         );
 
-        when(repository.getAll()).thenReturn(List.of(football, guitar, car));
+        when(repository.findAll()).thenReturn(List.of(football, guitar, car));
 
         EquipmentService service =
                 new EquipmentService(repository, mock(CategoryService.class));

@@ -12,11 +12,11 @@ public interface EquipmentRepository {
         return UUID.randomUUID();
     }
 
-    void saveEquipment(Equipment equipment);
+    Equipment save(Equipment equipment);
 
-    Optional<Equipment> getEquipmentById(UUID id);
+    Optional<Equipment> findById(UUID id);
 
-    List<Equipment> getAll();
+    List<Equipment> findAll();
 
-    void removeEquipment(UUID id);
+    boolean deleteById(UUID id);
 }

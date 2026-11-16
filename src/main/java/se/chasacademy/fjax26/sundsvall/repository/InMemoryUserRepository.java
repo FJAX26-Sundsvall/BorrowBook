@@ -7,17 +7,20 @@ import java.util.*;
 public class InMemoryUserRepository implements UserRepository {
     private final Map<UUID, User> users = new HashMap<>();
 
-    public User getUserById(UUID id) {
-        return users.get(id);
+    @Override
+    public Optional<User> findById(UUID id) {
+        return Optional.ofNullable(users.get(id));
     }
 
     @Override
-    public List<User> getAll() {
+    public List<User> findAll() {
         return List.copyOf(users.values());
     }
 
-    public void saveUser(User user) {
+    @Override
+    public User save(User user) {
         users.put(user.getId(), user);
+        return user;
     }
 
     @Override

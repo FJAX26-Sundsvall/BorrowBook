@@ -16,12 +16,12 @@ public class CategoryService {
 
     public Category createCategory(String id, String displayName, UUID createdBy, List<AttributeDefinition> attributes) {
         Category category = new Category(id, displayName, createdBy, attributes);
-        categoryRepository.saveCategory(category);
+        categoryRepository.save(category);
         return category;
     }
 
     public List<Category> getAll() {
-        return categoryRepository.getCategories();
+        return categoryRepository.findAll();
     }
 
     public Category getCategoryById(String id) {
@@ -34,11 +34,11 @@ public class CategoryService {
     }
 
     public void removeCategory(String id) {
-        categoryRepository.removeCategory(id);
+        categoryRepository.deleteById(id);
     }
 
     public List<Category> getCategoryByDisplayName(String displayName) {
-        return categoryRepository.getCategories()
+        return categoryRepository.findAll()
                 .stream()
                 .filter(category -> category.displayName()
                         .equals(displayName))
@@ -55,7 +55,7 @@ public class CategoryService {
     /// avoiding the need for a dedicated attribute repository.
 
     public List<AttributeDefinition> getExistingAttributeDefinitions() {
-        return categoryRepository.getCategories().stream()
+        return categoryRepository.findAll().stream()
                 .flatMap(category -> category.allowedAttributes().stream())
                 .distinct()
                 .toList();

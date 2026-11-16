@@ -23,20 +23,23 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-class BookingServiceTest {
+abstract class AbstractBookingServiceTest {
     Clock clock;
     BookingRepository bookingRepository;
+    EquipmentRepository equipmentRepository;
     EquipmentService equipmentService;
     BookingService bookingService;
     CategoryService categoryService;
     ActivityService activityService;
-    EquipmentRepository equipmentRepository;
+
+    protected abstract BookingRepository createBookingRepository();
+    protected abstract EquipmentRepository createEquipmentRepository();
 
     @BeforeEach
     void setup() {
         clock = Clock.systemUTC();
-        equipmentRepository = new InMemoryEquipmentRepository();
-        bookingRepository = new InMemoryBookingRepository();
+        equipmentRepository = createEquipmentRepository();
+        bookingRepository = createBookingRepository();
         categoryService = new CategoryService(new InMemoryCategoryRepository());
         equipmentService = new EquipmentService(equipmentRepository, categoryService);
         activityService = new ActivityService(new InMemoryActivityRepository());
@@ -406,7 +409,7 @@ class BookingServiceTest {
         User member = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
 
         //Act
-        equipmentRepository.saveEquipment(equipment);
+        equipmentRepository.save(equipment);
         equipmentService.markAsBooked(equipment.getId());
 
         // Act & Assert

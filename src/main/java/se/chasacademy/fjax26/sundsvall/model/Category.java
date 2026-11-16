@@ -24,14 +24,6 @@ public record Category (
         allowedAttributes = allowedAttributes != null ? List.copyOf(allowedAttributes) : List.of();
     }
 
-    public String getName() {
-        return displayName;
-    }
-
-    public String getCategory() {
-        return id;
-    }
-
     @Override
     public String toString() {
         return String.format("%s", displayName);

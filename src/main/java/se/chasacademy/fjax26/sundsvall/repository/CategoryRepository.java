@@ -7,9 +7,9 @@ import java.util.Optional;
 
 public interface CategoryRepository {
 
-    void saveCategory(Category category);
+    Category save(Category category);
     Optional<Category> findById(String categoryId);
-    List<Category> getCategories();
+    List<Category> findAll();
     boolean existsById(String categoryId);
-    boolean removeCategory(String categoryId);
+    boolean deleteById(String categoryId);
 }

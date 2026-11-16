@@ -17,10 +17,10 @@ public class InMemoryUserRepositoryTest {
         User user = new User(id,"test", "gemäjl.com", UserRole.MEMBER);
 
         // Act
-        repository.saveUser(user);
+        repository.save(user);
     
         // Assert
-        assertEquals(user, repository.getUserById(id));
+        assertEquals(user, repository.findById(id).get());
     
     }
 
@@ -30,10 +30,10 @@ public class InMemoryUserRepositoryTest {
         UserRepository repository = new InMemoryUserRepository();
         UUID id = repository.generateRandomId();
         User user = new User(id,"test", "gemäjl.com", UserRole.MEMBER);
-        repository.saveUser(user);
+        repository.save(user);
 
         // Act
-        User getUser = repository.getUserById(id);
+        User getUser = repository.findById(id).get();
 
         // Assert
         assertEquals(user, getUser);

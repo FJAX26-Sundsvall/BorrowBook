@@ -12,11 +12,11 @@ public interface UserRepository {
         return UUID.randomUUID();
     }
 
-    List<User> getAll();
+    List<User> findAll();
 
-    void saveUser(User user);
+    User save(User user);
 
-    User getUserById(UUID id);
+    Optional<User> findById(UUID id);
 
     Optional<User> findUserByEmail(String email);
 }
