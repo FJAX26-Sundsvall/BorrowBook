@@ -6,7 +6,6 @@ import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
-import java.awt.print.Book;
 import java.time.LocalDateTime;
 import java.util.Map;
 
