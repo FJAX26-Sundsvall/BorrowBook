@@ -68,13 +68,13 @@ public class BookingService {
 
         return List.of(
                 new BookingRule(
-                        (equipment, user) -> equipment.isAvailable(),
-                        (equipment, user) -> equipment.getName() + " is not available for booking"
+                        (equipment, _) -> equipment.isAvailable(),
+                        (equipment, _) -> equipment.getName() + " is not available for booking"
                 ),
                 new BookingRule(
-                        (equipment, user) -> repository.countActiveBookingsByCustomerId(user.getId())
+                        (_, user) -> repository.countActiveBookingsByCustomerId(user.getId())
                                 < user.getRole().getMaxActiveBookings(),
-                        (equipment, user) -> user.getRole() + "s can only have "
+                        (_, user) -> user.getRole() + "s can only have "
                                 + user.getRole().getMaxActiveBookings() + " active bookings"
                 )
         );
