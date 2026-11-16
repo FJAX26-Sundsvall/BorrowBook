@@ -64,7 +64,7 @@ public class User {
 
     @Override
     public String toString() {
-        return String.format("User: %s\n\tContact info: %s\n\tRole: %s", name, contactInfo, role);
+        return String.format("User: %s%n\tContact info: %s%n\tRole: %s", name, contactInfo, role);
     }
 
 }
