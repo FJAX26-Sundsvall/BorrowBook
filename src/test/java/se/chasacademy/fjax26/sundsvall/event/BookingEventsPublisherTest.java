@@ -158,8 +158,8 @@ class BookingEventsPublisherTest {
         void everyListenerGetsTheSameEvent() {
             // Arrange
             List<BookingEvent> otherEvents = new ArrayList<>();
-            bookingEventPublisher.addListener(event -> receivedEvents.add(event));
-            bookingEventPublisher.addListener(event -> otherEvents.add(event));
+            bookingEventPublisher.addListener(receivedEvents::add);
+            bookingEventPublisher.addListener(otherEvents::add);
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
