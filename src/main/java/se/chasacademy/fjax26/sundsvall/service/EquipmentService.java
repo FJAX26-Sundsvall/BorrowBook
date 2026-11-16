@@ -64,12 +64,12 @@ public class EquipmentService {
         }
 
         Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId, manufacturer, supplier, inputAttributes);
-        repository.saveEquipment(equipment);
+        repository.save(equipment);
         return equipment;
     }
 
     public List<Equipment> getAll() {
-        return repository.getAll();
+        return repository.findAll();
     }
 
     public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
@@ -91,7 +91,7 @@ public class EquipmentService {
             throw new IllegalArgumentException("ID cannot be null");
         }
 
-        return repository.getEquipmentById(id);
+        return repository.findById(id);
     }
 
     public Equipment getEquipmentById(UUID id) {
@@ -114,7 +114,7 @@ public class EquipmentService {
     /// @param id UUID of Equipment to Remove
     /// @implNote Remember to call Method in [UserService#removeFavoriteFromAllUsers(UUID, User)] when using this method.
     public void removeEquipment(UUID id) {
-        repository.removeEquipment(id);
+        repository.deleteById(id);
     }
 
     /// Marks the specified equipment as under maintenance (e.g. for inspection, repair, or cleaning).
@@ -162,7 +162,7 @@ public class EquipmentService {
         }
 
         equipment.setStatus(newStatus);
-        repository.saveEquipment(equipment);
+        repository.save(equipment);
     }
 
     public List<Equipment> getEquipmentByCategory(String categoryString) {
@@ -200,7 +200,7 @@ public class EquipmentService {
     }
 
     private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
-        List<Equipment> eq = new ArrayList<>(repository.getAll());
+        List<Equipment> eq = new ArrayList<>(repository.findAll());
         eq.sort(comparator);
         return eq;
     }

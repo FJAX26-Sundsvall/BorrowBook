@@ -26,20 +26,16 @@ public class UserService {
     }
 
     public void createUser(String name, String contactInfo, UserRole role) {
-        repository.saveUser(new User(repository.generateRandomId(), name, contactInfo, role));
+        repository.save(new User(repository.generateRandomId(), name, contactInfo, role));
     }
 
     public List<User> getAll() {
-        return List.copyOf(repository.getAll());
+        return List.copyOf(repository.findAll());
     }
 
     public User getUserById(UUID uuid) {
-        User foundUser = repository.getUserById(uuid);
-        if (foundUser == null) {
-            throw new IllegalArgumentException("Could not find user with ID: " + uuid);
-        }
-
-        return foundUser;
+        Optional<User> foundUser = repository.findById(uuid);
+        return foundUser.orElseThrow(() -> new IllegalArgumentException("Could not find user with ID: " + uuid));
     }
 
     public List<User> getUsersByName(String name) {
