@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventListener;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
@@ -142,8 +143,8 @@ class BookingEventsTest {
         void everyListenerGetsTheSameEvent() {
             // Arrange
             List<BookingEvent> otherEvents = new ArrayList<>();
-            bookingService.addListener(event -> receivedEvents.add(event));
-            bookingService.addListener(event -> otherEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> otherEvents.add(event));
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -158,9 +159,9 @@ class BookingEventsTest {
         void listenersAreCalledInTheOrderTheyWereAdded() {
             // Arrange
             List<String> calls = new ArrayList<>();
-            bookingService.addListener(event -> calls.add("first"));
-            bookingService.addListener(event -> calls.add("second"));
-            bookingService.addListener(event -> calls.add("third"));
+            BookingEventPublisher.addListener(event -> calls.add("first"));
+            BookingEventPublisher.addListener(event -> calls.add("second"));
+            BookingEventPublisher.addListener(event -> calls.add("third"));
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -173,8 +174,8 @@ class BookingEventsTest {
         void aRemovedListenerHearsNothingMore() {
             // Arrange
             BookingEventListener listener = event -> receivedEvents.add(event);
-            bookingService.addListener(listener);
-            bookingService.removeListener(listener);
+            BookingEventPublisher.addListener(listener);
+            BookingEventPublisher.removeListener(listener);
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -188,9 +189,9 @@ class BookingEventsTest {
             // Arrange
             List<BookingEvent> removedEvents = new ArrayList<>();
             BookingEventListener removed = event -> removedEvents.add(event);
-            bookingService.addListener(removed);
-            bookingService.addListener(event -> receivedEvents.add(event));
-            bookingService.removeListener(removed);
+            BookingEventPublisher.addListener(removed);
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.removeListener(removed);
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -204,8 +205,8 @@ class BookingEventsTest {
         void removingAListenerThatWasNeverAddedLeavesTheOthers() {
             // Arrange
             BookingEventListener stranger = event -> { };
-            bookingService.addListener(event -> receivedEvents.add(event));
-            bookingService.removeListener(stranger);
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.removeListener(stranger);
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -217,8 +218,8 @@ class BookingEventsTest {
         @Test
         void aNullListenerIsNotAdded() {
             // Arrange
-            bookingService.addListener(null);
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(null);
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             // A null in the list would throw here, when the events are sent.
@@ -232,8 +233,8 @@ class BookingEventsTest {
         @Test
         void removingNullLeavesTheListeners() {
             // Arrange
-            bookingService.addListener(event -> receivedEvents.add(event));
-            bookingService.removeListener(null);
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.removeListener(null);
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -250,12 +251,12 @@ class BookingEventsTest {
                 @Override
                 public void onBookingEvent(BookingEvent event) {
                     calls.add("once");
-                    bookingService.removeListener(this);
+                    BookingEventPublisher.removeListener(this);
                 }
             };
-            bookingService.addListener(once);
-            bookingService.addListener(event -> calls.add("second"));
-            bookingService.addListener(event -> calls.add("third"));
+            BookingEventPublisher.addListener(once);
+            BookingEventPublisher.addListener(event -> calls.add("second"));
+            BookingEventPublisher.addListener(event -> calls.add("third"));
             Equipment football = createEquipment("Football");
             Equipment guitar = createEquipment("Guitar");
             User user = createUser(UserRole.MEMBER);
@@ -290,7 +291,7 @@ class BookingEventsTest {
         @Test
         void oneCreatedEventIsSent() {
             // Arrange
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -305,7 +306,7 @@ class BookingEventsTest {
             // Arrange
             Equipment football = createEquipment("Football");
             User user = createUser(UserRole.MEMBER);
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             Booking booking = createBooking(football, user);
@@ -321,7 +322,7 @@ class BookingEventsTest {
         void theEventCarriesTheNameOfTheItem() {
             // Arrange
             Equipment guitar = createEquipment("Gibson Guitar");
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             createBooking(guitar, createUser(UserRole.MEMBER));
@@ -333,7 +334,7 @@ class BookingEventsTest {
         @Test
         void theEventIsStampedWithTheMomentOfTheClock() {
             // Arrange
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -348,7 +349,7 @@ class BookingEventsTest {
             Instant later = NOW.plusSeconds(90);
             User user = createUser(UserRole.MEMBER);
             createBooking(createEquipment("Football"), user);
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
             clock.set(later);
 
             // Act
@@ -363,7 +364,7 @@ class BookingEventsTest {
             // Arrange
             Equipment football = createEquipment("Football");
             List<Boolean> availableWhenHeard = new ArrayList<>();
-            bookingService.addListener(event -> availableWhenHeard.add(
+            BookingEventPublisher.addListener(event -> availableWhenHeard.add(
                     equipmentService.getEquipmentById(event.itemId()).isAvailable()));
 
             // Act
@@ -377,7 +378,7 @@ class BookingEventsTest {
         void theBookingIsAlreadySavedWhenTheListenerHearsOfIt() {
             // Arrange
             List<Boolean> savedWhenHeard = new ArrayList<>();
-            bookingService.addListener(event -> savedWhenHeard.add(
+            BookingEventPublisher.addListener(event -> savedWhenHeard.add(
                     bookingRepository.existsById(event.bookingId())));
 
             // Act
@@ -393,7 +394,7 @@ class BookingEventsTest {
             Equipment football = createEquipment("Football");
             createBooking(football, createUser(UserRole.MEMBER));
             User other = createUser(UserRole.MEMBER);
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             Executable act = () -> createBooking(football, other);
@@ -411,7 +412,7 @@ class BookingEventsTest {
             createBooking(createEquipment("Guitar"), member);
             createBooking(createEquipment("Drums"), member);
             Equipment fourth = createEquipment("Tent");
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             Executable act = () -> createBooking(fourth, member);
@@ -429,7 +430,7 @@ class BookingEventsTest {
         void oneCancelledEventIsSent() {
             // Arrange
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             bookingService.cancelBooking(booking.id());
@@ -445,7 +446,7 @@ class BookingEventsTest {
             Equipment football = createEquipment("Football");
             User user = createUser(UserRole.MEMBER);
             Booking booking = createBooking(football, user);
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             bookingService.cancelBooking(booking.id());
@@ -461,7 +462,7 @@ class BookingEventsTest {
         void theEventCarriesTheNameOfTheItem() {
             // Arrange
             Booking booking = createBooking(createEquipment("Gibson Guitar"), createUser(UserRole.MEMBER));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             bookingService.cancelBooking(booking.id());
@@ -475,7 +476,7 @@ class BookingEventsTest {
             // Arrange
             Instant later = NOW.plusSeconds(3600);
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
             clock.set(later);
 
             // Act
@@ -490,7 +491,7 @@ class BookingEventsTest {
             // Arrange
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
             List<Boolean> availableWhenHeard = new ArrayList<>();
-            bookingService.addListener(event -> availableWhenHeard.add(
+            BookingEventPublisher.addListener(event -> availableWhenHeard.add(
                     equipmentService.getEquipmentById(event.itemId()).isAvailable()));
 
             // Act
@@ -504,7 +505,7 @@ class BookingEventsTest {
         void nothingIsSentForABookingThatDoesNotExist() {
             // Arrange
             UUID unknown = UUID.randomUUID();
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             Executable act = () -> bookingService.cancelBooking(unknown);
@@ -519,7 +520,7 @@ class BookingEventsTest {
             // Arrange
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
             bookingService.returnBooking(booking.id());
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             Executable act = () -> bookingService.cancelBooking(booking.id());
@@ -537,7 +538,7 @@ class BookingEventsTest {
         void oneReturnedEventIsSent() {
             // Arrange
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             bookingService.returnBooking(booking.id());
@@ -553,7 +554,7 @@ class BookingEventsTest {
             Equipment football = createEquipment("Football");
             User user = createUser(UserRole.MEMBER);
             Booking booking = createBooking(football, user);
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             bookingService.returnBooking(booking.id());
@@ -569,7 +570,7 @@ class BookingEventsTest {
         void theEventCarriesTheNameOfTheItem() {
             // Arrange
             Booking booking = createBooking(createEquipment("Gibson Guitar"), createUser(UserRole.MEMBER));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             bookingService.returnBooking(booking.id());
@@ -583,7 +584,7 @@ class BookingEventsTest {
             // Arrange
             Instant later = NOW.plusSeconds(7200);
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
             clock.set(later);
 
             // Act
@@ -598,7 +599,7 @@ class BookingEventsTest {
             // Arrange
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
             List<Boolean> availableWhenHeard = new ArrayList<>();
-            bookingService.addListener(event -> availableWhenHeard.add(
+            BookingEventPublisher.addListener(event -> availableWhenHeard.add(
                     equipmentService.getEquipmentById(event.itemId()).isAvailable()));
 
             // Act
@@ -612,7 +613,7 @@ class BookingEventsTest {
         void nothingIsSentForABookingThatDoesNotExist() {
             // Arrange
             UUID unknown = UUID.randomUUID();
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             Executable act = () -> bookingService.returnBooking(unknown);
@@ -647,7 +648,7 @@ class BookingEventsTest {
         void oneOverdueEventIsSentForIt() {
             // Arrange
             createBookingDue(localNow().minusDays(1));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             bookingService.checkOverdueBookings();
@@ -664,7 +665,7 @@ class BookingEventsTest {
             User user = createUser(UserRole.MEMBER);
             Booking late = bookingService.createBooking(
                     guitar, user, localNow().minusDays(8), localNow().minusDays(1));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             bookingService.checkOverdueBookings();
@@ -681,7 +682,7 @@ class BookingEventsTest {
         void theEventIsStampedWithTheMomentOfTheCheck() {
             // Arrange
             createBookingDue(localNow().minusDays(1));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             bookingService.checkOverdueBookings();
@@ -706,7 +707,7 @@ class BookingEventsTest {
         void dueExactlyNowIsNotOverdue() {
             // Arrange
             createBookingDue(localNow());
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             List<Booking> overdue = bookingService.checkOverdueBookings();
@@ -720,7 +721,7 @@ class BookingEventsTest {
         void dueLaterIsNotOverdue() {
             // Arrange
             createBookingDue(localNow().plusSeconds(1));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             List<Booking> overdue = bookingService.checkOverdueBookings();
@@ -735,7 +736,7 @@ class BookingEventsTest {
             // Arrange
             Booking booking = createBookingDue(localNow().plusHours(1));
             bookingService.checkOverdueBookings();
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
             Instant twoHoursLater = NOW.plusSeconds(2 * 3600);
             clock.set(twoHoursLater);
 
@@ -752,7 +753,7 @@ class BookingEventsTest {
         void theSameBookingIsOnlyReportedOnce() {
             // Arrange
             createBookingDue(localNow().minusDays(1));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
             bookingService.checkOverdueBookings();
 
             // Act
@@ -783,7 +784,7 @@ class BookingEventsTest {
             Booking first = createBookingDue(localNow().minusDays(2));
             Booking second = createBookingDue(localNow().minusDays(1));
             createBookingDue(localNow().plusDays(1));
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             List<Booking> overdue = bookingService.checkOverdueBookings();
@@ -818,7 +819,7 @@ class BookingEventsTest {
             // Arrange
             Booking late = createBookingDue(localNow().minusDays(1));
             bookingService.returnBooking(late.id());
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             List<Booking> overdue = bookingService.checkOverdueBookings();
@@ -833,7 +834,7 @@ class BookingEventsTest {
             // Arrange
             Booking late = createBookingDue(localNow().minusDays(1));
             bookingService.cancelBooking(late.id());
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             List<Booking> overdue = bookingService.checkOverdueBookings();
@@ -846,7 +847,7 @@ class BookingEventsTest {
         @Test
         void withoutBookingsNothingIsReported() {
             // Arrange
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
             List<Booking> overdue = bookingService.checkOverdueBookings();
@@ -888,7 +889,7 @@ class BookingEventsTest {
         void theClockIsReadAgainForEveryEvent() {
             // Arrange
             Instant later = NOW.plusSeconds(60);
-            bookingService.addListener(event -> receivedEvents.add(event));
+            BookingEventPublisher.addListener(event -> receivedEvents.add(event));
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
             clock.set(later);
 

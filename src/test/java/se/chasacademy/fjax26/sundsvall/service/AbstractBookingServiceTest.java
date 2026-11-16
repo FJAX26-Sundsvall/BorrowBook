@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingHasWrongStateBeforeBorrowedException;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingNotFoundException;
@@ -912,7 +913,7 @@ abstract class AbstractBookingServiceTest {
     void createBookingShouldNotifyListenerWithCreatedEvent() {
         // Arrange
         List<BookingEvent> receivedEvents = new ArrayList<>();
-        bookingService.addListener(receivedEvents::add);
+        BookingEventPublisher.addListener(receivedEvents::add);
 
         // Act
         Booking booking = bookingService.createBooking(
@@ -934,7 +935,7 @@ abstract class AbstractBookingServiceTest {
         Booking booking = bookingService.createBooking(
                 createEquipment(), createUser(), now.minusDays(7), now.minusDays(1));
         List<BookingEvent> receivedEvents = new ArrayList<>();
-        bookingService.addListener(receivedEvents::add);
+        BookingEventPublisher.addListener(receivedEvents::add);
 
         // Act
         bookingService.checkOverdueBookings();
@@ -1134,7 +1135,7 @@ abstract class AbstractBookingServiceTest {
         // Arrange
         Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
         List<BookingEvent> receivedEvents = new ArrayList<>();
-        bookingService.addListener(receivedEvents::add);
+        BookingEventPublisher.addListener(receivedEvents::add);
 
         // Act
         bookingService.setBookingStatusBorrowed(booking, createUser(UserRole.LEADER));

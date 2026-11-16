@@ -1,6 +1,7 @@
 package se.chasacademy.fjax26.sundsvall;
 
 
+import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.exceptions.StorageException;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.repository.json.*;
@@ -44,7 +45,7 @@ public class Main {
             BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService);
             UserService userService = new UserService(userRepository, equipmentService);
 
-            bookingService.addListener(event ->
+            BookingEventPublisher.addListener(event ->
                     IO.println(DATE_FORMATTER.format(event.loggedAtTime()) + " - " + event.type() + ": "
                             + userService.getUserById(event.customerId()).getName() + " – " + event.itemName()));
 
