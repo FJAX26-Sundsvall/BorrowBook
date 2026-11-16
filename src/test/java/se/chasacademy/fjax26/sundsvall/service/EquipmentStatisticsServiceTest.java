@@ -15,10 +15,12 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EquipmentStatisticsServiceTest {
 
@@ -275,4 +277,240 @@ public class EquipmentStatisticsServiceTest {
         assertNull(bookingsCountByCategory.get("VEHICLE"));
     }
 
+    /// --------------------------------------------------------------------------------------------
+    /// Equipment usage statistics (countBookingsPerItem, findMostBookedItem, findItemsWithNoBookings)
+
+    private static final LocalDateTime PERIOD_START = LocalDateTime.of(2026, 10, 1, 0, 0);
+    private static final LocalDateTime PERIOD_END = LocalDateTime.of(2026, 10, 31, 23, 59);
+
+    private Equipment createEquipment(String name) {
+        return equipmentService.createEquipment(name, "Test equipment", "SPORT", null, null, null);
+    }
+
+    private Booking saveBooking(Equipment equipment, LocalDateTime start, LocalDateTime end) {
+        return bookingRepository.save(
+                new Booking(UUID.randomUUID(), equipment.getId(), UUID.randomUUID(), start, end));
+    }
+
+    private Booking saveBookingInPeriod(Equipment equipment) {
+        return saveBooking(equipment,
+                LocalDateTime.of(2026, 10, 10, 10, 0),
+                LocalDateTime.of(2026, 10, 12, 10, 0));
+    }
+
+    private Booking saveBookingBeforePeriod(Equipment equipment) {
+        return saveBooking(equipment,
+                LocalDateTime.of(2026, 9, 1, 10, 0),
+                LocalDateTime.of(2026, 9, 5, 10, 0));
+    }
+
+    private Map<UUID, Long> countsInPeriod() {
+        return statisticsService.countBookingsPerItem(PERIOD_START, PERIOD_END);
+    }
+
+// ---- countBookingsPerItem ----
+
+    @Test
+    void countBookingsPerItemShouldOnlyCountBookingsThatOverlapPeriod() {
+        // Arrange
+        Equipment ball = createEquipment("Ball");
+        saveBookingBeforePeriod(ball);
+        saveBooking(ball, LocalDateTime.of(2026, 11, 5, 10, 0), LocalDateTime.of(2026, 11, 7, 10, 0));
+        saveBookingInPeriod(ball);
+        saveBooking(ball, LocalDateTime.of(2026, 9, 28, 10, 0), LocalDateTime.of(2026, 10, 2, 10, 0));
+
+        // Act
+        Map<UUID, Long> counts = countsInPeriod();
+
+        // Assert
+        assertEquals(2L, counts.get(ball.getId()));
+    }
+
+    @Test
+    void countBookingsPerItemShouldNotCountBookingEndingExactlyWhenPeriodStarts() {
+        // Arrange
+        Equipment ball = createEquipment("Ball");
+        saveBooking(ball, LocalDateTime.of(2026, 9, 28, 10, 0), PERIOD_START);
+
+        // Act
+        Map<UUID, Long> counts = countsInPeriod();
+
+        // Assert
+        assertTrue(counts.isEmpty());
+    }
+
+    @Test
+    void countBookingsPerItemShouldIgnoreCanceledButCountReturnedBookings() {
+        // Arrange
+        Equipment ball = createEquipment("Ball");
+        Booking canceled = saveBookingInPeriod(ball);
+        Booking returned = saveBookingInPeriod(ball);
+        bookingRepository.save(canceled.withStatus(BookingStatus.CANCELED));
+        bookingRepository.save(returned.withStatus(BookingStatus.RETURNED));
+
+        // Act
+        Map<UUID, Long> counts = countsInPeriod();
+
+        // Assert
+        assertEquals(1L, counts.get(ball.getId()));
+    }
+
+    @Test
+    void countBookingsPerItemShouldReturnEmptyMapWhenNoBookingsExist() {
+        // Arrange
+        createEquipment("Ball");
+
+        // Act
+        Map<UUID, Long> counts = countsInPeriod();
+
+        // Assert
+        assertTrue(counts.isEmpty());
+    }
+
+    @Test
+    void countBookingsPerItemShouldThrowWhenFromIsAfterTo() {
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> statisticsService.countBookingsPerItem(PERIOD_END, PERIOD_START));
+    }
+
+    @Test
+    void countBookingsPerItemShouldThrowWhenPeriodIsNull() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> statisticsService.countBookingsPerItem(null, PERIOD_END));
+        assertThrows(NullPointerException.class,
+                () -> statisticsService.countBookingsPerItem(PERIOD_START, null));
+    }
+
+// ---- findMostBookedItem ----
+
+    @Test
+    void findMostBookedItemShouldReturnEquipmentWithMostBookings() {
+        // Arrange
+        Equipment ball = createEquipment("Ball");
+        Equipment tent = createEquipment("Tent");
+        saveBookingInPeriod(ball);
+        saveBookingInPeriod(ball);
+        saveBookingInPeriod(tent);
+
+        // Act
+        Optional<Equipment> result = statisticsService.findMostBookedItem(countsInPeriod());
+
+        // Assert
+        assertTrue(result.isPresent());
+        assertEquals(ball.getId(), result.get().getId());
+    }
+
+    @Test
+    void findMostBookedItemShouldIgnoreBookingsOutsidePeriod() {
+        // Arrange
+        Equipment ball = createEquipment("Ball");
+        Equipment tent = createEquipment("Tent");
+        saveBookingBeforePeriod(tent);
+        saveBookingBeforePeriod(tent);
+        saveBookingInPeriod(ball);
+
+        // Act
+        Optional<Equipment> result = statisticsService.findMostBookedItem(countsInPeriod());
+
+        // Assert
+        assertEquals(ball.getId(), result.orElseThrow().getId());
+    }
+
+    @Test
+    void findMostBookedItemShouldReturnEmptyWhenNoBookingsInPeriod() {
+        // Arrange
+        Equipment ball = createEquipment("Ball");
+        saveBookingBeforePeriod(ball);
+
+        // Act
+        Optional<Equipment> result = statisticsService.findMostBookedItem(countsInPeriod());
+
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void findMostBookedItemShouldPickAlphabeticallyFirstWhenTied() {
+        // Arrange - Tent is created first so the result does not depend on insertion order
+        Equipment tent = createEquipment("Tent");
+        Equipment ball = createEquipment("Ball");
+        saveBookingInPeriod(tent);
+        saveBookingInPeriod(ball);
+
+        // Act
+        Optional<Equipment> result = statisticsService.findMostBookedItem(countsInPeriod());
+
+        // Assert
+        assertEquals("Ball", result.orElseThrow().getName());
+    }
+
+// ---- findItemsWithNoBookings ----
+
+    @Test
+    void findItemsWithNoBookingsShouldReturnOnlyUnbookedEquipmentSortedByName() {
+        // Arrange
+        Equipment ball = createEquipment("Ball");
+        createEquipment("Tent");
+        createEquipment("Kayak");
+        saveBookingInPeriod(ball);
+
+        // Act
+        List<Equipment> result = statisticsService.findItemsWithNoBookings(countsInPeriod());
+
+        // Assert
+        assertEquals(List.of("Kayak", "Tent"), result.stream().map(Equipment::getName).toList());
+    }
+
+    @Test
+    void findItemsWithNoBookingsShouldIncludeEquipmentOnlyBookedOutsidePeriod() {
+        // Arrange
+        Equipment ball = createEquipment("Ball");
+        saveBookingBeforePeriod(ball);
+
+        // Act
+        List<Equipment> result = statisticsService.findItemsWithNoBookings(countsInPeriod());
+
+        // Assert
+        assertEquals(1, result.size());
+        assertEquals(ball.getId(), result.getFirst().getId());
+    }
+
+    @Test
+    void findItemsWithNoBookingsShouldIncludeEquipmentWithOnlyCanceledBookings() {
+        // Arrange
+        Equipment ball = createEquipment("Ball");
+        Booking booking = saveBookingInPeriod(ball);
+        bookingRepository.save(booking.withStatus(BookingStatus.CANCELED));
+
+        // Act
+        List<Equipment> result = statisticsService.findItemsWithNoBookings(countsInPeriod());
+
+        // Assert
+        assertEquals(1, result.size());
+        assertEquals(ball.getId(), result.getFirst().getId());
+    }
+
+    @Test
+    void findItemsWithNoBookingsShouldReturnEmptyListWhenAllEquipmentIsBooked() {
+        // Arrange
+        saveBookingInPeriod(createEquipment("Ball"));
+        saveBookingInPeriod(createEquipment("Tent"));
+
+        // Act
+        List<Equipment> result = statisticsService.findItemsWithNoBookings(countsInPeriod());
+
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void findItemsWithNoBookingsShouldReturnEmptyListWhenNoEquipmentExists() {
+        // Act
+        List<Equipment> result = statisticsService.findItemsWithNoBookings(countsInPeriod());
+
+        // Assert
+        assertTrue(result.isEmpty());
+    }
 }

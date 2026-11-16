@@ -11,16 +11,14 @@ import se.chasacademy.fjax26.sundsvall.exceptions.BookingHasWrongStateBeforeBorr
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingNotFoundException;
 import se.chasacademy.fjax26.sundsvall.exceptions.NotEnoughPrivilegesException;
 import se.chasacademy.fjax26.sundsvall.model.*;
-import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
-import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryActivityRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
+import se.chasacademy.fjax26.sundsvall.repository.*;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -38,7 +36,6 @@ abstract class AbstractBookingServiceTest {
     BookingEventPublisher bookingEventPublisher;
 
     protected abstract BookingRepository createBookingRepository();
-
     protected abstract EquipmentRepository createEquipmentRepository();
 
     @BeforeEach
