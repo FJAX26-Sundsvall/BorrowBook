@@ -5,8 +5,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class BookingEventPublisher {
 
-    public BookingEventPublisher() {}
-
     private final List<BookingEventListener> listeners = new CopyOnWriteArrayList<>();
 
     public void addListener(BookingEventListener listener) {
