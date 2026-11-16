@@ -13,7 +13,7 @@ import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.DATE_FORMATTER;
 
 public class Main {
 
-    static void main() {
+    static void main(String[] args) {
 
         try {
             EquipmentRepository equipmentRepository;
@@ -22,8 +22,7 @@ public class Main {
             UserRepository userRepository;
             ActivityRepository activityRepository;
 
-            boolean JsonRepo = false; // just a fast switch for running demo with json or inMemory repo, got tired of commenting : )
-            if (JsonRepo) {
+            if (args[0].equals("JSON")) {
                 equipmentRepository = new JsonEquipmentRepository(Path.of("equipment.json"));
                 bookingRepository = new JsonBookingRepository(Path.of("bookings.json"));
                 categoryRepository = new JsonCategoryRepository(Path.of("categories.json"));
