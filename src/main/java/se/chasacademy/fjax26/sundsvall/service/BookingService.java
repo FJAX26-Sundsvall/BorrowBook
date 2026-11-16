@@ -271,29 +271,4 @@ public class BookingService {
         return repository.findActiveById(id);
     }
 
-    public Map<UUID, Long> countBookingsPerItem(LocalDateTime from, LocalDateTime to) {
-        Objects.requireNonNull(from, "from cannot be null");
-        Objects.requireNonNull(to, "to cannot be null");
-        if (from.isAfter(to)) {
-            throw new IllegalArgumentException("from cannot be after to");
-        }
-        return repository.findAll().stream()
-                .filter(b -> b.status() != BookingStatus.CANCELED)
-                .filter(b -> b.bookingDate().isBefore(to) && b.dueDate().isAfter(from))
-                .collect(Collectors.groupingBy(Booking::itemId, Collectors.counting()));
-    }
-
-    public Optional<Equipment> findMostBookedItem(Map<UUID, Long> counts) {
-        return equipmentService.getAll().stream()
-                .filter(e -> counts.containsKey(e.getId()))
-                .max(Comparator.comparingLong((Equipment e) -> counts.get(e.getId()))
-                        .thenComparing(Equipment::getName, Comparator.reverseOrder()));
-    }
-
-    public List<Equipment> findItemsWithNoBookings(Map<UUID, Long> counts) {
-        return equipmentService.getAll().stream()
-                .filter(e -> !counts.containsKey(e.getId()))
-                .sorted(Comparator.comparing(Equipment::getName))
-                .toList();
-    }
 }
