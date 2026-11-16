@@ -37,7 +37,7 @@ public class BookingService {
         this.bookingRules = createBookingRules();
         this.clock = Objects.requireNonNull(clock);
         this.overdueDateBookings = new HashSet<>();
-        this.bookingEventPublisher = bookingEventPublisher;
+        this.bookingEventPublisher = Objects.requireNonNull(bookingEventPublisher);
     }
 
     public List<Booking> checkOverdueBookings() {
