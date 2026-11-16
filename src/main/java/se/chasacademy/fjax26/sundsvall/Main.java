@@ -21,7 +21,7 @@ public class Main {
             UserRepository userRepository;
             ActivityRepository activityRepository;
 
-            boolean JsonRepo = true; // just a fast switch for running demo with json or inMemory repo, got tired of commenting : )
+            boolean JsonRepo = false; // just a fast switch for running demo with json or inMemory repo, got tired of commenting : )
             if (JsonRepo) {
                 equipmentRepository = new JsonEquipmentRepository(Path.of("equipment.json"));
                 bookingRepository = new JsonBookingRepository(Path.of("bookings.json"));
