@@ -1,7 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
-import se.chasacademy.fjax26.sundsvall.event.BookingEventListener;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingHasWrongStateBeforeBorrowedException;
@@ -22,21 +21,23 @@ public class BookingService {
     private final BookingRepository repository;
     private final ActivityService activityService;
     private final EquipmentService equipmentService;
+    private final BookingEventPublisher bookingEventPublisher;
     private final Clock clock;
     private final List<BookingRule> bookingRules;
     private final Set<UUID> overdueDateBookings;
 
-    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService){
-        this(repository, activityService, equipmentService, Clock.systemUTC());
+    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, BookingEventPublisher bookingEventPublisher){
+        this(repository, activityService, equipmentService, bookingEventPublisher, Clock.systemUTC());
     }
 
-    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, Clock clock) {
+    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, BookingEventPublisher bookingEventPublisher, Clock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.activityService = Objects.requireNonNull(activityService);
         this.equipmentService = equipmentService;
         this.bookingRules = createBookingRules();
         this.clock = Objects.requireNonNull(clock);
         this.overdueDateBookings = new HashSet<>();
+        this.bookingEventPublisher = bookingEventPublisher;
     }
 
     public List<Booking> checkOverdueBookings() {
@@ -51,7 +52,7 @@ public class BookingService {
                 .toList();
 
         for (Booking booking : overdueDate) {
-            BookingEventPublisher.notifyListeners(new BookingEvent(
+            bookingEventPublisher.notifyListeners(new BookingEvent(
                     BookingEventType.OVERDUE,
                     booking.id(),
                     booking.itemId(),
@@ -99,7 +100,7 @@ public class BookingService {
                 "A booking was created: " + savedBooking.id()
         );
 
-        BookingEventPublisher.notifyListeners(new BookingEvent(
+        bookingEventPublisher.notifyListeners(new BookingEvent(
                 BookingEventType.CREATED, savedBooking.id(),
                 savedBooking.itemId(), savedBooking.customerId(),
                 equipment.getName(), clock.instant()));
@@ -146,7 +147,7 @@ public class BookingService {
                 "A booking was canceled: " + savedBooking.id()
         );
 
-        BookingEventPublisher.notifyListeners(new BookingEvent(
+        bookingEventPublisher.notifyListeners(new BookingEvent(
                 BookingEventType.CANCELLED,
                 savedBooking.id(),
                 booking.itemId(),
@@ -172,7 +173,7 @@ public class BookingService {
                 "A booking was returned: " + savedBooking.id()
         );
 
-        BookingEventPublisher.notifyListeners(new BookingEvent(
+        bookingEventPublisher.notifyListeners(new BookingEvent(
                 BookingEventType.RETURNED,
                 savedBooking.id(),
                 booking.itemId(),

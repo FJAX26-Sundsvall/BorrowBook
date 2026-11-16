@@ -2,6 +2,7 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Category;
@@ -31,6 +32,7 @@ public class EquipmentStatisticsServiceTest {
     UUID createdBy2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
     UUID createdBy3 = UUID.fromString("00000000-0000-0000-0000-000000000003");
     Clock clock = Clock.fixed(Instant.now(), ZoneId.systemDefault());
+    BookingEventPublisher bookingEventPublisher;
 
     @BeforeEach
     void setup() {
@@ -38,7 +40,8 @@ public class EquipmentStatisticsServiceTest {
         categoryService = new CategoryService(new InMemoryCategoryRepository());
         equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService);
         activityService = new ActivityService(new InMemoryActivityRepository());
-        bookingService = new BookingService(bookingRepository, activityService, equipmentService, clock);
+        bookingEventPublisher = new BookingEventPublisher();
+        bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
         statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
         Category sport = new Category("SPORT", "Sport", createdBy, null);
         Category tool = new Category("TOOL", "Tool", createdBy2, null);

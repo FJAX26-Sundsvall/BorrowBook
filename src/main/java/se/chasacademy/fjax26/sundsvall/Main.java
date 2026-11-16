@@ -39,13 +39,13 @@ public class Main {
 
             CategoryService categoryService = new CategoryService(categoryRepository);
             ActivityService activityService = new ActivityService(activityRepository);
-
+            BookingEventPublisher bookingEventPublisher = new BookingEventPublisher();
             EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
             EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
-            BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService);
+            BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher);
             UserService userService = new UserService(userRepository, equipmentService);
 
-            BookingEventPublisher.addListener(event ->
+            bookingEventPublisher.addListener(event ->
                     IO.println(DATE_FORMATTER.format(event.loggedAtTime()) + " - " + event.type() + ": "
                             + userService.getUserById(event.customerId()).getName() + " – " + event.itemName()));
 
