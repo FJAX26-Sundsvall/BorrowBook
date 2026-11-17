@@ -50,13 +50,13 @@ public class User {
         return Set.copyOf(equipmentFavorites);
     }
 
-    public void addEquipmentFavorite(UUID equipmentUUIDAddAsFavorite) {
-        equipmentFavorites.add(equipmentUUIDAddAsFavorite);
+    public void addEquipmentFavorite(UUID equipmentUUID) {
+        equipmentFavorites.add(equipmentUUID);
     }
 
-    public void removeEquipmentFavorite(UUID equipmentUUIDRemoveAsFavorite) {
-        if (equipmentFavorites.contains(equipmentUUIDRemoveAsFavorite)) {
-            equipmentFavorites.remove(equipmentUUIDRemoveAsFavorite);
+    public void removeEquipmentFavorite(UUID equipmentUUID) {
+        if (equipmentFavorites.contains(equipmentUUID)) {
+            equipmentFavorites.remove(equipmentUUID);
         } else {
             throw new IllegalArgumentException("Equipment not in Favorite List");
         }
