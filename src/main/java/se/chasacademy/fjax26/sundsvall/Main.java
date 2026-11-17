@@ -23,12 +23,14 @@ public class Main {
             ActivityRepository activityRepository;
 
             if (args.length > 0 && args[0].equals("JSON")) {
+                IO.println("\nUsing JSON repositories...\n");
                 equipmentRepository = new JsonEquipmentRepository(Path.of("equipment.json"));
                 bookingRepository = new JsonBookingRepository(Path.of("bookings.json"));
                 categoryRepository = new JsonCategoryRepository(Path.of("categories.json"));
                 userRepository = new JsonUserRepository(Path.of("users.json"));
                 activityRepository = new JsonActivityRepository(Path.of("activity_log.json"));
             } else {
+                IO.println("\nUsing InMemory repositories...\n");
                 equipmentRepository = new InMemoryEquipmentRepository();
                 categoryRepository = new InMemoryCategoryRepository();
                 bookingRepository = new InMemoryBookingRepository();
