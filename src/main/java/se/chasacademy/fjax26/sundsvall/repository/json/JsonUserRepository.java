@@ -4,7 +4,6 @@ import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
