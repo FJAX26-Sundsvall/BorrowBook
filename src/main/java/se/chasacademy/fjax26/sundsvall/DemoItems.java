@@ -1,9 +1,6 @@
 package se.chasacademy.fjax26.sundsvall;
 
-import se.chasacademy.fjax26.sundsvall.model.Booking;
-import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.model.User;
-import se.chasacademy.fjax26.sundsvall.model.UserRole;
+import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.service.BookingService;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
@@ -33,8 +30,13 @@ public class DemoItems {
 
     public void demoItems() {
 
-        // Initial categories are seeded in InMemoryCategoryRepository: seedInitialCategories()
+        // Initial categories are seeded from CategorySeeder.seedInitialCategories()
 
+        if (!equipmentService.getAll().isEmpty() || !userService.getAll().isEmpty()) {
+            return;
+        }
+
+        equipmentService.createEquipment("OverDueItem", "DelayedItem", "SPORT", "Sleepy", "Alert AB", null);
         equipmentService.createEquipment("Football", "Round ball", "SPORT", "Adidas", "Unisport", Map.of("size", "M"));
         equipmentService.createEquipment("Baseball", "Small and hard ball", "SPORT", "Nike", "Sports Wholesaler", Map.of("size", "M"));
         equipmentService.createEquipment("Mazda", "Reliable car", "VEHICLE_CAR", "Mazda", "Auto Center", Map.of("color", "Red"));
@@ -52,12 +54,26 @@ public class DemoItems {
         userService.createUser("Kalle", "email@example.com, 0701234567", UserRole.MEMBER);
         userService.createUser("Mr Admin", "email@example.com, 0701234567", UserRole.ADMIN);
         userService.createUser("Mr Leader", "email@example.com, 0701234567", UserRole.LEADER);
+        userService.createUser("Mr Sleepy", "info@www.com", UserRole.MEMBER);
 
+        Equipment overDueItem = equipmentService.getEquipmentByName("overDueItem").getFirst();
         Equipment football = equipmentService.getEquipmentByName("Football").getFirst();
         User user = userService.getUsersByName("Kalle").getFirst();
-
+        User admin = userService.getUsersByName("Mr Admin").getFirst();
+        User userOverDue = userService.getUsersByName("Mr Sleepy").getFirst();
         LocalDateTime bookingDate = LocalDateTime.now();
         LocalDateTime dueDate = bookingDate.plusDays(7);
+        LocalDateTime overDuedDate = bookingDate.minusDays(7);
+
+        Booking overDueBooking = bookingService.createBooking(
+                    overDueItem,
+                    userOverDue,
+                    bookingDate.minusDays(10),
+                    overDuedDate
+
+            );
+
+        bookingService.setBookingStatusBorrowed(overDueBooking, admin);
 
         Booking booking = bookingService.createBooking(
                 football,

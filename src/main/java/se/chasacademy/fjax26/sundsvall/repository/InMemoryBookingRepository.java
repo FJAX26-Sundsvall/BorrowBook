@@ -8,8 +8,8 @@ public class InMemoryBookingRepository implements BookingRepository {
     private final Map<UUID, Booking> bookings = new HashMap<>();
 
 
-    ///// Map.put() returns null for a new entry and the previous value when updating.
-    /// // We return the saved booking so BookingService always receives the correct object.
+    /// Map.put() returns null for a new entry and the previous value when updating.
+    /// We return the saved booking so BookingService always receives the correct object.
     @Override
     public Booking save(Booking booking) {
         bookings.put(booking.id(), booking);
@@ -61,6 +61,12 @@ public class InMemoryBookingRepository implements BookingRepository {
                 .filter(booking -> booking.customerId().equals(customerId))
                 .filter(booking -> booking.status().isActive())
                 .toList();
+    }
+
+    @Override
+    public Optional<Booking> findActiveById(UUID id) {
+        return findById(id)
+                .filter(booking -> booking.status().isActive());
     }
 
 }

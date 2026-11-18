@@ -11,6 +11,8 @@ import java.util.List;
 
 public class PrintOutAllThroughServicesFromRepositories {
 
+    private PrintOutAllThroughServicesFromRepositories() {}
+
     public static void printOutAll(
             EquipmentService equipmentService,
             UserService userService,

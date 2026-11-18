@@ -21,10 +21,10 @@ public class InMemoryEquipmentRepositoryTest {
         Equipment football = new Equipment(footballId, "Fotboll", "En vanlig fotboll", "BALL", null, null, null);
         Equipment guitar = new Equipment(guitarId, "Gibson", "En sällsynt Gibson värd 1 miljon", "GUITAR", null, null, null);
 
-        repository.saveEquipment(football);
-        repository.saveEquipment(guitar);
+        repository.save(football);
+        repository.save(guitar);
         //Act
-       List<Equipment> allEquipment = repository.getAll();
+       List<Equipment> allEquipment = repository.findAll();
         //Assert
         assertEquals(2, allEquipment.size());
         assertTrue(allEquipment.contains(football));
@@ -36,7 +36,7 @@ public class InMemoryEquipmentRepositoryTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         // Act
-        List<Equipment> allEquipment = repository.getAll();
+        List<Equipment> allEquipment = repository.findAll();
         // Assert
         assertTrue(allEquipment.isEmpty());
     }
@@ -71,13 +71,13 @@ public class InMemoryEquipmentRepositoryTest {
         );
 
 
-        repository.saveEquipment(football);
-        repository.saveEquipment(guitar);
+        repository.save(football);
+        repository.save(guitar);
 
         equipmentService.markAsBooked(guitar.getId());
 
         // Act
-        List<Equipment> allEquipment = repository.getAll();
+        List<Equipment> allEquipment = repository.findAll();
 
         // Assert
         assertEquals(2, allEquipment.size());

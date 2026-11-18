@@ -5,10 +5,7 @@ import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public class UserService {
 
@@ -29,11 +26,16 @@ public class UserService {
     }
 
     public void createUser(String name, String contactInfo, UserRole role) {
-        repository.saveUser(new User(repository.generateRandomId(), name, contactInfo, role));
+        repository.save(new User(repository.generateRandomId(), name, contactInfo, role));
     }
 
     public List<User> getAll() {
-        return List.copyOf(repository.getAll());
+        return List.copyOf(repository.findAll());
+    }
+
+    public User getUserById(UUID uuid) {
+        Optional<User> foundUser = repository.findById(uuid);
+        return foundUser.orElseThrow(() -> new IllegalArgumentException("Could not find user with ID: " + uuid));
     }
 
     public List<User> getUsersByName(String name) {
@@ -47,10 +49,6 @@ public class UserService {
                 .filter(e -> e.getName().toLowerCase(Locale.ROOT)
                         .contains(name.toLowerCase(Locale.ROOT)))
                 .toList();
-    }
-
-    public void removeUser(UUID id) {
-        repository.removeUser(id);
     }
 
     /// @param user User to get Favorites for
@@ -99,5 +97,9 @@ public class UserService {
         getAll().stream()
                 .filter(u -> u.getEquipmentFavorites().contains(uuid))
                 .forEach(u -> u.removeEquipmentFavorite(uuid));
+    }
+
+    public Optional<User> findUserByEmail(String email) {
+        return repository.findUserByEmail(email);
     }
 }

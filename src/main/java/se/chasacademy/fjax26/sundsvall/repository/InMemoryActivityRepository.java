@@ -19,7 +19,7 @@ public class InMemoryActivityRepository implements ActivityRepository {
     }
 
     @Override
-    public Optional<Activity> findById(long id) {
+    public Optional<Activity> findById(Long id) {
         return activities.stream()
                 .filter(activity -> activity.id() == id)
                 .findFirst();

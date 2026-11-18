@@ -1,6 +1,5 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.exception.ResourceNotFoundException;
 import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -65,12 +64,12 @@ public class EquipmentService {
         }
 
         Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId, manufacturer, supplier, inputAttributes);
-        repository.saveEquipment(equipment);
+        repository.save(equipment);
         return equipment;
     }
 
     public List<Equipment> getAll() {
-        return repository.getAll();
+        return repository.findAll();
     }
 
     public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
@@ -87,18 +86,16 @@ public class EquipmentService {
                 .toList();
     }
 
-    public Equipment getEquipmentById(UUID id) {
+    public Optional<Equipment> findEquipmentById(UUID id) {
         if (id == null) {
-            throw new IllegalArgumentException("Equipment ID cannot be null");
+            throw new IllegalArgumentException("ID cannot be null");
         }
 
-        Equipment equipment = repository.getEquipmentById(id);
+        return repository.findById(id);
+    }
 
-        if (equipment == null) {
-            throw new ResourceNotFoundException(id);
-        }
-
-        return equipment;
+    public Equipment getEquipmentById(UUID id) {
+        return findEquipmentById(id).orElse(null);
     }
 
     public List<Equipment> getEquipmentByName(String name) {
@@ -112,12 +109,14 @@ public class EquipmentService {
                 .toList();
     }
 
-    /// Permanent Removal of Equipment
+    /// Permanently removes a piece of equipment.
     ///
-    /// @param id UUID of Equipment to Remove
-    /// @implNote Remember to call Method in [UserService#removeFavoriteFromAllUsers(UUID, User)] when using this method.
+    /// Implementation note: call [UserService#removeFavoriteFromAllUsers(UUID, User)]
+    /// as well, so that the removed equipment does not stay in any user's favorites.
+    ///
+    /// @param id UUID of the equipment to remove
     public void removeEquipment(UUID id) {
-        repository.removeEquipment(id);
+        repository.deleteById(id);
     }
 
     /// Marks the specified equipment as under maintenance (e.g. for inspection, repair, or cleaning).
@@ -165,7 +164,7 @@ public class EquipmentService {
         }
 
         equipment.setStatus(newStatus);
-        repository.saveEquipment(equipment);
+        repository.save(equipment);
     }
 
     public List<Equipment> getEquipmentByCategory(String categoryString) {
@@ -203,7 +202,7 @@ public class EquipmentService {
     }
 
     private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
-        List<Equipment> eq = new ArrayList<>(repository.getAll());
+        List<Equipment> eq = new ArrayList<>(repository.findAll());
         eq.sort(comparator);
         return eq;
     }

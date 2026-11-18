@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall.repository;
 import se.chasacademy.fjax26.sundsvall.model.User;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface UserRepository {
@@ -11,11 +12,11 @@ public interface UserRepository {
         return UUID.randomUUID();
     }
 
-    List<User> getAll();
+    List<User> findAll();
 
-    void saveUser(User user);
+    User save(User user);
 
-    User getUserById(UUID id);
+    Optional<User> findById(UUID id);
 
-    void removeUser(UUID id);
+    Optional<User> findUserByEmail(String email);
 }

@@ -2,29 +2,29 @@ package se.chasacademy.fjax26.sundsvall.repository;
 
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class InMemoryEquipmentRepository implements EquipmentRepository {
     private final Map<UUID, Equipment> equipment = new HashMap<>();
 
-    public Equipment getEquipmentById(UUID id) {
-        return equipment.get(id);
+    @Override
+    public Optional<Equipment> findById(UUID id) {
+        return Optional.ofNullable(equipment.get(id));
     }
 
     @Override
-    public List<Equipment> getAll() {
+    public List<Equipment> findAll() {
         return List.copyOf(equipment.values());
     }
 
     @Override
-    public void removeEquipment(UUID id) {
-        equipment.remove(id);
+    public boolean deleteById(UUID id) {
+        return equipment.remove(id) != null;
     }
 
-    public void saveEquipment(Equipment equipment) {
+    @Override
+    public Equipment save(Equipment equipment) {
         this.equipment.put(equipment.getId(), equipment);
+        return equipment;
     }
 }
