@@ -63,7 +63,7 @@ class ActivityServiceTest {
 
         Booking booking = new Booking(
                 UUID.randomUUID(),
-                itemId,
+                List.of(itemId),
                 customerId,
                 LocalDateTime.now(),
                 LocalDateTime.now().plusDays(7)

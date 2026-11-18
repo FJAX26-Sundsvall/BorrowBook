@@ -313,7 +313,7 @@ class BookingEventsTest {
             // Assert
             BookingEvent event = receivedEvents.getFirst();
             assertEquals(booking.id(), event.bookingId());
-            assertEquals(football.getId(), event.itemId());
+            assertEquals(List.of(football.getId()), event.itemIds());
             assertEquals(user.getId(), event.customerId());
         }
 
@@ -363,8 +363,10 @@ class BookingEventsTest {
             // Arrange
             Equipment football = createEquipment("Football");
             List<Boolean> availableWhenHeard = new ArrayList<>();
-            bookingService.addListener(event -> availableWhenHeard.add(
-                    equipmentService.getEquipmentById(event.itemId()).isAvailable()));
+            bookingService.addListener(event -> event.itemIds().forEach(itemId ->
+                            availableWhenHeard.add(
+                                    equipmentService.getEquipmentById(itemId).isAvailable()
+                            )));
 
             // Act
             createBooking(football, createUser(UserRole.MEMBER));
@@ -453,7 +455,7 @@ class BookingEventsTest {
             // Assert
             BookingEvent event = receivedEvents.getFirst();
             assertEquals(booking.id(), event.bookingId());
-            assertEquals(football.getId(), event.itemId());
+            assertEquals(List.of(football.getId()), event.itemIds());
             assertEquals(user.getId(), event.customerId());
         }
 
@@ -490,8 +492,13 @@ class BookingEventsTest {
             // Arrange
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
             List<Boolean> availableWhenHeard = new ArrayList<>();
-            bookingService.addListener(event -> availableWhenHeard.add(
-                    equipmentService.getEquipmentById(event.itemId()).isAvailable()));
+            bookingService.addListener(event ->
+                    event.itemIds().forEach(itemId ->
+                            availableWhenHeard.add(
+                                    equipmentService.getEquipmentById(itemId).isAvailable()
+                            )
+                    )
+            );
 
             // Act
             bookingService.cancelBooking(booking.id());
@@ -561,7 +568,7 @@ class BookingEventsTest {
             // Assert
             BookingEvent event = receivedEvents.getFirst();
             assertEquals(booking.id(), event.bookingId());
-            assertEquals(football.getId(), event.itemId());
+            assertEquals(List.of(football.getId()), event.itemIds());
             assertEquals(user.getId(), event.customerId());
         }
 
@@ -598,9 +605,13 @@ class BookingEventsTest {
             // Arrange
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
             List<Boolean> availableWhenHeard = new ArrayList<>();
-            bookingService.addListener(event -> availableWhenHeard.add(
-                    equipmentService.getEquipmentById(event.itemId()).isAvailable()));
-
+            bookingService.addListener(event ->
+                    event.itemIds().forEach(itemId ->
+                            availableWhenHeard.add(
+                                    equipmentService.getEquipmentById(itemId).isAvailable()
+                            )
+                    )
+            );
             // Act
             bookingService.returnBooking(booking.id());
 
@@ -672,7 +683,7 @@ class BookingEventsTest {
             // Assert
             BookingEvent event = receivedEvents.getFirst();
             assertEquals(late.id(), event.bookingId());
-            assertEquals(guitar.getId(), event.itemId());
+            assertEquals(List.of(guitar.getId()), event.itemIds());
             assertEquals(user.getId(), event.customerId());
             assertEquals("Gibson Guitar", event.itemNames());
         }

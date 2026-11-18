@@ -56,7 +56,7 @@ public class EquipmentStatisticsServiceTest {
 
         Booking booking = new Booking(
                 UUID.randomUUID(),
-                equipmentId,
+                List.of(equipmentId),
                 UUID.randomUUID(),
                 LocalDateTime.now(),
                 LocalDateTime.now().plusDays(7),
@@ -92,7 +92,7 @@ public class EquipmentStatisticsServiceTest {
 
         Booking pendingBooking = new Booking(
                 UUID.randomUUID(),
-                equipmentId,
+                List.of(equipmentId),
                 customerId,
                 bookingDate,
                 dueDate,
@@ -101,7 +101,7 @@ public class EquipmentStatisticsServiceTest {
 
         Booking canceledBooking = new Booking(
                 UUID.randomUUID(),
-                equipmentId,
+                List.of(equipmentId),
                 customerId,
                 bookingDate,
                 dueDate,
@@ -130,7 +130,7 @@ public class EquipmentStatisticsServiceTest {
 
         Booking firstBooking = new Booking(
                 UUID.randomUUID(),
-                equipmentId,
+                List.of(equipmentId),
                 customerId,
                 bookingDate,
                 dueDate,
@@ -139,7 +139,7 @@ public class EquipmentStatisticsServiceTest {
 
         Booking secondBooking = new Booking(
                 UUID.randomUUID(),
-                equipmentId,
+                List.of(equipmentId),
                 customerId,
                 bookingDate,
                 dueDate,
@@ -148,7 +148,7 @@ public class EquipmentStatisticsServiceTest {
 
         Booking thirdBooking = new Booking(
                 UUID.randomUUID(),
-                equipmentId,
+                List.of(equipmentId),
                 customerId,
                 bookingDate,
                 dueDate,
@@ -179,7 +179,7 @@ public class EquipmentStatisticsServiceTest {
 
         Booking firstBooking = new Booking(
                 UUID.randomUUID(),
-                firstEquipmentId,
+                List.of(firstEquipmentId),
                 customerId,
                 bookingDate,
                 dueDate,
@@ -188,7 +188,7 @@ public class EquipmentStatisticsServiceTest {
 
         Booking secondBooking = new Booking(
                 UUID.randomUUID(),
-                firstEquipmentId,
+                List.of(firstEquipmentId),
                 customerId,
                 bookingDate,
                 dueDate,
@@ -197,7 +197,7 @@ public class EquipmentStatisticsServiceTest {
 
         Booking thirdBooking = new Booking(
                 UUID.randomUUID(),
-                secondEquipmentId,
+                List.of(secondEquipmentId),
                 customerId,
                 bookingDate,
                 dueDate,
@@ -227,9 +227,9 @@ public class EquipmentStatisticsServiceTest {
         LocalDateTime bookingDate = LocalDateTime.now();
         LocalDateTime dueDate = bookingDate.plusDays(7);
 
-        Booking booking1 = bookingRepository.save(new Booking(UUID.randomUUID(), mostUsed.getId(), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
-        Booking booking2 = bookingRepository.save(new Booking(UUID.randomUUID(), mostUsed.getId(), customerId, bookingDate, dueDate, BookingStatus.RETURNED));
-        Booking booking3 = bookingRepository.save(new Booking(UUID.randomUUID(), lessUsed.getId(), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
+        Booking booking1 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(mostUsed.getId()), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
+        Booking booking2 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(mostUsed.getId()), customerId, bookingDate, dueDate, BookingStatus.RETURNED));
+        Booking booking3 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(lessUsed.getId()), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
 
         bookingRepository.save(booking1);
         bookingRepository.save(booking2);
@@ -254,10 +254,10 @@ public class EquipmentStatisticsServiceTest {
         LocalDateTime bookingDate = LocalDateTime.now();
         LocalDateTime dueDate = bookingDate.plusDays(7);
 
-        Booking booking1 = bookingRepository.save(new Booking(UUID.randomUUID(), sport1.getId(), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
-        Booking booking2 = bookingRepository.save(new Booking(UUID.randomUUID(), sport1.getId(), customerId, bookingDate, dueDate, BookingStatus.RETURNED));
-        Booking booking3 = bookingRepository.save(new Booking(UUID.randomUUID(), sport2.getId(), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
-        Booking booking4 = bookingRepository.save(new Booking(UUID.randomUUID(), tool1.getId(), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
+        Booking booking1 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(sport1.getId()), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
+        Booking booking2 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(sport1.getId()), customerId, bookingDate, dueDate, BookingStatus.RETURNED));
+        Booking booking3 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(sport2.getId()), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
+        Booking booking4 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(tool1.getId()), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
 
 
         bookingRepository.save(booking1);
@@ -286,7 +286,7 @@ public class EquipmentStatisticsServiceTest {
 
     private Booking saveBooking(Equipment equipment, LocalDateTime start, LocalDateTime end) {
         return bookingRepository.save(
-                new Booking(UUID.randomUUID(), equipment.getId(), UUID.randomUUID(), start, end));
+                new Booking(UUID.randomUUID(), List.of(equipment.getId()), UUID.randomUUID(), start, end));
     }
 
     private Booking saveBookingInPeriod(Equipment equipment) {
