@@ -3,9 +3,7 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingHasWrongStateBeforeBorrowedException;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingNotFoundException;
-import se.chasacademy.fjax26.sundsvall.exceptions.NotEnoughPrivilegesException;
+import se.chasacademy.fjax26.sundsvall.exceptions.*;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
@@ -15,7 +13,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class BookingService {
 
@@ -34,7 +31,7 @@ public class BookingService {
     public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, BookingEventPublisher bookingEventPublisher, Clock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.activityService = Objects.requireNonNull(activityService);
-        this.equipmentService = equipmentService;
+        this.equipmentService = Objects.requireNonNull(equipmentService);
         this.bookingRules = createBookingRules();
         this.clock = Objects.requireNonNull(clock);
         this.overdueDateBookings = new HashSet<>();
@@ -69,14 +66,19 @@ public class BookingService {
 
         return List.of(
                 new BookingRule(
-                        (equipment, _) -> equipment.isAvailable(),
-                        (equipment, _) -> equipment.getName() + " is not available for booking"
+                        (equipment,_) -> equipment.isAvailable(),
+                        (equipment, user) ->
+                                new EquipmentUnavailableException(equipment.getId())
                 ),
                 new BookingRule(
-                        (_, user) -> repository.countActiveBookingsByCustomerId(user.getId())
-                                < user.getRole().getMaxActiveBookings(),
-                        (_, user) -> user.getRole() + "s can only have "
-                                + user.getRole().getMaxActiveBookings() + " active bookings"
+                        (_, user) ->
+                                repository.countActiveBookingsByCustomerId(user.getId())
+                                        < user.getRole().getMaxActiveBookings(),
+                        (equipment, user) ->
+                                new BookingLimitExceededException(
+                                        user.getId(),
+                                        user.getRole().getMaxActiveBookings()
+                                )
                 )
         );
     }

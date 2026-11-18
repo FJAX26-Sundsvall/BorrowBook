@@ -7,9 +7,7 @@ import org.junit.jupiter.api.function.Executable;
 import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingHasWrongStateBeforeBorrowedException;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingNotFoundException;
-import se.chasacademy.fjax26.sundsvall.exceptions.NotEnoughPrivilegesException;
+import se.chasacademy.fjax26.sundsvall.exceptions.*;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
@@ -18,7 +16,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -144,9 +141,8 @@ abstract class AbstractBookingServiceTest {
 
         // Act & Assert
         assertThrows(
-                IllegalArgumentException.class,
-                () -> bookingService.cancelBooking(UUID.randomUUID())
-        );
+                BookingNotFoundException.class,
+                () -> bookingService.cancelBooking(UUID.randomUUID()));
     }
 
     @Test
@@ -194,7 +190,7 @@ abstract class AbstractBookingServiceTest {
 
         // Act & Assert
         assertThrows(
-                IllegalArgumentException.class,
+                BookingNotFoundException.class,
                 () -> bookingService.returnBooking(UUID.randomUUID())
         );
     }
@@ -225,7 +221,7 @@ abstract class AbstractBookingServiceTest {
 
         // Act & Assert
         assertThrows(
-                IllegalArgumentException.class,
+                BookingNotFoundException.class,
                 () -> bookingService.getBookingDescription(UUID.randomUUID())
         );
     }
@@ -283,7 +279,7 @@ abstract class AbstractBookingServiceTest {
 
         //Assert
         assertThrows(
-                IllegalStateException.class, () ->
+                BookingLimitExceededException.class, () ->
                         bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate())
         );
     }
@@ -362,8 +358,8 @@ abstract class AbstractBookingServiceTest {
 
         //Assert
         assertThrows(
-                IllegalStateException.class, () ->
-                        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate())
+                BookingLimitExceededException.class, () ->
+                bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate())
         );
     }
 
@@ -408,8 +404,8 @@ abstract class AbstractBookingServiceTest {
 
         //Assert
         assertThrows(
-                IllegalStateException.class, () ->
-                        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate())
+                BookingLimitExceededException.class, () ->
+                bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate())
         );
     }
 
@@ -425,7 +421,7 @@ abstract class AbstractBookingServiceTest {
 
         // Act & Assert
         assertThrows(
-                IllegalStateException.class, () ->
+                EquipmentUnavailableException.class, () ->
                         bookingService.createBooking(equipment, member, bookingDate(), dueDate())
         );
     }
