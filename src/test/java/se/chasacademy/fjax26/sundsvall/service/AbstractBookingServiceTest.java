@@ -9,6 +9,7 @@ import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingAlreadyBorrowedException;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingAlreadyReturnedException;
+import se.chasacademy.fjax26.sundsvall.exceptions.BookingCanceledException;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingHasWrongStateBeforeBorrowedException;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingLimitExceededException;
 import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotAvailableException;
@@ -1375,6 +1376,40 @@ abstract class AbstractBookingServiceTest {
 
         // Assert
         assertThrows(BookingAlreadyReturnedException.class, act);
+        assertTrue(receivedEvents.isEmpty());
+        assertEquals(1, bookingService.getCompletedBookings(user.getId()).size());
+    }
+
+    @Test
+    void returnBookingShouldThrowBookingCanceledExceptionWhenBookingIsCanceled() {
+        // Arrange
+        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        bookingService.cancelBooking(booking.id());
+        Executable act = () -> bookingService.returnBooking(booking.id());
+
+        // Act
+        BookingCanceledException thrown = assertThrows(BookingCanceledException.class, act);
+
+        // Assert
+        assertEquals("Cant return a booking that is canceled", thrown.getMessage());
+        Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
+        assertEquals(BookingStatus.CANCELED, saved.status());
+    }
+
+    @Test
+    void returnBookingShouldNotNotifyWhenBookingIsCanceled() {
+        // Arrange
+        User user = createUser();
+        Booking booking = bookingService.createBooking(createEquipment(), user, bookingDate(), dueDate());
+        bookingService.cancelBooking(booking.id());
+        List<BookingEvent> receivedEvents = new ArrayList<>();
+        bookingEventPublisher.addListener(receivedEvents::add);
+
+        // Act
+        Executable act = () -> bookingService.returnBooking(booking.id());
+
+        // Assert
+        assertThrows(BookingCanceledException.class, act);
         assertTrue(receivedEvents.isEmpty());
         assertEquals(1, bookingService.getCompletedBookings(user.getId()).size());
     }

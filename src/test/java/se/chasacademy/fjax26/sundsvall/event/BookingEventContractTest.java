@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall.event;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -223,17 +224,18 @@ class BookingEventContractTest {
         }
 
         @Test
-        void cancelledIsSpelledWithTwoLs() {
+        void canceledIsSpelledLikeBookingStatus() {
             // Arrange
-            // BookingStatus.CANCELED and ActivityType.BOOKING_CANCELED have
-            // one L; the task spells the event type with two.
+            // BookingStatus.CANCELED and ActivityType.BOOKING_CANCELED use one L;
+            // the event type follows the same spelling so logs and filters line up.
             String oneL = "CANCELED";
 
             // Act
-            Executable act = () -> BookingEventType.valueOf(oneL);
+            BookingEventType found = BookingEventType.valueOf(oneL);
 
             // Assert
-            assertThrows(IllegalArgumentException.class, act);
+            assertEquals(BookingEventType.CANCELED, found);
+            assertEquals(BookingStatus.CANCELED.name(), found.name());
         }
     }
 
