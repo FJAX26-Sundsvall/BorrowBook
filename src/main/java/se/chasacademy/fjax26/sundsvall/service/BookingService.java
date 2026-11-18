@@ -162,11 +162,12 @@ public class BookingService {
                 eventType = BookingEventType.RETURNED;
                 activityType = ActivityType.BOOKING_RETURNED;
             }
+            default -> throw new IllegalStateException("Unexpected value: " + status);
         }
 
         activityService.logActivity(
                 activityType,
-                "A booking was " + eventType + ": " + savedBooking.id()
+                "A booking was " + eventType.toString().toLowerCase(Locale.ROOT) + ": " + savedBooking.id()
         );
 
         bookingEventPublisher.notifyListeners(new BookingEvent(
@@ -186,6 +187,10 @@ public class BookingService {
 
         if (booking.status() == BookingStatus.RETURNED) {
             throw new BookingAlreadyReturnedException("Cant return a booking that is already returned");
+        }
+
+        if (booking.status() == BookingStatus.CANCELED) {
+            throw new BookingCanceledException("Cant return a booking that is canceled");
         }
 
         return saveBookingWithNewStatus(booking, BookingStatus.RETURNED);
