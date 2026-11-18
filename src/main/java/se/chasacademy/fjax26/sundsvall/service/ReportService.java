@@ -3,8 +3,6 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
-import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 import se.chasacademy.fjax26.sundsvall.util.DateFormatter;
 
 import java.util.Comparator;
@@ -12,23 +10,23 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class ReportService {
-    private final BookingRepository bookingRepository;
-    private final EquipmentRepository equipmentRepository;
+    private final BookingService bookingService;
+    private final EquipmentService equipmentService;
 
-    public ReportService(BookingRepository bookingRepository, EquipmentRepository equipmentRepository) {
-        this.bookingRepository = Objects.requireNonNull(bookingRepository, "bookingRepository cannot be null");
-        this.equipmentRepository = Objects.requireNonNull(equipmentRepository, "equipmentRepository cannot be null");
+    public ReportService(BookingService bookingService, EquipmentService equipmentService) {
+        this.bookingService = Objects.requireNonNull(bookingService, "bookingService cannot be null");
+        this.equipmentService = Objects.requireNonNull(equipmentService, "equipmentService cannot be null");
     }
 
     private String formatBooking(Booking booking) {
-        String equipmentName = equipmentRepository.findById(booking.itemId())
+        String equipmentName = equipmentService.findEquipmentById(booking.itemId())
                 .map(Equipment::getName)
                 .orElse("Unknown equipment");
         return equipmentName + " (" + booking.status() + ", due " + DateFormatter.DATE_FORMATTER.format(booking.dueDate()) + ")";
     }
 
     public String getActiveBookingsReport() {
-        return bookingRepository.findAllActive()
+        return bookingService.getAllActiveBookings()
                 .stream()
                 .sorted(Comparator.comparing(Booking::dueDate))
                 .map(this::formatBooking)
@@ -36,7 +34,7 @@ public class ReportService {
     }
 
     public String getReturnedBookingsReport(){
-        return bookingRepository.findAll()
+        return bookingService.getAll()
                 .stream()
                 .filter(booking -> booking.status() == BookingStatus.RETURNED)
                 .sorted(Comparator.comparing(Booking::dueDate))

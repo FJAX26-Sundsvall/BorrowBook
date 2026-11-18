@@ -2,14 +2,13 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
-import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
+import se.chasacademy.fjax26.sundsvall.repository.*;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.UUID;
@@ -17,10 +16,15 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ReportServiceTest {
-
-    private BookingRepository bookingRepository;
-    private EquipmentRepository equipmentRepository;
-    private ReportService reportService;
+    Clock clock;
+    BookingRepository bookingRepository;
+    EquipmentRepository equipmentRepository;
+    EquipmentService equipmentService;
+    BookingService bookingService;
+    CategoryService categoryService;
+    ActivityService activityService;
+    BookingEventPublisher bookingEventPublisher;
+    ReportService reportService;
 
     private final UUID customerId = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private final UUID tentId = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
@@ -30,9 +34,15 @@ class ReportServiceTest {
 
     @BeforeEach
     void setUp() {
+        clock = Clock.systemUTC();
         bookingRepository = new InMemoryBookingRepository();
         equipmentRepository = new InMemoryEquipmentRepository();
-        reportService = new ReportService(bookingRepository, equipmentRepository);
+        categoryService = new CategoryService(new InMemoryCategoryRepository());
+        activityService = new ActivityService(new InMemoryActivityRepository());
+        equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        bookingEventPublisher = new BookingEventPublisher();
+        bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
+        reportService = new ReportService(bookingService, equipmentService);
 
         equipmentRepository.save(new Equipment(tentId, "Tent", "Two-person tent", "SPORT", null, null, Map.of()));
         equipmentRepository.save(new Equipment(kayakId, "Kayak", "Single kayak", "SPORT", null, null, Map.of()));
@@ -111,8 +121,8 @@ class ReportServiceTest {
     }
 
     @Test
-    void constructor_withNullRepository_throws() {
-        assertThrows(NullPointerException.class, () -> new ReportService(null, equipmentRepository));
-        assertThrows(NullPointerException.class, () -> new ReportService(bookingRepository, null));
+    void constructor_withNullService_throws() {
+        assertThrows(NullPointerException.class, () -> new ReportService(null, equipmentService));
+        assertThrows(NullPointerException.class, () -> new ReportService(bookingService, null));
     }
 }
