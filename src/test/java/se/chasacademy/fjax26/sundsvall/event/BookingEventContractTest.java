@@ -148,11 +148,11 @@ class BookingEventContractTest {
         void twoEventsWithTheSameDataAreEqual() {
             // Arrange
             BookingEvent first = new BookingEvent(
-                    BookingEventType.CANCELLED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.CANCELED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
 
             // Act
             BookingEvent second = new BookingEvent(
-                    BookingEventType.CANCELLED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.CANCELED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
 
             // Assert
             assertEquals(first, second);
@@ -206,7 +206,7 @@ class BookingEventContractTest {
         @Test
         void theyAreFoundByTheNamesOfTheTask() {
             // Arrange
-            List<String> names = List.of("CREATED", "RETURNED", "CANCELLED", "OVERDUE");
+            List<String> names = List.of("CREATED", "RETURNED", "CANCELED", "OVERDUE");
 
             // Act
             List<BookingEventType> found = new ArrayList<>();
@@ -218,7 +218,7 @@ class BookingEventContractTest {
             assertEquals(List.of(
                     BookingEventType.CREATED,
                     BookingEventType.RETURNED,
-                    BookingEventType.CANCELLED,
+                    BookingEventType.CANCELED,
                     BookingEventType.OVERDUE), found);
         }
 

@@ -155,7 +155,7 @@ public class BookingService {
 
         switch (status) {
             case CANCELED -> {
-                eventType = BookingEventType.CANCELLED;
+                eventType = BookingEventType.CANCELED;
                 activityType = ActivityType.BOOKING_CANCELED;
             }
             case RETURNED -> {
