@@ -68,7 +68,7 @@ public class BookingService {
                 new BookingRule(
                         (equipment, _) -> equipment.isAvailable(),
                         (equipment, _) ->
-                                new EquipmentNotAvailable(equipment.getName() + " is not available for booking")
+                                new EquipmentNotAvailableException(equipment.getName() + " is not available for booking")
                 ),
                 new BookingRule(
                         (_, user) -> repository.countActiveBookingsByCustomerId(user.getId())
@@ -184,6 +184,10 @@ public class BookingService {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
+        if (booking.status() == BookingStatus.RETURNED) {
+            throw new BookingAlreadyReturnedException("Cant return a booking that is already returned");
+        }
+
         return saveBookingWithNewStatus(booking, BookingStatus.RETURNED);
     }
 
@@ -191,7 +195,7 @@ public class BookingService {
         Objects.requireNonNull(booking);
         Objects.requireNonNull(user);
 
-        if (user.getRole() == UserRole.MEMBER)
+        if (user.getRole() != UserRole.ADMIN && user.getRole() != UserRole.LEADER)
             throw new NotEnoughPrivilegesException("Member cant change booking status to Borrowed");
 
         Booking currentBooking = repository.findById(booking.id()).orElseThrow(
