@@ -37,6 +37,6 @@ jobs:
       - name: Make gradlew runnable
         run: chmod +x gradlew
 
-      - name: Build with Gradle Wrapper
+      - name: Run Tests with Gradle Wrapper
         run: ./gradlew clean test
 
