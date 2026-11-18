@@ -77,6 +77,11 @@ class ActivityServiceTest {
 
         when(equipment.getId()).thenReturn(itemId);
         when(equipment.isAvailable()).thenReturn(true);
+        when(equipment.getName()).thenReturn("Football");
+
+        when(mockEquipmentService.getEquipmentById(itemId))
+                .thenReturn(equipment);
+
         when(user.getId()).thenReturn(customerId);
         when(user.getRole()).thenReturn(UserRole.MEMBER);
 
@@ -90,9 +95,12 @@ class ActivityServiceTest {
 
         // Assert
         assertEquals(booking.id(), result.id());
+
         verify(mockActivityService).logActivity(
                 eq(ActivityType.BOOKING_CREATED),
-                argThat(desc -> desc.contains("A booking was created") && desc.contains(booking.id().toString()))
+                argThat(desc ->
+                        desc.contains("A booking was created")
+                                && desc.contains(booking.id().toString()))
         );
     }
 

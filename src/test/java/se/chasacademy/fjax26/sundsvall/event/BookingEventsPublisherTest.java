@@ -1,12 +1,9 @@
-package se.chasacademy.fjax26.sundsvall.service;
+package se.chasacademy.fjax26.sundsvall.event;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
-import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
-import se.chasacademy.fjax26.sundsvall.event.BookingEventListener;
-import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -17,6 +14,10 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryActivityRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
+import se.chasacademy.fjax26.sundsvall.service.ActivityService;
+import se.chasacademy.fjax26.sundsvall.service.BookingService;
+import se.chasacademy.fjax26.sundsvall.service.CategoryService;
+import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -49,7 +50,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The clock in these tests stands still at NOW until a test moves it, so
  * every timestamp can be compared exactly.
  */
-class BookingEventsTest {
+class BookingEventsPublisherTest {
 
     private static final Instant NOW = Instant.parse("2026-03-10T12:00:00Z");
 
@@ -327,7 +328,7 @@ class BookingEventsTest {
             createBooking(guitar, createUser(UserRole.MEMBER));
 
             // Assert
-            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemNames());
+            assertEquals(List.of("Gibson Guitar"), receivedEvents.getFirst().itemNames());
         }
 
         @Test
@@ -469,7 +470,7 @@ class BookingEventsTest {
             bookingService.cancelBooking(booking.id());
 
             // Assert
-            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemNames());
+            assertEquals(List.of("Gibson Guitar"), receivedEvents.getFirst().itemNames());
         }
 
         @Test
@@ -582,7 +583,7 @@ class BookingEventsTest {
             bookingService.returnBooking(booking.id());
 
             // Assert
-            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemNames());
+            assertEquals(List.of("Gibson Guitar"), receivedEvents.getFirst().itemNames());
         }
 
         @Test
@@ -685,7 +686,7 @@ class BookingEventsTest {
             assertEquals(late.id(), event.bookingId());
             assertEquals(List.of(guitar.getId()), event.itemIds());
             assertEquals(user.getId(), event.customerId());
-            assertEquals("Gibson Guitar", event.itemNames());
+            assertEquals(List.of("Gibson Guitar"), event.itemNames());
         }
 
         @Test

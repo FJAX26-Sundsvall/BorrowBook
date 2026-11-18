@@ -63,7 +63,7 @@ class BookingEventContractTest {
             NullPointerException thrown = assertThrows(NullPointerException.class, act);
 
             // Assert
-            assertEquals("Booking id cannot be null", thrown.getMessage());
+            assertEquals("Event type cannot be null", thrown.getMessage());
         }
 
         @Test
@@ -78,7 +78,7 @@ class BookingEventContractTest {
             NullPointerException thrown = assertThrows(NullPointerException.class, act);
 
             // Assert
-            assertEquals("Item id cannot be null", thrown.getMessage());
+            assertEquals("Item IDs cannot be null", thrown.getMessage());
         }
 
         @Test
@@ -118,10 +118,10 @@ class BookingEventContractTest {
             BookingEvent event = new BookingEvent(
                     type, BOOKING_ID,
                     List.of(ITEM_ID), CUSTOMER_ID,
-                    null, TIME);
+                    List.of(), TIME);
 
             // Assert
-            assertNull(event.itemNames());
+            assertTrue(event.itemNames().isEmpty());
         }
     }
 
@@ -140,7 +140,7 @@ class BookingEventContractTest {
                     List.of(name), TIME);
 
             // Assert
-            assertEquals("Gibson Guitar", event.itemNames());
+            assertEquals(List.of("Gibson Guitar"), event.itemNames());
         }
 
         @Test
@@ -157,7 +157,7 @@ class BookingEventContractTest {
             // Assert
             // Three UUIDs in a row are easy to put in the wrong order.
             assertEquals(BOOKING_ID, event.bookingId());
-            assertEquals(ITEM_ID, List.of(event.itemIds()));
+            assertEquals(List.of(ITEM_ID), event.itemIds());
             assertEquals(CUSTOMER_ID, event.customerId());
         }
 
