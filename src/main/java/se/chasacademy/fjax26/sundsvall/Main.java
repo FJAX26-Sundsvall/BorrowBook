@@ -7,6 +7,7 @@ import se.chasacademy.fjax26.sundsvall.repository.json.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
 import java.nio.file.Path;
+import java.util.stream.Collectors;
 
 import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.DATE_FORMATTER;
 
@@ -46,7 +47,7 @@ public class Main {
 
             bookingService.addListener(event ->
                     IO.println(DATE_FORMATTER.format(event.loggedAtTime()) + " - " + event.type() + ": "
-                            + userService.getUserById(event.customerId()).getName() + " – " + event.itemName()));
+                            + userService.getUserById(event.customerId()).getName() + " – " + event.itemNames()));
 
 
             DemoItems demoItems = new DemoItems(
@@ -59,9 +60,14 @@ public class Main {
 
             bookingService.checkOverdueBookings().forEach(booking -> {
 
+                String itemNames = booking.itemIds().stream()
+                        .map(equipmentService::getEquipmentById)
+                        .map(equipment -> equipment.getName())
+                        .collect(Collectors.joining(", "));
+
                 //Just for demoOutput
                 String overDueString = "OVERDUE: " +
-                        equipmentService.getEquipmentById(booking.itemId()).getName() + ", " +
+                        itemNames + ", " +
                         userService.getUserById(booking.customerId()).getName() + ", " +
                         DATE_FORMATTER.format(booking.bookingDate()) + ", " +
                         DATE_FORMATTER.format(booking.dueDate()) + ", " +
