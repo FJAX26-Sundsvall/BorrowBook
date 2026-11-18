@@ -27,7 +27,7 @@ public class ReportService {
         return equipmentName + " (" + booking.status() + ", due " + DateFormatter.DATE_FORMATTER.format(booking.dueDate()) + ")";
     }
 
-    public String getActiveBookingReport() {
+    public String getActiveBookingsReport() {
         return bookingRepository.findAllActive()
                 .stream()
                 .sorted(Comparator.comparing(Booking::dueDate))
@@ -35,7 +35,7 @@ public class ReportService {
                 .collect(Collectors.joining(", ", "Active bookings: [", "]"));
     }
 
-    public String getReturnedBookingReport(){
+    public String getReturnedBookingsReport(){
         return bookingRepository.findAll()
                 .stream()
                 .filter(booking -> booking.status() == BookingStatus.RETURNED)
