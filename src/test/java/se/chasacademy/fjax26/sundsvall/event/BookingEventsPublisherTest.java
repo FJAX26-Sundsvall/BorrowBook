@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingLimitExceededException;
-import se.chasacademy.fjax26.sundsvall.exceptions.ResourceUnavailableException;
+import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentUnavailableException;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -417,7 +417,7 @@ class BookingEventsPublisherTest {
             Executable act = () -> createBooking(football, other);
 
             // Assert
-            assertThrows(ResourceUnavailableException.class, act);
+            assertThrows(EquipmentUnavailableException.class, act);
             assertTrue(receivedEvents.isEmpty());
         }
 

@@ -1,6 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.exceptions.ResourceNotFoundException;
+import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
 import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -97,7 +97,7 @@ public class EquipmentService {
 
     public Equipment getEquipmentById(UUID id) {
         return findEquipmentById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+                .orElseThrow(() -> new EquipmentNotFoundException(id));
     }
 
     public List<Equipment> getEquipmentByName(String name) {

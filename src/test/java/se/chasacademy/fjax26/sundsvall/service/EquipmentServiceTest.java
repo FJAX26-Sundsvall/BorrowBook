@@ -1,7 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
-import se.chasacademy.fjax26.sundsvall.exceptions.ResourceNotFoundException;
+import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
 import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -99,7 +99,7 @@ public class EquipmentServiceTest {
         equipmentService.removeEquipment(expectedRemoved.getId());
 
         // Assert
-        assertThrows(ResourceNotFoundException.class,
+        assertThrows(EquipmentNotFoundException.class,
                 () -> equipmentService.getEquipmentById(expectedRemoved.getId()));
 
         assertNotNull(equipmentService.getEquipmentById(expectedRemaining.getId()));

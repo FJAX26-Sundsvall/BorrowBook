@@ -66,12 +66,12 @@ public class BookingService {
 
         return List.of(
                 new BookingRule(
-                        (equipment, user) -> equipment.isAvailable(),
+                        (equipment,_) -> equipment.isAvailable(),
                         (equipment, user) ->
-                                new ResourceUnavailableException(equipment.getId())
+                                new EquipmentUnavailableException(equipment.getId())
                 ),
                 new BookingRule(
-                        (equipment, user) ->
+                        (_, user) ->
                                 repository.countActiveBookingsByCustomerId(user.getId())
                                         < user.getRole().getMaxActiveBookings(),
                         (equipment, user) ->
