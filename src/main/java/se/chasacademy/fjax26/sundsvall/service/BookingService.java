@@ -126,15 +126,20 @@ public class BookingService {
     ///
     /// @param bookingId unique identifier of the booking to cancel
     /// @return the updated booking instance with status CANCELED
-    /// @throws BookingNotFoundException IllegalStateExceptionif no booking matches the given ID
-    /// @throws IllegalStateException    if attempting to cancel an already returned booking
+    /// @throws BookingNotFoundException if no booking matches the given ID
+    /// @throws BookingAlreadyReturnedException    if attempting to cancel an already returned booking
+    /// @throws BookingAlreadyBorrowedException    if attempting to cancel an already borrowed order
 
     public Booking cancelBooking(UUID bookingId) {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
-        if (booking.status() == BookingStatus.RETURNED || booking.status() == BookingStatus.BORROWED) {
-            throw new BookingAlreadyReturnedException("Cannot cancel an already returned or borrowed order");
+        if (booking.status() == BookingStatus.RETURNED) {
+            throw new BookingAlreadyReturnedException("Cannot cancel an already returned order");
+        }
+
+        if (booking.status() == BookingStatus.BORROWED) {
+            throw new BookingAlreadyBorrowedException("Cannot cancel an already borrowed order");
         }
 
         return saveBookingWithNewStatus(booking, BookingStatus.CANCELED);
