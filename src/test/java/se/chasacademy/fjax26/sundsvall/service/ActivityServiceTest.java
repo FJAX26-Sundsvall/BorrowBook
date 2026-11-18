@@ -82,7 +82,7 @@ class ActivityServiceTest {
 
         // Act
         Booking result = bookingService.createBooking(
-                equipment,
+                List.of(equipment),
                 user,
                 booking.bookingDate(),
                 booking.dueDate()

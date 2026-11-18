@@ -327,7 +327,7 @@ class BookingEventsTest {
             createBooking(guitar, createUser(UserRole.MEMBER));
 
             // Assert
-            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemName());
+            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemNames());
         }
 
         @Test
@@ -467,7 +467,7 @@ class BookingEventsTest {
             bookingService.cancelBooking(booking.id());
 
             // Assert
-            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemName());
+            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemNames());
         }
 
         @Test
@@ -575,7 +575,7 @@ class BookingEventsTest {
             bookingService.returnBooking(booking.id());
 
             // Assert
-            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemName());
+            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemNames());
         }
 
         @Test
@@ -674,7 +674,7 @@ class BookingEventsTest {
             assertEquals(late.id(), event.bookingId());
             assertEquals(guitar.getId(), event.itemId());
             assertEquals(user.getId(), event.customerId());
-            assertEquals("Gibson Guitar", event.itemName());
+            assertEquals("Gibson Guitar", event.itemNames());
         }
 
         @Test
