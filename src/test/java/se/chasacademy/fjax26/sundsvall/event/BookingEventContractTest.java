@@ -39,7 +39,10 @@ class BookingEventContractTest {
         @Test
         void aTypeIsRequired() {
             // Arrange
-            Executable act = () -> new BookingEvent(null, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+            Executable act = () -> new BookingEvent(
+                    null, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
 
             // Act
             NullPointerException thrown = assertThrows(NullPointerException.class, act);
@@ -52,7 +55,9 @@ class BookingEventContractTest {
         void aBookingIdIsRequired() {
             // Arrange
             Executable act = () -> new BookingEvent(
-                    BookingEventType.CREATED, null, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    null, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
 
             // Act
             NullPointerException thrown = assertThrows(NullPointerException.class, act);
@@ -65,7 +70,9 @@ class BookingEventContractTest {
         void anItemIdIsRequired() {
             // Arrange
             Executable act = () -> new BookingEvent(
-                    BookingEventType.CREATED, BOOKING_ID, null, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.CREATED, BOOKING_ID,
+                    null, CUSTOMER_ID,
+                    List.of("Football"), TIME);
 
             // Act
             NullPointerException thrown = assertThrows(NullPointerException.class, act);
@@ -78,8 +85,9 @@ class BookingEventContractTest {
         void aCustomerIdIsRequired() {
             // Arrange
             Executable act = () -> new BookingEvent(
-                    BookingEventType.CREATED, BOOKING_ID, ITEM_ID, null, "Football", TIME);
-
+                    BookingEventType.CREATED, BOOKING_ID,
+                    List.of(ITEM_ID), null,
+                    List.of("Football"), TIME);
             // Act
             NullPointerException thrown = assertThrows(NullPointerException.class, act);
 
@@ -91,8 +99,9 @@ class BookingEventContractTest {
         void aTimeIsRequired() {
             // Arrange
             Executable act = () -> new BookingEvent(
-                    BookingEventType.CREATED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", null);
-
+                    BookingEventType.CREATED, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), null);
             // Act
             NullPointerException thrown = assertThrows(NullPointerException.class, act);
 
@@ -106,10 +115,13 @@ class BookingEventContractTest {
             BookingEventType type = BookingEventType.CREATED;
 
             // Act
-            BookingEvent event = new BookingEvent(type, BOOKING_ID, ITEM_ID, CUSTOMER_ID, null, TIME);
+            BookingEvent event = new BookingEvent(
+                    type, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    null, TIME);
 
             // Assert
-            assertNull(event.itemName());
+            assertNull(event.itemNames());
         }
     }
 
@@ -123,10 +135,12 @@ class BookingEventContractTest {
 
             // Act
             BookingEvent event = new BookingEvent(
-                    BookingEventType.OVERDUE, BOOKING_ID, ITEM_ID, CUSTOMER_ID, name, TIME);
+                    BookingEventType.OVERDUE, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of(name), TIME);
 
             // Assert
-            assertEquals("Gibson Guitar", event.itemName());
+            assertEquals("Gibson Guitar", event.itemNames());
         }
 
         @Test
@@ -135,12 +149,15 @@ class BookingEventContractTest {
             BookingEventType type = BookingEventType.RETURNED;
 
             // Act
-            BookingEvent event = new BookingEvent(type, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+            BookingEvent event = new BookingEvent(
+                    type, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
 
             // Assert
             // Three UUIDs in a row are easy to put in the wrong order.
             assertEquals(BOOKING_ID, event.bookingId());
-            assertEquals(ITEM_ID, event.itemId());
+            assertEquals(ITEM_ID, List.of(event.itemIds()));
             assertEquals(CUSTOMER_ID, event.customerId());
         }
 
@@ -148,11 +165,15 @@ class BookingEventContractTest {
         void twoEventsWithTheSameDataAreEqual() {
             // Arrange
             BookingEvent first = new BookingEvent(
-                    BookingEventType.CANCELLED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.CANCELLED, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
 
             // Act
             BookingEvent second = new BookingEvent(
-                    BookingEventType.CANCELLED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.CANCELLED, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
 
             // Assert
             assertEquals(first, second);
@@ -163,11 +184,15 @@ class BookingEventContractTest {
         void theTypeTellsTwoEventsOfTheSameBookingApart() {
             // Arrange
             BookingEvent created = new BookingEvent(
-                    BookingEventType.CREATED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.CREATED, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
 
             // Act
             BookingEvent returned = new BookingEvent(
-                    BookingEventType.RETURNED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.RETURNED, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
 
             // Assert
             assertNotEquals(created, returned);
@@ -177,11 +202,15 @@ class BookingEventContractTest {
         void theTimeTellsTwoEventsOfTheSameKindApart() {
             // Arrange
             BookingEvent first = new BookingEvent(
-                    BookingEventType.OVERDUE, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.OVERDUE, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
 
             // Act
             BookingEvent second = new BookingEvent(
-                    BookingEventType.OVERDUE, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME.plusSeconds(1));
+                    BookingEventType.OVERDUE, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME.plusSeconds(1));
 
             // Assert
             assertNotEquals(first, second);
@@ -283,7 +312,9 @@ class BookingEventContractTest {
             List<BookingEvent> received = new ArrayList<>();
             BookingEventListener listener = received::add;
             BookingEvent event = new BookingEvent(
-                    BookingEventType.CREATED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.CREATED, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
 
             // Act
             listener.onBookingEvent(event);
@@ -302,9 +333,13 @@ class BookingEventContractTest {
                 }
             };
             BookingEvent created = new BookingEvent(
-                    BookingEventType.CREATED, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.CREATED, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
             BookingEvent overdue = new BookingEvent(
-                    BookingEventType.OVERDUE, BOOKING_ID, ITEM_ID, CUSTOMER_ID, "Football", TIME);
+                    BookingEventType.OVERDUE, BOOKING_ID,
+                    List.of(ITEM_ID), CUSTOMER_ID,
+                    List.of("Football"), TIME);
             listener.onBookingEvent(created);
 
             // Act

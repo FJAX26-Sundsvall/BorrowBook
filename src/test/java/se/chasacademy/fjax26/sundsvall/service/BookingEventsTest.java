@@ -115,13 +115,13 @@ class BookingEventsTest {
     /** A booking that is not due for another three days. */
     private Booking createBooking(Equipment equipment, User user) {
         return bookingService.createBooking(
-                equipment, user, localNow().minusDays(1), localNow().plusDays(3));
+                List.of(equipment), user, localNow().minusDays(1), localNow().plusDays(3));
     }
 
     /** A booking of a new item by a new member, due at the given time. */
     private Booking createBookingDue(LocalDateTime dueDate) {
         return bookingService.createBooking(
-                createEquipment("Football"),
+                List.of(createEquipment("Football")),
                 createUser(UserRole.MEMBER),
                 dueDate.minusDays(7),
                 dueDate);
@@ -663,7 +663,7 @@ class BookingEventsTest {
             Equipment guitar = createEquipment("Gibson Guitar");
             User user = createUser(UserRole.MEMBER);
             Booking late = bookingService.createBooking(
-                    guitar, user, localNow().minusDays(8), localNow().minusDays(1));
+                    List.of(guitar), user, localNow().minusDays(8), localNow().minusDays(1));
             bookingService.addListener(event -> receivedEvents.add(event));
 
             // Act
