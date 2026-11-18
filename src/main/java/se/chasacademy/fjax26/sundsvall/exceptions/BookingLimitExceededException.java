@@ -1,4 +1,4 @@
-package se.chasacademy.fjax26.sundsvall.exception;
+package se.chasacademy.fjax26.sundsvall.exceptions;
 
 import java.util.UUID;
 

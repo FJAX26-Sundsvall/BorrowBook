@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class BookingService {
 
@@ -67,14 +66,19 @@ public class BookingService {
 
         return List.of(
                 new BookingRule(
-                        (equipment, _) -> equipment.isAvailable(),
-                        (equipment, _) -> equipment.getName() + " is not available for booking"
+                        (equipment, user) -> equipment.isAvailable(),
+                        (equipment, user) ->
+                                new ResourceUnavailableException(equipment.getId())
                 ),
                 new BookingRule(
-                        (_, user) -> repository.countActiveBookingsByCustomerId(user.getId())
-                                < user.getRole().getMaxActiveBookings(),
-                        (_, user) -> user.getRole() + "s can only have "
-                                + user.getRole().getMaxActiveBookings() + " active bookings"
+                        (equipment, user) ->
+                                repository.countActiveBookingsByCustomerId(user.getId())
+                                        < user.getRole().getMaxActiveBookings(),
+                        (equipment, user) ->
+                                new BookingLimitExceededException(
+                                        user.getId(),
+                                        user.getRole().getMaxActiveBookings()
+                                )
                 )
         );
     }
