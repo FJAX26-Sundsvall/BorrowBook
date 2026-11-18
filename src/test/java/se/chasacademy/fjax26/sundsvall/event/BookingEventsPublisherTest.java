@@ -179,9 +179,9 @@ class BookingEventsPublisherTest {
         void listenersAreCalledInTheOrderTheyWereAdded() {
             // Arrange
             List<String> calls = new ArrayList<>();
-            bookingEventPublisher.addListener(event -> calls.add("first"));
-            bookingEventPublisher.addListener(event -> calls.add("second"));
-            bookingEventPublisher.addListener(event -> calls.add("third"));
+            bookingEventPublisher.addListener(_ -> calls.add("first"));
+            bookingEventPublisher.addListener(_ -> calls.add("second"));
+            bookingEventPublisher.addListener(_ -> calls.add("third"));
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -224,7 +224,7 @@ class BookingEventsPublisherTest {
         @Test
         void removingAListenerThatWasNeverAddedLeavesTheOthers() {
             // Arrange
-            BookingEventListener stranger = event -> { };
+            BookingEventListener stranger = _ -> { };
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
             bookingEventPublisher.removeListener(stranger);
 
@@ -275,8 +275,8 @@ class BookingEventsPublisherTest {
                 }
             };
             bookingEventPublisher.addListener(once);
-            bookingEventPublisher.addListener(event -> calls.add("second"));
-            bookingEventPublisher.addListener(event -> calls.add("third"));
+            bookingEventPublisher.addListener(_ -> calls.add("second"));
+            bookingEventPublisher.addListener(_ -> calls.add("third"));
             Equipment football = createEquipment("Football");
             Equipment guitar = createEquipment("Guitar");
             User user = createUser(UserRole.MEMBER);
@@ -954,7 +954,7 @@ class BookingEventsPublisherTest {
         }
 
         private BookingEventListener failingWith(RuntimeException exception) {
-            return event -> { throw exception; };
+            return _ -> { throw exception; };
         }
 
         private BookingEventListener failing() {
@@ -967,9 +967,9 @@ class BookingEventsPublisherTest {
         void aFailingListenerDoesNotStopTheOthers() {
             // Arrange
             List<String> calls = new ArrayList<>();
-            bookingEventPublisher.addListener(event -> calls.add("first"));
+            bookingEventPublisher.addListener(_ -> calls.add("first"));
             bookingEventPublisher.addListener(failing());
-            bookingEventPublisher.addListener(event -> calls.add("third"));
+            bookingEventPublisher.addListener(_ -> calls.add("third"));
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -1201,7 +1201,7 @@ class BookingEventsPublisherTest {
         @Test
         void anErrorIsNotSwallowed() {
             // Arrange
-            bookingEventPublisher.addListener(event -> { throw new AssertionError("fatal"); });
+            bookingEventPublisher.addListener(_ -> { throw new AssertionError("fatal"); });
             Equipment football = createEquipment("Football");
             User user = createUser(UserRole.MEMBER);
 
