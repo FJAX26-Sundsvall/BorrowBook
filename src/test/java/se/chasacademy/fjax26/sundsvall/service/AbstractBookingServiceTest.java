@@ -102,6 +102,83 @@ abstract class AbstractBookingServiceTest {
     }
 
     @Test
+    void createBookingShouldBookMultipleItems() {
+        // Arrange
+        Equipment football = createEquipment();
+        Equipment basketball = createEquipment();
+        User member = createUser();
+
+        // Act
+        Booking booking = bookingService.createBooking(
+                List.of(football, basketball),
+                member,
+                bookingDate(),
+                dueDate()
+        );
+
+        // Assert
+        assertEquals(1, bookingRepository.findAll().size());
+
+        assertEquals(
+                List.of(football.getId(), basketball.getId()),
+                booking.itemIds()
+        );
+
+        assertFalse(equipmentService.getEquipmentById(football.getId()).isAvailable());
+        assertFalse(equipmentService.getEquipmentById(basketball.getId()).isAvailable());
+    }
+
+    @Test
+    void cancelBookingShouldMakeAllItemsAvailable() {
+        // Arrange
+        Equipment equipment1 = createEquipment();
+        Equipment equipment2 = createEquipment();
+        User member = createUser();
+
+        Booking booking = bookingService.createBooking(
+                List.of(equipment1, equipment2),
+                member,
+                bookingDate(),
+                dueDate()
+        );
+
+        // Act
+        bookingService.cancelBooking(booking.id());
+
+        // Assert
+        assertTrue(equipmentService.getEquipmentById(equipment1.getId()).isAvailable());
+        assertTrue(equipmentService.getEquipmentById(equipment2.getId()).isAvailable());
+
+        assertEquals(BookingStatus.CANCELED,
+                bookingRepository.findById(booking.id()).orElseThrow().status());
+    }
+
+    @Test
+    void returnBookingShouldMakeAllItemsAvailable() {
+        // Arrange
+        Equipment equipment1 = createEquipment();
+        Equipment equipment2 = createEquipment();
+        User member = createUser();
+
+        Booking booking = bookingService.createBooking(
+                List.of(equipment1, equipment2),
+                member,
+                bookingDate(),
+                dueDate()
+        );
+
+        // Act
+        Booking returned = bookingService.returnBooking(booking.id());
+
+        // Assert
+        assertTrue(equipmentService.getEquipmentById(equipment1.getId()).isAvailable());
+        assertTrue(equipmentService.getEquipmentById(equipment2.getId()).isAvailable());
+
+        assertEquals(BookingStatus.RETURNED, returned.status());
+        assertEquals(1, bookingRepository.findAll().size());
+    }
+
+    @Test
     void getAllBookingsShouldReturnEmptyListWhenNoExist() {
         // Arrange
 
