@@ -47,9 +47,47 @@ public class BookingTest {
     @Test
     void bookingShouldRejectDuplicateItems() {
         // Arrange
-        List<UUID> itemIds = List.of(itemId1, itemId2);
+        List<UUID> itemIds = List.of(itemId1, itemId1);
         // Act
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new Booking(
+                        bookingId,
+                        itemIds,
+                        customerId,
+                        bookingDate,
+                        dueDate
+                )
+        );
 
         // Assert
+        assertEquals(
+                "Booking cannot contain duplicate items",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void bookingShouldRejectEmptyItemList() {
+        // Arrange
+        List<UUID> itemIds = List.of();
+
+        // Act
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new Booking(
+                        bookingId,
+                        itemIds,
+                        customerId,
+                        bookingDate,
+                        dueDate
+                )
+        );
+
+        // Assert
+        assertEquals(
+                "Booking must contain at least one item",
+                exception.getMessage()
+        );
     }
 }

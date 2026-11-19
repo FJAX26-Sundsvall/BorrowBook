@@ -281,33 +281,37 @@ abstract class AbstractBookingServiceTest {
 
     @Test
     void shouldThrowExceptionWhenTryingToCreateMoreThanThreeLoansOnMember() {
-        //Arrange
-        User member = new User(UUID.randomUUID(), "Bengt", "Benkeboy69@gmail.com", UserRole.MEMBER);
-
-        //Act
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
+        // Arrange
+        User member = new User(
+                UUID.randomUUID(),
+                "Bengt",
+                "Benkeboy69@gmail.com",
+                UserRole.MEMBER
         );
 
-        //Assert
+        // Act
+        for (int i = 0; i < 3; i++) {
+            bookingService.createBooking(
+                    List.of(createEquipment()),
+                    member,
+                    bookingDate(),
+                    dueDate()
+            );
+        }
+
+        // Assert
+        assertEquals(3, bookingRepository.countActiveBookingsByCustomerId(member.getId()));
+
         assertThrows(IllegalStateException.class, () ->
-                bookingService.createBooking(List.of(createEquipment()), member, bookingDate(), dueDate())
+                bookingService.createBooking(
+                        List.of(createEquipment()),
+                        member,
+                        bookingDate(),
+                        dueDate()
+                )
         );
+
+        assertEquals(3, bookingRepository.countActiveBookingsByCustomerId(member.getId()));
     }
 
     @Test
@@ -347,19 +351,19 @@ abstract class AbstractBookingServiceTest {
         // Act
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
@@ -377,19 +381,19 @@ abstract class AbstractBookingServiceTest {
         // Act
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
@@ -442,47 +446,38 @@ abstract class AbstractBookingServiceTest {
 
     @Test
     void shouldThrowExceptionWhenCreatingMoreThanFiveLoansOnLeader() {
-        //Arrange
-        User leader = new User(UUID.randomUUID(), "Janne", "janne.burk@gmail.com", UserRole.LEADER);
-
-        //Act
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
+        // Arrange
+        User leader = new User(
+                UUID.randomUUID(),
+                "Janne",
+                "janne.burk@gmail.com",
+                UserRole.LEADER
         );
 
-        //Assert
+        // Act
+        for (int i = 0; i < 5; i++) {
+            bookingService.createBooking(
+                    List.of(createEquipment()),
+                    leader,
+                    bookingDate(),
+                    dueDate()
+            );
+        }
+
+        // Assert
+        assertEquals(5, bookingRepository.countActiveBookingsByCustomerId(leader.getId()));
+
         assertThrows(IllegalStateException.class, () ->
-                bookingService.createBooking(List.of(createEquipment()), leader, bookingDate(), dueDate())
+                bookingService.createBooking(
+                        List.of(createEquipment()),
+                        leader,
+                        bookingDate(),
+                        dueDate()
+                )
         );
-    }
 
+        assertEquals(5, bookingRepository.countActiveBookingsByCustomerId(leader.getId()));
+    }
 
     @Test
     void shouldAllowCreatingTenLoansOnAdmin() {
@@ -557,74 +552,34 @@ abstract class AbstractBookingServiceTest {
 
     @Test
     void shouldThrowExceptionWhenCreatingMoreThanTenLoansOnAdmin() {
-        //Arrange
-        User admin = new User(UUID.randomUUID(), "Pelle", "pelle.påse@gmail.com", UserRole.ADMIN);
-
-        //Act
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
-        );
-        bookingService.createBooking(
-                List.of(createEquipment()),
-                createUser(),
-                bookingDate(),
-                dueDate()
+        // Arrange
+        User admin = new User(
+                UUID.randomUUID(),
+                "Pelle",
+                "pelle.påse@gmail.com",
+                UserRole.ADMIN
         );
 
-        //Assert
+        // Act
+        for (int i = 0; i < 10; i++) {
+            bookingService.createBooking(
+                    List.of(createEquipment()),
+                    admin,
+                    bookingDate(),
+                    dueDate()
+            );
+        }
+
+        // Assert
+        assertEquals(10, bookingRepository.countActiveBookingsByCustomerId(admin.getId()));
+
         assertThrows(IllegalStateException.class, () ->
-                bookingService.createBooking(List.of(createEquipment()), admin, bookingDate(), dueDate())
+                bookingService.createBooking(
+                        List.of(createEquipment()),
+                        admin,
+                        bookingDate(),
+                        dueDate()
+                )
         );
     }
 
@@ -697,13 +652,16 @@ abstract class AbstractBookingServiceTest {
         when(mockBookingRepo.save(any(Booking.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
+        when(mockEquipmentService.getEquipmentById(equipment.getId()))
+                .thenReturn(equipment);
+
         // Act
         Booking result = bookingServiceMockedRepos.createBooking(List.of(equipment), user, start, end);
 
         // Assert
         assertNotNull(result);
         assertEquals(bookingId, result.id());
-        assertEquals(equipment.getId(), result.itemIds());
+        assertEquals(List.of(equipment.getId()), result.itemIds());
         assertEquals(user.getId(), result.customerId());
 
         verify(mockBookingRepo).save(result);
