@@ -97,6 +97,7 @@ public class BookingService {
         equipmentService.markAsBooked(savedBooking.itemId());
 
         activityService.logActivity(
+                user.getId(),
                 ActivityType.BOOKING_CREATED,
                 "A booking was created: " + savedBooking.id()
         );
@@ -144,6 +145,7 @@ public class BookingService {
         equipmentService.markAsAvailable(savedBooking.itemId());
 
         activityService.logActivity(
+                savedBooking.id(),
                 ActivityType.BOOKING_CANCELED,
                 "A booking was canceled: " + savedBooking.id()
         );
@@ -170,6 +172,7 @@ public class BookingService {
         equipmentService.markAsAvailable(savedBooking.itemId());
 
         activityService.logActivity(
+                savedBooking.id(),
                 ActivityType.BOOKING_RETURNED,
                 "A booking was returned: " + savedBooking.id()
         );
@@ -245,11 +248,11 @@ public class BookingService {
                 .toList();
     }
 
-    public Optional<Booking> findActiveBookingById(UUID id) {
+    public Booking findActiveBookingById(UUID id) {
         if (id == null) {
             throw new IllegalArgumentException("Booking ID cannot be null");
         }
 
-        return repository.findActiveById(id);
+        return repository.findActiveById(id).orElseThrow(() -> new BookingNotFoundException(id));
     }
 }

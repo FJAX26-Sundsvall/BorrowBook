@@ -145,12 +145,13 @@ class InMemoryRepositoriesConcurrencyTest {
         runConcurrently(THREAD_COUNT, threadIndex -> {
             for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                 Activity logged = activityService.logActivity(
+                        adminUser.getId(),
                         ActivityType.BOOKING_CREATED,
                         "Thread " + threadIndex + " op " + i
                 );
 
                 assertTrue(activityRepository.findById(logged.id()).isPresent());
-                assertFalse(activityService.getFormattedActivitiesForAdmin(adminUser).isEmpty());
+                assertFalse(activityService.getFormattedActivities(adminUser).isEmpty());
             }
         });
 
@@ -185,7 +186,7 @@ class InMemoryRepositoriesConcurrencyTest {
 
                 // Samtidiga läs- och filtreringsanrop mot InMemoryBookingRepository
                 assertTrue(bookingRepository.existsById(booking.id()));
-                assertTrue(bookingService.findActiveBookingById(booking.id()).isPresent());
+                assertEquals(booking, bookingService.findActiveBookingById(booking.id()));
                 assertEquals(1, bookingService.getActiveBookings(user.getId()).size());
                 assertFalse(bookingService.getAll().isEmpty());
                 assertFalse(bookingService.getAllActiveBookings().isEmpty());

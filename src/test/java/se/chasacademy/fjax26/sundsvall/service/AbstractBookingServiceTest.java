@@ -879,24 +879,21 @@ abstract class AbstractBookingServiceTest {
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
         // Act
-        Optional<Booking> result = bookingService.findActiveBookingById(bengtsBooking.id());
+        Booking result = bookingService.findActiveBookingById(bengtsBooking.id());
         // Assert
-        assertTrue(result.isPresent());
-        assertEquals(bengtsBooking, result.get());
+        assertEquals(bengtsBooking, result);
     }
 
     @Test
-    void shouldReturnEmptyOptionalWhenBookingDoesNotExist() {
+    void shouldThrowBookingNotFoundExceptionWhenBookingDoesNotExist() {
         // Arrange
         UUID bookingId = UUID.randomUUID();
-        // Act
-        Optional<Booking> result = bookingService.findActiveBookingById(bookingId);
-        // Assert
-        assertTrue(result.isEmpty());
+        // Act & Assert
+        assertThrows(BookingNotFoundException.class, () -> bookingService.findActiveBookingById(bookingId));
     }
 
     @Test
-    void shouldReturnEmptyOptionalWhenBookingIsNotActive() {
+    void findActiveBookingsById_throwsBookingNotFoundException_whenBookingStatusReturned() {
         // Arrange
         Booking booking = new Booking(
                 UUID.randomUUID(),
@@ -908,10 +905,8 @@ abstract class AbstractBookingServiceTest {
 
         Booking returnedBooking = booking.withStatus(BookingStatus.RETURNED);
         bookingRepository.save(returnedBooking);
-        // Act
-        Optional<Booking> result = bookingService.findActiveBookingById(returnedBooking.id());
-        // Assert
-        assertTrue(result.isEmpty());
+        // Act &Assert
+        assertThrows(BookingNotFoundException.class, () ->  bookingService.findActiveBookingById(returnedBooking.id()));
     }
 
     @Test

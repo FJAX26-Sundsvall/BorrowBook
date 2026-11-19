@@ -10,7 +10,10 @@ import se.chasacademy.fjax26.sundsvall.repository.ActivityRepository;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Function;
 
 public class ActivityService {
 
@@ -21,9 +24,10 @@ public class ActivityService {
         this.repository = repository;
     }
 
-    public Activity logActivity(ActivityType type, String description) {
+    public Activity logActivity(UUID userId, ActivityType type, String description) {
         Activity activity = new Activity(
                 activityCounter.incrementAndGet(),
+                userId,
                 type,
                 description,
                 LocalDateTime.now()
@@ -38,31 +42,25 @@ public class ActivityService {
                 .toList();
     }
 
-    private List<String> getFormattedActivities() {
-        return getLatestActivities().stream()
-                .map(activity -> {
-                    String eventName = switch (activity.type()) {
-                        case BOOKING_CREATED -> "Booking created";
-                        case BOOKING_CANCELED -> "Booking canceled";
-                        case BOOKING_RETURNED -> "Booking returned";
-                    };
+    public List<String> getFormattedActivities(User user) {
+        Objects.requireNonNull(user, "User cannot be null");
 
-                    return activity.timestamp()
-                            + " | "
-                            + eventName
-                            + " | "
-                            + activity.description();
-                })
-                .toList();
-    }
-
-    public List<String> getFormattedActivitiesForAdmin(User user) {
-        if (user == null || user.getRole() != UserRole.ADMIN) {
+        if (user.getRole() != UserRole.ADMIN) {
+            logActivity(user.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt to view restricted activity history");
             throw new SecurityException(
                     "Only administrators can view the activity history."
             );
         }
 
-        return getFormattedActivities();
+        return getLatestActivities().stream()
+                .map(activity -> String.format(
+                        "[%s] | %s | %s",
+                        activity.timestamp(),
+                        activity.type().format(),
+                        activity.description()
+                        ))
+                .toList();
     }
+
+
 }

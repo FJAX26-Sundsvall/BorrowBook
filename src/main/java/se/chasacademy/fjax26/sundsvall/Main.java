@@ -3,11 +3,16 @@ package se.chasacademy.fjax26.sundsvall;
 
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.exceptions.StorageException;
+import se.chasacademy.fjax26.sundsvall.model.Activity;
+import se.chasacademy.fjax26.sundsvall.model.User;
+import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.repository.json.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
 import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
 
 import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.DATE_FORMATTER;
 
@@ -79,6 +84,28 @@ public class Main {
                     categoryService,
                     statisticsService
             );
+
+            // ======================== //
+            //       Activity Demo ~    //
+            // ======================== //
+            User admin = new User(UUID.randomUUID(), "Admin", "073 073 07 30", UserRole.ADMIN);
+            User notAdmin = new User(UUID.randomUUID(), "NotAdmin", "073 073 07 30", UserRole.MEMBER);
+
+            IO.println("Activities: ");
+            activityService.getFormattedActivities(admin)
+                     .forEach(IO::println);
+
+            try {
+                activityService.getFormattedActivities(notAdmin);
+            } catch (SecurityException e) {}
+
+            IO.println("=".repeat(90));
+            IO.println("Activities updated after unauthorized attempt:");
+            activityService.getFormattedActivities(admin)
+                    .forEach(IO::println);
+
+            IO.println("=".repeat(90));
+
         } catch (StorageException e) {
             IO.println("STORAGE ERROR: " + e.getMessage());
         }
