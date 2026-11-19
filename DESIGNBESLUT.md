@@ -248,3 +248,9 @@ Update this document when:
 - The team decides between competing implementations.
 
 Minor formatting changes, variable renaming, and routine bug fixes do not require separate design decisions.
+
+
+
+## Notes: to implement to DESIGNBESLUT
+- **Single path to repositories:** Services should be the only path to their specific repository.
+- **Immutable records:** Refactor mutable dataclasses to immutable records. (Better compatability with e.g., Jackson)
