@@ -496,31 +496,31 @@ abstract class AbstractBookingServiceTest {
         //Act
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                leader,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                leader,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                leader,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                leader,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                leader,
                 bookingDate(),
                 dueDate()
         );
