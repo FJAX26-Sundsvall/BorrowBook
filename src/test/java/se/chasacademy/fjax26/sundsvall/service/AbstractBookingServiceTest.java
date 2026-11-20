@@ -407,19 +407,19 @@ abstract class AbstractBookingServiceTest {
         //Act
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
