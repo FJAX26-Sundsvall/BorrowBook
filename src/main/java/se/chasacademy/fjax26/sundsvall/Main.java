@@ -46,7 +46,7 @@ public class Main {
             CategoryService categoryService = new CategoryService(categoryRepository);
             ActivityService activityService = new ActivityService(activityRepository);
             BookingEventPublisher bookingEventPublisher = new BookingEventPublisher();
-            EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+            EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, activityService);
             EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
             BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher);
             UserService userService = new UserService(userRepository, equipmentService, activityService);
@@ -126,7 +126,7 @@ public class Main {
 
 
             Category demoCategory = categoryService.createCategory("DEMO", "DemoCategory", currentUser.getId(), null);
-            Equipment activityDemoEquipment = equipmentService.createEquipment("Activity Demo Equipment", "DemoDesc", demoCategory.id(), "DemoManu", "DemoSupplier", null);
+            Equipment activityDemoEquipment = equipmentService.createEquipment(demoUser, "Activity Demo Equipment", "DemoDesc", demoCategory.id(), "DemoManu", "DemoSupplier", null);
 
 
             currentUser = admin;

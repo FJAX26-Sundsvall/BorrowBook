@@ -46,8 +46,8 @@ class InMemoryRepositoriesConcurrencyTest {
         bookingRepository = new InMemoryBookingRepository();
 
         categoryService = new CategoryService(categoryRepository);
-        equipmentService = new EquipmentService(equipmentRepository, categoryService);
         activityService = new ActivityService(activityRepository);
+        equipmentService = new EquipmentService(equipmentRepository, categoryService, activityService);
         userService = new UserService(userRepository, equipmentService, activityService);
         bookingService = new BookingService(
                 bookingRepository,
@@ -96,6 +96,7 @@ class InMemoryRepositoriesConcurrencyTest {
             for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                 String name = "Drill-" + threadIndex + "-" + i;
                 Equipment created = equipmentService.createEquipment(
+                        adminUser,
                         name,
                         "Concurrent test equipment",
                         TEST_CATEGORY_ID,
@@ -117,7 +118,7 @@ class InMemoryRepositoriesConcurrencyTest {
             int start = threadIndex * OPERATIONS_PER_THREAD;
             for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                 UUID id = createdIds.get(start + i);
-                equipmentService.removeEquipment(id);
+                equipmentService.removeEquipment(adminUser, id);
                 assertThrows(EquipmentNotFoundException.class, () ->
                         equipmentService.getEquipmentById(id));
             }
@@ -171,6 +172,7 @@ class InMemoryRepositoriesConcurrencyTest {
                 User user = userService.findUserByEmail(email).orElseThrow();
 
                 Equipment equipment = equipmentService.createEquipment(
+                        adminUser,
                         "Item-" + threadIndex + "-" + i,
                         "Booking test item",
                         TEST_CATEGORY_ID,
@@ -209,7 +211,7 @@ class InMemoryRepositoriesConcurrencyTest {
         assertEquals(TOTAL_OPERATIONS, bookingService.getAll().size());
         assertTrue(bookingService.getAllActiveBookings().isEmpty());
         assertEquals(TOTAL_OPERATIONS, equipmentService.getAll().size());
-        assertEquals(TOTAL_OPERATIONS * 3, activityRepository.findAll().size());
+        assertEquals(TOTAL_OPERATIONS * 6, activityRepository.findAll().size());
     }
 
     // --- Hjälpmetod för synkroniserad trådstart ---

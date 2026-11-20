@@ -54,7 +54,7 @@ public class ActivityService {
 
         return getLatestActivities().stream()
                 .map(activity -> String.format(
-                        "[%s] | %-20s | By User: %s | %s",
+                        "[%s] | %-25s | By User: %s | %s",
                         activity.timestamp(),
                         activity.type(),
                         activity.userId(),

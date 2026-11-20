@@ -125,7 +125,7 @@ public class BookingService {
 
         Booking savedBooking = repository.save(booking);
 
-        savedBooking.itemIds().forEach(equipmentService::markAsBooked);
+        savedBooking.itemIds().forEach(e -> equipmentService.markAsBooked(performedBy, e));
 
         activityService.logActivity(
                 performedBy.getId(),
@@ -176,7 +176,7 @@ public class BookingService {
         Booking updatedBooking = booking.withStatus(BookingStatus.CANCELED);
         Booking savedBooking = repository.save(updatedBooking);
 
-        savedBooking.itemIds().forEach(equipmentService::markAsAvailable);
+        savedBooking.itemIds().forEach(e -> equipmentService.markAsAvailable(performedBy, e));;
 
         activityService.logActivity(
                 performedBy.getId(),
@@ -210,7 +210,7 @@ public class BookingService {
         Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
         Booking savedBooking = repository.save(updatedBooking);
 
-        savedBooking.itemIds().forEach(equipmentService::markAsAvailable);
+        savedBooking.itemIds().forEach(e -> equipmentService.markAsAvailable(performedBy, e));
 
         activityService.logActivity(
                 performedBy.getId(),

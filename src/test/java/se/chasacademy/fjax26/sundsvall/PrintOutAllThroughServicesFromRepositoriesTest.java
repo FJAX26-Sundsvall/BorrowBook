@@ -5,6 +5,7 @@ import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryActivityRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
@@ -33,10 +34,12 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
 
         EquipmentService equipmentService = new EquipmentService(
                 new InMemoryEquipmentRepository(),
-                categoryService
+                categoryService,
+                new ActivityService(new InMemoryActivityRepository())
         );
 
         Equipment equipment = equipmentService.createEquipment(
+                defaultUser,
                 "Football",
                 "Round ball",
                 "SPORT",
@@ -71,10 +74,12 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
 
         EquipmentService equipmentService = new EquipmentService(
                 new InMemoryEquipmentRepository(),
-                categoryService
+                categoryService,
+                new ActivityService(new InMemoryActivityRepository())
         );
 
         equipmentService.createEquipment(
+                defaultUser,
                 "Mazda",
                 "Reliable car",
                 "VEHICLE_CAR",
@@ -86,7 +91,7 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
         Equipment equipment = equipmentService.getEquipmentByName("Mazda").getFirst();
 
         // Act
-        equipmentService.markUnderMaintenance(equipment.getId());
+        equipmentService.markUnderMaintenance(defaultUser, equipment.getId());
 
         String result =
                 PrintOutAllThroughServicesFromRepositories.formatEquipment(
@@ -107,15 +112,16 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
 
         EquipmentService equipmentService = new EquipmentService(
                 new InMemoryEquipmentRepository(),
-                categoryService
+                categoryService,
+                new ActivityService(new InMemoryActivityRepository())
         );
 
         UserService userService = new UserService(new InMemoryUserRepository(), equipmentService, mock(ActivityService.class));
 
         Equipment football = equipmentService.createEquipment(
-                "Football", "Round ball", "SPORT", null, null, null);
+                defaultUser, "Football", "Round ball", "SPORT", null, null, null);
         Equipment volvo = equipmentService.createEquipment(
-                "Volvo", "Comfortable car", "VEHICLE_CAR", null, null, null);
+                defaultUser, "Volvo", "Comfortable car", "VEHICLE_CAR", null, null, null);
 
         userService.createUser(defaultUser, "Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser(defaultUser, "Karin", "karin@mail.com", UserRole.LEADER);

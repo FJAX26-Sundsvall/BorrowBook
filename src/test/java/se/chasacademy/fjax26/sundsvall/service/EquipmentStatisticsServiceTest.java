@@ -3,10 +3,7 @@ package se.chasacademy.fjax26.sundsvall.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
-import se.chasacademy.fjax26.sundsvall.model.Booking;
-import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
-import se.chasacademy.fjax26.sundsvall.model.Category;
-import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
 import java.time.Clock;
@@ -36,12 +33,15 @@ public class EquipmentStatisticsServiceTest {
     Clock clock = Clock.fixed(Instant.now(), ZoneId.systemDefault());
     BookingEventPublisher bookingEventPublisher;
 
+    UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
+
     @BeforeEach
     void setup() {
         bookingRepository = new InMemoryBookingRepository();
         categoryService = new CategoryService(new InMemoryCategoryRepository());
-        equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService);
         activityService = new ActivityService(new InMemoryActivityRepository());
+        equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService, activityService);
         bookingEventPublisher = new BookingEventPublisher();
         bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
         statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
@@ -253,7 +253,7 @@ public class EquipmentStatisticsServiceTest {
         Equipment football = createEquipment("Football");
         Equipment basketball = createEquipment("Basketball");
         Equipment hammer = equipmentService.createEquipment(
-                "Hammer", "Test equipment", "TOOL", null, null, null
+                defaultUser, "Hammer", "Test equipment", "TOOL", null, null, null
         );
 
         Booking booking = new Booking(
@@ -306,8 +306,8 @@ public class EquipmentStatisticsServiceTest {
     @Test
     void groupEquipmentByUsageShouldReturnEquipmentSortedByUsageCount() {
         // Arrange
-        Equipment lessUsed = equipmentService.createEquipment("Basketboll", "Rund", "SPORT", null, null, null);
-        Equipment mostUsed = equipmentService.createEquipment("Fotboll", "Rund", "SPORT", null, null, null);
+        Equipment lessUsed = equipmentService.createEquipment(defaultUser, "Basketboll", "Rund", "SPORT", null, null, null);
+        Equipment mostUsed = equipmentService.createEquipment(defaultUser, "Fotboll", "Rund", "SPORT", null, null, null);
         UUID customerId = UUID.randomUUID();
 
         LocalDateTime bookingDate = LocalDateTime.now();
@@ -332,9 +332,9 @@ public class EquipmentStatisticsServiceTest {
     @Test
     void shouldGetBookingCountByCategory() {
         // Arrange
-        Equipment sport1 = equipmentService.createEquipment("Basketboll", "Rund", "SPORT", null, null, null);
-        Equipment sport2 = equipmentService.createEquipment("Fotboll", "Rund", "SPORT", null, null, null);
-        Equipment tool1 = equipmentService.createEquipment("Hammar", "Snabb", "TOOL", null, null, null);
+        Equipment sport1 = equipmentService.createEquipment(defaultUser, "Basketboll", "Rund", "SPORT", null, null, null);
+        Equipment sport2 = equipmentService.createEquipment(defaultUser, "Fotboll", "Rund", "SPORT", null, null, null);
+        Equipment tool1 = equipmentService.createEquipment(defaultUser, "Hammar", "Snabb", "TOOL", null, null, null);
         UUID customerId = UUID.randomUUID();
 
         LocalDateTime bookingDate = LocalDateTime.now();
@@ -367,7 +367,7 @@ public class EquipmentStatisticsServiceTest {
     private static final LocalDateTime PERIOD_END = LocalDateTime.of(2026, 10, 31, 23, 59);
 
     private Equipment createEquipment(String name) {
-        return equipmentService.createEquipment(name, "Test equipment", "SPORT", null, null, null);
+        return equipmentService.createEquipment(defaultUser, name, "Test equipment", "SPORT", null, null, null);
     }
 
     private Booking saveBooking(Equipment equipment, LocalDateTime start, LocalDateTime end) {

@@ -44,14 +44,15 @@ abstract class AbstractBookingServiceTest {
         equipmentRepository = createEquipmentRepository();
         bookingRepository = createBookingRepository();
         categoryService = new CategoryService(new InMemoryCategoryRepository());
-        equipmentService = new EquipmentService(equipmentRepository, categoryService);
         activityService = new ActivityService(new InMemoryActivityRepository());
+        equipmentService = new EquipmentService(equipmentRepository, categoryService, activityService);
         bookingEventPublisher = new BookingEventPublisher();
         bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
     }
 
     private Equipment createEquipment() {
         return equipmentService.createEquipment(
+                defaultUser,
                 "Football",
                 "A regular football",
                 "SPORT", null, null, null
@@ -716,7 +717,7 @@ abstract class AbstractBookingServiceTest {
 
         //Act
         equipmentRepository.save(equipment);
-        equipmentService.markAsBooked(equipment.getId());
+        equipmentService.markAsBooked(defaultUser, equipment.getId());
 
         // Act & Assert
         assertThrows(EquipmentUnavailableException.class, () ->

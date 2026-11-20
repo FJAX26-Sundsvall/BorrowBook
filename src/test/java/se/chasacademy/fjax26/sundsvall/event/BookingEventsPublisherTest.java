@@ -98,17 +98,18 @@ class BookingEventsPublisherTest {
     void setup() {
         clock = new TestClock(NOW);
         bookingRepository = new InMemoryBookingRepository();
+        ActivityService activityService = new ActivityService(new InMemoryActivityRepository());
         equipmentService = new EquipmentService(
                 new InMemoryEquipmentRepository(),
-                new CategoryService(new InMemoryCategoryRepository()));
-        ActivityService activityService = new ActivityService(new InMemoryActivityRepository());
+                new CategoryService(new InMemoryCategoryRepository()),
+                activityService);
         bookingEventPublisher = new BookingEventPublisher();
         bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
         receivedEvents = new ArrayList<>();
     }
 
     private Equipment createEquipment(String name) {
-        return equipmentService.createEquipment(name, "Test item", "SPORT", null, null, null);
+        return equipmentService.createEquipment(defaultUser, name, "Test item", "SPORT", null, null, null);
     }
 
     private User createUser(UserRole role) {

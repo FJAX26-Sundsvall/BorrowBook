@@ -2,14 +2,8 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
-import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
-import se.chasacademy.fjax26.sundsvall.model.Category;
-import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
-import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
-import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
-import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
+import se.chasacademy.fjax26.sundsvall.model.*;
+import se.chasacademy.fjax26.sundsvall.repository.*;
 
 import java.util.List;
 import java.util.Map;
@@ -22,15 +16,18 @@ import static org.mockito.Mockito.*;
 
 public class EquipmentServiceTest {
 
+    UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
+    
     @Test
     void shouldCreateEquipment() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        Equipment actual = equipmentService.createEquipment("Fotboll", "Round", "SPORT", null, null, null);
+        Equipment actual = equipmentService.createEquipment(defaultUser,"Fotboll", "Round", "SPORT", null, null, null);
 
         // Assert
         assertNotNull(actual.getId());
@@ -44,10 +41,10 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> equipmentService.createEquipment("Fotboll", "Round", null, null, null, null));
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.createEquipment(defaultUser,"Fotboll", "Round", null, null, null, null));
     }
 
     @Test
@@ -55,11 +52,11 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        Equipment equipment1 = equipmentService.createEquipment("Fotboll", "Round", "SPORT", null, null, null);
-        Equipment equipment2 = equipmentService.createEquipment("Basketball", "Round", "SPORT", null, null, null);
+        Equipment equipment1 = equipmentService.createEquipment(defaultUser,"Fotboll", "Round", "SPORT", null, null, null);
+        Equipment equipment2 = equipmentService.createEquipment(defaultUser,"Basketball", "Round", "SPORT", null, null, null);
 
         // Assert
         assertNotEquals(equipment1.getId(), equipment2.getId());
@@ -70,8 +67,8 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-        Equipment expected = equipmentService.createEquipment("Fotboll", "Round", "SPORT", null, null, null);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
+        Equipment expected = equipmentService.createEquipment(defaultUser,"Fotboll", "Round", "SPORT", null, null, null);
 
         // Act
         Equipment actual = equipmentService.getEquipmentById(expected.getId());
@@ -87,16 +84,16 @@ public class EquipmentServiceTest {
         CategoryService categoryService =
                 new CategoryService(new InMemoryCategoryRepository());
         EquipmentService equipmentService =
-                new EquipmentService(repository, categoryService);
+                new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         Equipment expectedRemoved = equipmentService.createEquipment(
-                "Fotball", "Round", "SPORT", null, null, null);
+                defaultUser,"Fotball", "Round", "SPORT", null, null, null);
 
         Equipment expectedRemaining = equipmentService.createEquipment(
-                "Volvo", "Bil", "VEHICLE_CAR", null, null, null);
+                defaultUser,"Volvo", "Bil", "VEHICLE_CAR", null, null, null);
 
         // Act
-        equipmentService.removeEquipment(expectedRemoved.getId());
+        equipmentService.removeEquipment(defaultUser, expectedRemoved.getId());
 
         // Assert
         assertThrows(EquipmentNotFoundException.class,
@@ -110,8 +107,8 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-        equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
+        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null);
 
         // Act
         String actual = equipmentService.getEquipmentByName("Fotball").getFirst().getName();
@@ -125,9 +122,9 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-        equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
-        equipmentService.createEquipment("Volvo", "Bil", "VEHICLE_CAR", null, null, null);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
+        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null);
+        equipmentService.createEquipment(defaultUser,"Volvo", "Bil", "VEHICLE_CAR", null, null, null);
 
         // Act
         List<Equipment> actual = equipmentService.getEquipmentByCategory("VEHICLE_CAR");
@@ -144,9 +141,9 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-        equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
-        equipmentService.createEquipment("Basketball", "Round", "SPORT", null, null, null);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
+        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null);
+        equipmentService.createEquipment(defaultUser,"Basketball", "Round", "SPORT", null, null, null);
 
         // Act
         List<Equipment> actual = equipmentService.getAll();
@@ -160,7 +157,7 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> actual = equipmentService.getAll();
@@ -175,9 +172,9 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-        equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
-        equipmentService.createEquipment("Fotball", "Rounder", "SPORT", null, null, null);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
+        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null);
+        equipmentService.createEquipment(defaultUser,"Fotball", "Rounder", "SPORT", null, null, null);
 
         // Act
         List<Equipment> actual = equipmentService.getEquipmentByName("Fotball");
@@ -192,7 +189,7 @@ public class EquipmentServiceTest {
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         List<AttributeDefinition> defs = List.of(
                 new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, true),
@@ -202,7 +199,7 @@ public class EquipmentServiceTest {
 
         // Act
         Equipment equipment = equipmentService.createEquipment(
-                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                defaultUser,"Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "Yamaha Center",
                 Map.of("engine_cc", 599, "transmission", "6-speed manual"));
 
@@ -218,7 +215,7 @@ public class EquipmentServiceTest {
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         List<AttributeDefinition> defs = List.of(
                 new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, true),
@@ -229,7 +226,7 @@ public class EquipmentServiceTest {
         // Act & Assert: Missing Required attribute: `transmission` is required(true) in definition
         assertThrows(IllegalArgumentException.class, () ->
                 equipmentService.createEquipment(
-                        "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                        defaultUser,"Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                         "Yamaha", "Yamaha Center",
                         Map.of("engine_cc", 599
                         )));
@@ -241,7 +238,7 @@ public class EquipmentServiceTest {
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         List<AttributeDefinition> defs = List.of(
                 new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
@@ -251,12 +248,12 @@ public class EquipmentServiceTest {
 
         // Act & Assert: No attributes required, both false.
         assertDoesNotThrow(() -> equipmentService.createEquipment(
-                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "Yamaha Center",
                 Map.of()
         ));
         assertDoesNotThrow(() -> equipmentService.createEquipment(
-                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "Yamaha Center",
                 null
         ));
@@ -268,7 +265,7 @@ public class EquipmentServiceTest {
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         List<AttributeDefinition> defs = List.of(
                 new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
@@ -278,12 +275,12 @@ public class EquipmentServiceTest {
 
         // Act
         Equipment yamaha = equipmentService.createEquipment(
-                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "",
                 Map.of()
         );
         Equipment bmw = equipmentService.createEquipment(
-                "BMW S1000RR", "BMW bajk", "MOTO",
+                defaultUser, "BMW S1000RR", "BMW bajk", "MOTO",
                 "", null,
                 Map.of()
         );
@@ -301,7 +298,7 @@ public class EquipmentServiceTest {
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         List<AttributeDefinition> defs = List.of(
                 new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
@@ -309,14 +306,14 @@ public class EquipmentServiceTest {
         );
         categoryService.createCategory("MOTO", "Motorcycle", UUID.randomUUID(), defs);
         Equipment yamaha = equipmentService.createEquipment(
-                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "",
                 Map.of()
         );
         assertEquals(EquipmentStatus.AVAILABLE, yamaha.getStatus());
 
         // Act
-        equipmentService.markAsBooked(yamaha.getId());
+        equipmentService.markAsBooked(defaultUser, yamaha.getId());
 
         // Assert
         assertEquals(EquipmentStatus.BOOKED, yamaha.getStatus());
@@ -328,7 +325,7 @@ public class EquipmentServiceTest {
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         List<AttributeDefinition> defs = List.of(
                 new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
@@ -336,16 +333,16 @@ public class EquipmentServiceTest {
         );
         categoryService.createCategory("MOTO", "Motorcycle", UUID.randomUUID(), defs);
         Equipment yamaha = equipmentService.createEquipment(
-                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "",
                 Map.of()
         );
-        equipmentService.markUnderMaintenance(yamaha.getId());
+        equipmentService.markUnderMaintenance(defaultUser, yamaha.getId());
         assertEquals(EquipmentStatus.MAINTENANCE, yamaha.getStatus());
 
         // Act & Assert
         assertThrows(IllegalStateException.class, () ->
-                equipmentService.markAsBooked(yamaha.getId())
+                equipmentService.markAsBooked(defaultUser, yamaha.getId())
         );
     }
 
@@ -355,7 +352,7 @@ public class EquipmentServiceTest {
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         List<AttributeDefinition> defs = List.of(
                 new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
@@ -363,20 +360,20 @@ public class EquipmentServiceTest {
         );
         categoryService.createCategory("MOTO", "Motorcycle", UUID.randomUUID(), defs);
         Equipment yamaha = equipmentService.createEquipment(
-                "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
+                defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "",
                 Map.of()
         );
-        equipmentService.retireEquipment(yamaha.getId());
+        equipmentService.retireEquipment(defaultUser, yamaha.getId());
         assertEquals(EquipmentStatus.RETIRED, yamaha.getStatus());
 
         // Act & Assert
         assertThrows(IllegalStateException.class, () ->
-                equipmentService.markUnderMaintenance(yamaha.getId()));
+                equipmentService.markUnderMaintenance(defaultUser, yamaha.getId()));
         assertThrows(IllegalStateException.class, () ->
-                equipmentService.markAsBooked(yamaha.getId()));
+                equipmentService.markAsBooked(defaultUser, yamaha.getId()));
         assertThrows(IllegalStateException.class, () ->
-                equipmentService.markAsAvailable(yamaha.getId()));
+                equipmentService.markAsAvailable(defaultUser, yamaha.getId()));
 
     }
 
@@ -389,7 +386,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, guitar));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters(null, null);
@@ -407,7 +404,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, guitar));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("", "   ");
@@ -426,7 +423,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, footballGoal, guitar));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("foot", null);
@@ -444,7 +441,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, guitar));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("FOOTBALL", null);
@@ -463,7 +460,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, guitar, volvo));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters(null, "music");
@@ -482,7 +479,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, tennisRacket, tennisGame));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("tennis", "sport");
@@ -499,7 +496,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("xyz", null);
@@ -516,7 +513,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("football", "vehicle");
@@ -535,7 +532,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, footballGoal, guitar));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> actual = equipmentService.getEquipmentByName("FOOT");
@@ -547,7 +544,7 @@ public class EquipmentServiceTest {
     @Test
     void getEquipmentByNameShouldThrowWhenNameIsNullOrBlank() {
         // Arrange
-        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class), mock(ActivityService.class));
 
         // Act & Assert
         assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByName(null));
@@ -565,7 +562,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, volvo, bike));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> actual = equipmentService.getEquipmentByCategory("vehicle");
@@ -577,7 +574,7 @@ public class EquipmentServiceTest {
     @Test
     void getEquipmentByCategoryShouldThrowWhenCategoryIsNullOrBlank() {
         // Arrange
-        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class), mock(ActivityService.class));
 
         // Act & Assert
         assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByCategory(null));
@@ -588,7 +585,7 @@ public class EquipmentServiceTest {
     @Test
     void getEquipmentByIdShouldThrowWhenIdIsNull() {
         // Arrange
-        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class), mock(ActivityService.class));
 
         // Act & Assert
         assertThrows(NullPointerException.class, () -> equipmentService.getEquipmentById(null));
@@ -603,7 +600,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, baseball));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> actual = equipmentService.getEquipmentByManufacturer("adidas");
@@ -621,7 +618,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, hammer));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> actual = equipmentService.getEquipmentByManufacturer("Adidas");
@@ -638,7 +635,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> actual = equipmentService.getEquipmentByManufacturer("Puma");
@@ -656,7 +653,7 @@ public class EquipmentServiceTest {
 
         when(repository.findAll()).thenReturn(List.of(football, baseball));
 
-        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         List<Equipment> actual = equipmentService.getEquipmentByManufacturer("adi");
@@ -668,7 +665,7 @@ public class EquipmentServiceTest {
     @Test
     void getEquipmentByManufacturerShouldThrowWhenManufacturerIsNullOrBlank() {
         // Arrange
-        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class));
+        EquipmentService equipmentService = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class), mock(ActivityService.class));
 
         // Act & Assert
         assertThrows(IllegalArgumentException.class, () -> equipmentService.getEquipmentByManufacturer(null));
@@ -683,7 +680,7 @@ public class EquipmentServiceTest {
         InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
 
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
         Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
@@ -707,7 +704,7 @@ public class EquipmentServiceTest {
         InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
 
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
         Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
@@ -734,7 +731,7 @@ public class EquipmentServiceTest {
         InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
 
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
         Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
@@ -758,7 +755,7 @@ public class EquipmentServiceTest {
         InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
 
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
         Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
@@ -785,7 +782,7 @@ public class EquipmentServiceTest {
         InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
 
         CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
         Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
@@ -827,7 +824,7 @@ public class EquipmentServiceTest {
         when(repository.findAll()).thenReturn(List.of(football, guitar));
 
         EquipmentService service =
-                new EquipmentService(repository, mock(CategoryService.class));
+                new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         Predicate<Equipment> filter =
@@ -857,7 +854,7 @@ public class EquipmentServiceTest {
         when(repository.findAll()).thenReturn(List.of(football, guitar));
 
         EquipmentService service =
-                new EquipmentService(repository, mock(CategoryService.class));
+                new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         Predicate<Equipment> isAdidas =
@@ -896,7 +893,7 @@ public class EquipmentServiceTest {
         when(repository.findAll()).thenReturn(List.of(football, guitar, car));
 
         EquipmentService service =
-                new EquipmentService(repository, mock(CategoryService.class));
+                new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
         Predicate<Equipment> isAdidas =
@@ -917,10 +914,10 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         Equipment expected = equipmentService.createEquipment(
-                "Fotboll", "Round", "SPORT", null, null, null
+                defaultUser, "Fotboll", "Round", "SPORT", null, null, null
         );
 
         // Act
@@ -935,7 +932,7 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         UUID id = UUID.randomUUID();
 
@@ -949,7 +946,7 @@ public class EquipmentServiceTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         // Act & Assert
         assertThrows(NullPointerException.class,
