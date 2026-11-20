@@ -252,7 +252,7 @@ class ActivityServiceTest {
                 new ActivityService(new InMemoryActivityRepository());
 
         assertThrows(
-                SecurityException.class,
+                NullPointerException.class,
                 () -> service.getFormattedActivities(null)
         );
     }

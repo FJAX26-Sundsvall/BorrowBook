@@ -3,7 +3,7 @@ package se.chasacademy.fjax26.sundsvall;
 
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.exceptions.StorageException;
-import se.chasacademy.fjax26.sundsvall.model.Activity;
+import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.*;
@@ -11,7 +11,6 @@ import se.chasacademy.fjax26.sundsvall.repository.json.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
 import java.nio.file.Path;
-import java.util.List;
 import java.util.UUID;
 
 import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.DATE_FORMATTER;
@@ -105,6 +104,21 @@ public class Main {
                     .forEach(IO::println);
 
             IO.println("=".repeat(90));
+
+
+            // ============================ //
+            // Activity Demo genon Events ~ //
+            // ============================ //
+/*
+            Equipment activityDemoEquipment = equipmentService.createEquipment("Activity Demo Equipment", );
+
+            bookingService.createBooking()
+
+            bookingEventPublisher.addListener(event ->
+                    activityService.logActivity()
+            );
+
+ */
 
         } catch (StorageException e) {
             IO.println("STORAGE ERROR: " + e.getMessage());
