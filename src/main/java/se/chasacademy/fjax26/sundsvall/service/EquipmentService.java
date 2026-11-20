@@ -1,5 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
 import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -95,7 +96,8 @@ public class EquipmentService {
     }
 
     public Equipment getEquipmentById(UUID id) {
-        return findEquipmentById(id).orElse(null);
+        return findEquipmentById(id)
+                .orElseThrow(() -> new EquipmentNotFoundException(id));
     }
 
     public List<Equipment> getEquipmentByName(String name) {
@@ -109,10 +111,12 @@ public class EquipmentService {
                 .toList();
     }
 
-    /// Permanent Removal of Equipment
+    /// Permanently removes a piece of equipment.
     ///
-    /// @param id UUID of Equipment to Remove
-    /// @implNote Remember to call Method in [UserService#removeFavoriteFromAllUsers(UUID, User)] when using this method.
+    /// Implementation note: call [UserService#removeFavoriteFromAllUsers(UUID, User)]
+    /// as well, so that the removed equipment does not stay in any user's favorites.
+    ///
+    /// @param id UUID of the equipment to remove
     public void removeEquipment(UUID id) {
         repository.deleteById(id);
     }

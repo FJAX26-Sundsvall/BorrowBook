@@ -2,6 +2,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
@@ -50,11 +51,13 @@ class ActivityServiceTest {
         BookingRepository mockBookingRepo = mock(BookingRepository.class);
         EquipmentService mockEquipmentService = mock(EquipmentService.class);
         ActivityService mockActivityService = mock(ActivityService.class);
+        BookingEventPublisher bookingEventPublisher = new BookingEventPublisher();
 
         BookingService bookingService = new BookingService(
                 mockBookingRepo,
                 mockActivityService,
                 mockEquipmentService,
+                bookingEventPublisher,
                 clock
         );
 

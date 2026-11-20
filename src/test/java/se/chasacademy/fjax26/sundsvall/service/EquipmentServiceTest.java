@@ -1,6 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
 import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -83,16 +84,24 @@ public class EquipmentServiceTest {
     void shouldRemoveEquipment() {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
-        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
-        Equipment expectedRemoved = equipmentService.createEquipment("Fotball", "Round", "SPORT", null, null, null);
-        Equipment expectedRemaining = equipmentService.createEquipment("Volvo", "Bil", "VEHICLE_CAR", null, null, null);
+        CategoryService categoryService =
+                new CategoryService(new InMemoryCategoryRepository());
+        EquipmentService equipmentService =
+                new EquipmentService(repository, categoryService);
+
+        Equipment expectedRemoved = equipmentService.createEquipment(
+                "Fotball", "Round", "SPORT", null, null, null);
+
+        Equipment expectedRemaining = equipmentService.createEquipment(
+                "Volvo", "Bil", "VEHICLE_CAR", null, null, null);
 
         // Act
         equipmentService.removeEquipment(expectedRemoved.getId());
 
         // Assert
-        assertNull(equipmentService.getEquipmentById(expectedRemoved.getId()));
+        assertThrows(EquipmentNotFoundException.class,
+                () -> equipmentService.getEquipmentById(expectedRemoved.getId()));
+
         assertNotNull(equipmentService.getEquipmentById(expectedRemaining.getId()));
     }
 

@@ -43,3 +43,8 @@ bin/
 ### Mac OS ###
 .DS_Store
 /.idea/
+/activity_log.json
+/bookings.json
+/equipment.json
+/categories.json
+/users.json

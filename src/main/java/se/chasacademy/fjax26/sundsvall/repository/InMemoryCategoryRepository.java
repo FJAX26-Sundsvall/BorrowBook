@@ -1,13 +1,15 @@
 package se.chasacademy.fjax26.sundsvall.repository;
 
-import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.util.CategorySeeder;
 
 import java.util.*;
+import java.util.concurrent.locks.ReentrantLock;
 
 public class InMemoryCategoryRepository implements CategoryRepository {
     private final Map<String, Category> categories;
+    private final ReentrantLock lock = new ReentrantLock();
+
 
     public InMemoryCategoryRepository() {
         this.categories = new HashMap<>();
@@ -17,28 +19,53 @@ public class InMemoryCategoryRepository implements CategoryRepository {
 
     @Override
     public Category save(Category category) {
-        categories.put(category.id(), category);
-        return category;
+        lock.lock();
+        try {
+            categories.put(category.id(), category);
+            return category;
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
     public Optional<Category> findById(String id) {
-        return Optional.ofNullable(categories.get(id));
+        lock.lock();
+        try {
+            return Optional.ofNullable(categories.get(id));
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
     public List<Category> findAll(){
-        return List.copyOf(categories.values());
+        lock.lock();
+        try {
+            return List.copyOf(categories.values());
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
     public boolean existsById(String id) {
-        return categories.containsKey(id);
+        lock.lock();
+        try {
+            return categories.containsKey(id);
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
     public boolean deleteById(String id) {
-        return (categories.remove(id) != null);
+        lock.lock();
+        try {
+            return (categories.remove(id) != null);
+        } finally {
+            lock.unlock();
+        }
     }
 
 }

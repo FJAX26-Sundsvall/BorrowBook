@@ -40,6 +40,12 @@ The project focuses on object-oriented programming, clean code, test-driven deve
 - View booking history
 - Apply booking limits based on user roles
 
+### Booking Events
+- Publish an event when a booking is created, cancelled, returned, or becomes overdue
+- Register any number of listeners as lambdas or method references
+- Notify listeners sequentially, in registration order
+- Keep logging and notification separate from booking business logic
+
 ### Activity Tracking
 - Record booking-related activities
 - Display activity history for administrators
@@ -105,15 +111,35 @@ Implemented:
 
 **Status:** Implementation completed; final test run and PR pending.
 
-### Week 4 – To Be Updated
+### Week 4 – Events and Listeners
 
-**Focus:** TBD
+**Focus:** Decoupling booking operations from what happens afterwards.
 
-**Implemented:**
-- TBD
+**A5.1.1 – Booking event model and listener interface**
+- `BookingEvent` record with type, booking, item, customer, item name and an `Instant` timestamp
+- `BookingEventType` enum: `CREATED`, `CANCELLED`, `RETURNED`, `OVERDUE`
+- `BookingEventListener` functional interface
+- Injectable `Clock` in `BookingService` for event timestamps and overdue detection
+- `checkOverdueBookings()` reporting each overdue booking once
+- `DateFormatter` utility for printing event timestamps
+- `BookingNotFoundException` and a `PENDING` check in `setBookingStatusBorrowed`
+- JUnit contract tests for the event record, the event types and the listener interface
+
+**A5.1.2 – Booking event publisher and listeners**
+- `BookingEventPublisher` with sequential listener notification
+- Publisher injected into `BookingService` through its constructor
+- Event publishing from `createBooking`, `cancelBooking`, `returnBooking` and `checkOverdueBookings`
+- Console logging listener registered in `Main`
+- JUnit tests for listener registration, ordering, removal and every event type
 
 **Concepts practiced:**
-- TBD
+- Observer pattern
+- Records and compact constructors
+- Functional interfaces and `@FunctionalInterface`
+- Lambda expressions and method references
+- Dependency injection
+- `java.time` with `Instant`, `Clock` and `LocalDateTime`
+- Testing with a controllable `Clock`
 
 ## Project Architecture
 
@@ -123,6 +149,7 @@ The application follows a layered structure:
 src/
 ├── main/java/
 │   └── se/chasacademy/fjax26/sundsvall/
+│       ├── event/
 │       ├── model/
 │       ├── repository/
 │       ├── service/
@@ -132,6 +159,8 @@ src/
 ```
 
 **Model:** Represents domain objects and their state.
+
+**Event:** Defines booking events, the listener interface, and the publisher that notifies registered listeners.
 
 **Repository:** Handles in-memory data storage and retrieval.
 
@@ -159,6 +188,7 @@ Testing focuses on:
 - Equipment and user management
 - Repository operations
 - Booking rules
+- Booking events and listeners
 - Search and filtering
 - Favorites
 - Sorting

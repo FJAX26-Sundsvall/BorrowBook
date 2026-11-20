@@ -11,6 +11,8 @@ import java.util.UUID;
 /// String for flexibility there.
 public class CategorySeeder {
 
+    private CategorySeeder() {} // Prevent instantiation
+
     public static List<Category> seedInitialCategories() {
         UUID user = UUID.randomUUID();
 
