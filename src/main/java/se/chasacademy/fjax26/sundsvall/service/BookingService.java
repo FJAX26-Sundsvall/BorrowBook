@@ -173,8 +173,8 @@ public class BookingService {
         savedBooking.itemIds().forEach(equipmentService::markAsAvailable);
 
 
-        BookingEventType eventType = null;
-        ActivityType activityType = null;
+        BookingEventType eventType;
+        ActivityType activityType;
 
 
         switch (status) {
