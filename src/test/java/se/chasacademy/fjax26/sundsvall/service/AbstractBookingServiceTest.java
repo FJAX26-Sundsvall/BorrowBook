@@ -572,61 +572,61 @@ abstract class AbstractBookingServiceTest {
         //Act
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
