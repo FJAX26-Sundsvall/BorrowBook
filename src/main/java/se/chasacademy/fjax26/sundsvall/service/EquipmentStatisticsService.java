@@ -23,8 +23,9 @@ public class EquipmentStatisticsService {
                 .stream()
                 .filter(booking -> booking.status() == BookingStatus.BORROWED
                         || booking.status() == BookingStatus.RETURNED)
+                .flatMap(booking -> booking.itemIds().stream())
                 .collect(Collectors.groupingBy(
-                        Booking::itemId,
+                        itemId -> itemId,
                         Collectors.counting()
                 ));
     }
@@ -46,22 +47,33 @@ public class EquipmentStatisticsService {
                 .stream()
                 .filter(booking -> booking.status() == BookingStatus.BORROWED
                         || booking.status() == BookingStatus.RETURNED)
+                .flatMap(booking -> booking.itemIds().stream())
+                .map(equipmentService::getEquipmentById)
                 .collect(Collectors.groupingBy(
-                        b -> equipmentService.getEquipmentById(b.itemId()).getCategory(),
+                        Equipment::getCategory,
                         Collectors.counting()
                 ));
     }
 
-    public Map<UUID, Long> countBookingsPerItem(LocalDateTime from, LocalDateTime to) {
+    public Map<UUID, Long> countBookingsPerItem(
+            LocalDateTime from,
+            LocalDateTime to) {
+
         Objects.requireNonNull(from, "from cannot be null");
         Objects.requireNonNull(to, "to cannot be null");
+
         if (from.isAfter(to)) {
             throw new IllegalArgumentException("from cannot be after to");
         }
         return bookingRepository.findAll().stream()
-                .filter(b -> b.status() != BookingStatus.CANCELED)
-                .filter(b -> b.bookingDate().isBefore(to) && b.dueDate().isAfter(from))
-                .collect(Collectors.groupingBy(Booking::itemId, Collectors.counting()));
+                .filter(booking -> booking.status() != BookingStatus.CANCELED)
+                .filter(booking ->
+                        booking.bookingDate().isBefore(to)
+                                && booking.dueDate().isAfter(from))
+                .flatMap(booking -> booking.itemIds().stream())
+                .collect(Collectors.groupingBy(
+                        itemId -> itemId,
+                        Collectors.counting()));
     }
 
     public Optional<Equipment> findMostBookedItem(Map<UUID, Long> counts) {

@@ -23,14 +23,15 @@ class BookingEventTest {
         BookingEventType type = BookingEventType.CREATED;
 
         // Act
-        BookingEvent event = new BookingEvent(type, bookingId, itemId, customerId, "Football", time);
+        BookingEvent event = new BookingEvent(type, bookingId, List.of(itemId), customerId, List.of("Football"), time);
 
         // Assert
         assertEquals(type, event.type());
         assertEquals(bookingId, event.bookingId());
-        assertEquals(itemId, event.itemId());
+        assertEquals(List.of(itemId), event.itemIds());
         assertEquals(customerId, event.customerId());
         assertEquals(time, event.loggedAtTime());
+        assertEquals(List.of("Football"), event.itemNames());
     }
 
     @Test
@@ -56,7 +57,7 @@ class BookingEventTest {
         BookingEventType type = BookingEventType.CREATED;
 
         // Act
-        Executable act = () -> new BookingEvent(type, null, itemId, customerId, "Football", time);
+        Executable act = () -> new BookingEvent(type, null, List.of(itemId), customerId, List.of("Football"), time);
 
         // Assert
         assertThrows(NullPointerException.class, act);
@@ -68,7 +69,7 @@ class BookingEventTest {
         List<BookingEvent> received = new ArrayList<>();
         BookingEventListener listener = event -> received.add(event);
         BookingEvent event = new BookingEvent(
-                BookingEventType.RETURNED, bookingId, itemId, customerId, "Football", time);
+                BookingEventType.RETURNED, bookingId, List.of(itemId), customerId, List.of("Football"), time);
 
         // Act
         listener.onBookingEvent(event);

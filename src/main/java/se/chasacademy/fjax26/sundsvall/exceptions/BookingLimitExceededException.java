@@ -1,7 +1,11 @@
 package se.chasacademy.fjax26.sundsvall.exceptions;
 
-public class BookingLimitExceededException extends IllegalStateException {
-    public BookingLimitExceededException(String message) {
-        super(message);
+import java.util.UUID;
+
+public class BookingLimitExceededException extends RuntimeException {
+
+    public BookingLimitExceededException(UUID customerId, int maxActiveBookings) {
+        super("Customer " + customerId +
+                " has reached the maximum limit of " + maxActiveBookings + " active bookings.");
     }
 }

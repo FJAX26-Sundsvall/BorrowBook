@@ -42,7 +42,7 @@ class JsonBookingRepositoryTest {
         LocalDateTime now = LocalDateTime.now();
         return new Booking(
                 UUID.randomUUID(),
-                itemId,
+                List.of(itemId),
                 customerId,
                 now,
                 now.plusDays(2),
@@ -78,7 +78,7 @@ class JsonBookingRepositoryTest {
         JsonBookingRepository repo = new JsonBookingRepository(jsonFile);
         Booking booking = new Booking(
                 UUID.randomUUID(),
-                UUID.randomUUID(),
+                List.of(UUID.randomUUID()),
                 UUID.randomUUID(),
                 LocalDateTime.of(2026, 10, 20, 10, 0),
                 LocalDateTime.of(2026, 10, 22, 10, 0)
@@ -96,7 +96,7 @@ class JsonBookingRepositoryTest {
         JsonBookingRepository repo = new JsonBookingRepository(jsonFile);
         Booking booking = new Booking(
                 UUID.randomUUID(),
-                UUID.randomUUID(),
+                List.of(UUID.randomUUID()),
                 UUID.randomUUID(),
                 LocalDateTime.of(2026, 10, 20, 10, 0),
                 LocalDateTime.of(2026, 10, 22, 10, 0)

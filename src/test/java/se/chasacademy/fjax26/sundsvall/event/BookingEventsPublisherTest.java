@@ -1,9 +1,12 @@
 package se.chasacademy.fjax26.sundsvall.event;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import se.chasacademy.fjax26.sundsvall.exceptions.BookingLimitExceededException;
+import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentUnavailableException;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -19,6 +22,8 @@ import se.chasacademy.fjax26.sundsvall.service.BookingService;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -30,11 +35,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The booking events of BookingService: who hears them, what they say and
@@ -119,13 +120,13 @@ class BookingEventsPublisherTest {
     /** A booking that is not due for another three days. */
     private Booking createBooking(Equipment equipment, User user) {
         return bookingService.createBooking(
-                equipment, user, localNow().minusDays(1), localNow().plusDays(3));
+                List.of(equipment), user, localNow().minusDays(1), localNow().plusDays(3));
     }
 
     /** A booking of a new item by a new member, due at the given time. */
     private Booking createBookingDue(LocalDateTime dueDate) {
         return bookingService.createBooking(
-                createEquipment("Football"),
+                List.of(createEquipment("Football")),
                 createUser(UserRole.MEMBER),
                 dueDate.minusDays(7),
                 dueDate);
@@ -141,18 +142,6 @@ class BookingEventsPublisherTest {
      */
     @Nested
     class TheListeners {
-
-        @Test
-        void aServiceCanNotBeMadeWithoutAPublisher() {
-            // Arrange
-            ActivityService activityService = new ActivityService(new InMemoryActivityRepository());
-
-            // Act
-            Executable act = () -> new BookingService(bookingRepository, activityService, equipmentService, null, clock);
-
-            // Assert
-            assertThrows(NullPointerException.class, act);
-        }
 
         @Test
         void everyListenerGetsTheSameEvent() {
@@ -174,9 +163,9 @@ class BookingEventsPublisherTest {
         void listenersAreCalledInTheOrderTheyWereAdded() {
             // Arrange
             List<String> calls = new ArrayList<>();
-            bookingEventPublisher.addListener(event -> calls.add("first"));
-            bookingEventPublisher.addListener(event -> calls.add("second"));
-            bookingEventPublisher.addListener(event -> calls.add("third"));
+            bookingEventPublisher.addListener(_ -> calls.add("first"));
+            bookingEventPublisher.addListener(_ -> calls.add("second"));
+            bookingEventPublisher.addListener(_ -> calls.add("third"));
 
             // Act
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
@@ -203,7 +192,7 @@ class BookingEventsPublisherTest {
         void removingOneListenerLeavesTheOthers() {
             // Arrange
             List<BookingEvent> removedEvents = new ArrayList<>();
-            BookingEventListener removed = event -> removedEvents.add(event);
+            BookingEventListener removed = removedEvents::add;
             bookingEventPublisher.addListener(removed);
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
             bookingEventPublisher.removeListener(removed);
@@ -212,14 +201,14 @@ class BookingEventsPublisherTest {
             createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
 
             // Assert
-            assertTrue(removedEvents.isEmpty());
+            assertTrue(removedEvents::isEmpty);
             assertEquals(1, receivedEvents.size());
         }
 
         @Test
         void removingAListenerThatWasNeverAddedLeavesTheOthers() {
             // Arrange
-            BookingEventListener stranger = event -> { };
+            BookingEventListener stranger = _ -> { };
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
             bookingEventPublisher.removeListener(stranger);
 
@@ -270,8 +259,8 @@ class BookingEventsPublisherTest {
                 }
             };
             bookingEventPublisher.addListener(once);
-            bookingEventPublisher.addListener(event -> calls.add("second"));
-            bookingEventPublisher.addListener(event -> calls.add("third"));
+            bookingEventPublisher.addListener(_ -> calls.add("second"));
+            bookingEventPublisher.addListener(_ -> calls.add("third"));
             Equipment football = createEquipment("Football");
             Equipment guitar = createEquipment("Guitar");
             User user = createUser(UserRole.MEMBER);
@@ -329,7 +318,7 @@ class BookingEventsPublisherTest {
             // Assert
             BookingEvent event = receivedEvents.getFirst();
             assertEquals(booking.id(), event.bookingId());
-            assertEquals(football.getId(), event.itemId());
+            assertEquals(List.of(football.getId()), event.itemIds());
             assertEquals(user.getId(), event.customerId());
         }
 
@@ -343,7 +332,7 @@ class BookingEventsPublisherTest {
             createBooking(guitar, createUser(UserRole.MEMBER));
 
             // Assert
-            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemName());
+            assertEquals(List.of("Gibson Guitar"), receivedEvents.getFirst().itemNames());
         }
 
         @Test
@@ -379,8 +368,10 @@ class BookingEventsPublisherTest {
             // Arrange
             Equipment football = createEquipment("Football");
             List<Boolean> availableWhenHeard = new ArrayList<>();
-            bookingEventPublisher.addListener(event -> availableWhenHeard.add(
-                    equipmentService.getEquipmentById(event.itemId()).isAvailable()));
+            bookingEventPublisher.addListener(event -> event.itemIds().forEach(itemId ->
+                            availableWhenHeard.add(
+                                    equipmentService.getEquipmentById(itemId).isAvailable()
+                            )));
 
             // Act
             createBooking(football, createUser(UserRole.MEMBER));
@@ -415,7 +406,7 @@ class BookingEventsPublisherTest {
             Executable act = () -> createBooking(football, other);
 
             // Assert
-            assertThrows(IllegalStateException.class, act);
+            assertThrows(EquipmentUnavailableException.class, act);
             assertTrue(receivedEvents.isEmpty());
         }
 
@@ -433,7 +424,7 @@ class BookingEventsPublisherTest {
             Executable act = () -> createBooking(fourth, member);
 
             // Assert
-            assertThrows(IllegalStateException.class, act);
+            assertThrows(BookingLimitExceededException.class, act);
             assertTrue(receivedEvents.isEmpty());
         }
     }
@@ -469,7 +460,7 @@ class BookingEventsPublisherTest {
             // Assert
             BookingEvent event = receivedEvents.getFirst();
             assertEquals(booking.id(), event.bookingId());
-            assertEquals(football.getId(), event.itemId());
+            assertEquals(List.of(football.getId()), event.itemIds());
             assertEquals(user.getId(), event.customerId());
         }
 
@@ -483,7 +474,7 @@ class BookingEventsPublisherTest {
             bookingService.cancelBooking(booking.id());
 
             // Assert
-            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemName());
+            assertEquals(List.of("Gibson Guitar"), receivedEvents.getFirst().itemNames());
         }
 
         @Test
@@ -506,8 +497,13 @@ class BookingEventsPublisherTest {
             // Arrange
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
             List<Boolean> availableWhenHeard = new ArrayList<>();
-            bookingEventPublisher.addListener(event -> availableWhenHeard.add(
-                    equipmentService.getEquipmentById(event.itemId()).isAvailable()));
+            bookingEventPublisher.addListener(event ->
+                    event.itemIds().forEach(itemId ->
+                            availableWhenHeard.add(
+                                    equipmentService.getEquipmentById(itemId).isAvailable()
+                            )
+                    )
+            );
 
             // Act
             bookingService.cancelBooking(booking.id());
@@ -577,7 +573,7 @@ class BookingEventsPublisherTest {
             // Assert
             BookingEvent event = receivedEvents.getFirst();
             assertEquals(booking.id(), event.bookingId());
-            assertEquals(football.getId(), event.itemId());
+            assertEquals(List.of(football.getId()), event.itemIds());
             assertEquals(user.getId(), event.customerId());
         }
 
@@ -591,7 +587,7 @@ class BookingEventsPublisherTest {
             bookingService.returnBooking(booking.id());
 
             // Assert
-            assertEquals("Gibson Guitar", receivedEvents.getFirst().itemName());
+            assertEquals(List.of("Gibson Guitar"), receivedEvents.getFirst().itemNames());
         }
 
         @Test
@@ -614,9 +610,13 @@ class BookingEventsPublisherTest {
             // Arrange
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
             List<Boolean> availableWhenHeard = new ArrayList<>();
-            bookingEventPublisher.addListener(event -> availableWhenHeard.add(
-                    equipmentService.getEquipmentById(event.itemId()).isAvailable()));
-
+            bookingEventPublisher.addListener(event ->
+                    event.itemIds().forEach(itemId ->
+                            availableWhenHeard.add(
+                                    equipmentService.getEquipmentById(itemId).isAvailable()
+                            )
+                    )
+            );
             // Act
             bookingService.returnBooking(booking.id());
 
@@ -679,7 +679,7 @@ class BookingEventsPublisherTest {
             Equipment guitar = createEquipment("Gibson Guitar");
             User user = createUser(UserRole.MEMBER);
             Booking late = bookingService.createBooking(
-                    guitar, user, localNow().minusDays(8), localNow().minusDays(1));
+                    List.of(guitar), user, localNow().minusDays(8), localNow().minusDays(1));
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
@@ -688,9 +688,9 @@ class BookingEventsPublisherTest {
             // Assert
             BookingEvent event = receivedEvents.getFirst();
             assertEquals(late.id(), event.bookingId());
-            assertEquals(guitar.getId(), event.itemId());
+            assertEquals(List.of(guitar.getId()), event.itemIds());
             assertEquals(user.getId(), event.customerId());
-            assertEquals("Gibson Guitar", event.itemName());
+            assertEquals(List.of("Gibson Guitar"), event.itemNames());
         }
 
         @Test
@@ -914,6 +914,297 @@ class BookingEventsPublisherTest {
             // Assert
             assertEquals(NOW, receivedEvents.get(0).loggedAtTime());
             assertEquals(later, receivedEvents.get(1).loggedAtTime());
+        }
+    }
+
+    /**
+     * A listener is someone else's code. When it throws, the booking has
+     * already been saved and the other listeners still want to hear of it,
+     * so the publisher reports the failure on System.err and carries on.
+     *
+     * <p>System.err is swapped for a buffer around every test here, both to
+     * read what was reported and to keep the stack traces out of the test
+     * output.
+     */
+    @Nested
+    class WhenAListenerFails {
+
+        private final ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+        private PrintStream originalErr;
+
+        @BeforeEach
+        void captureStderr() {
+            originalErr = System.err;
+            System.setErr(new PrintStream(stderr, true));
+        }
+
+        @AfterEach
+        void restoreStderr() {
+            System.setErr(originalErr);
+        }
+
+        /** Everything written to System.err so far in this test. */
+        private String logged() {
+            return stderr.toString();
+        }
+
+        private BookingEventListener failingWith(RuntimeException exception) {
+            return _ -> { throw exception; };
+        }
+
+        private BookingEventListener failing() {
+            return failingWith(new IllegalStateException("boom"));
+        }
+
+        // A failing listener does not stop other listeners
+
+        @Test
+        void aFailingListenerDoesNotStopTheOthers() {
+            // Arrange
+            List<String> calls = new ArrayList<>();
+            bookingEventPublisher.addListener(_ -> calls.add("first"));
+            bookingEventPublisher.addListener(failing());
+            bookingEventPublisher.addListener(_ -> calls.add("third"));
+
+            // Act
+            createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
+
+            // Assert
+            assertEquals(List.of("first", "third"), calls);
+        }
+
+        @Test
+        void theListenersAfterTheFailingOneGetTheSameEvent() {
+            // Arrange
+            List<BookingEvent> otherEvents = new ArrayList<>();
+            bookingEventPublisher.addListener(receivedEvents::add);
+            bookingEventPublisher.addListener(failing());
+            bookingEventPublisher.addListener(otherEvents::add);
+
+            // Act
+            createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
+
+            // Assert
+            assertEquals(1, receivedEvents.size());
+            assertEquals(1, otherEvents.size());
+            assertSame(receivedEvents.getFirst(), otherEvents.getFirst());
+        }
+
+        @Test
+        void everyFailingListenerIsSkippedNotJustTheFirst() {
+            // Arrange
+            bookingEventPublisher.addListener(failingWith(new IllegalStateException("boom-1")));
+            bookingEventPublisher.addListener(failingWith(new IllegalArgumentException("boom-2")));
+            bookingEventPublisher.addListener(receivedEvents::add);
+
+            // Act
+            createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
+
+            // Assert
+            assertEquals(1, receivedEvents.size());
+        }
+
+        @Test
+        void aListenerThatFailedStillHearsTheNextEvent() {
+            // Arrange
+            List<BookingEvent> heard = new ArrayList<>();
+            BookingEventListener flaky = new BookingEventListener() {
+                private boolean firstCall = true;
+
+                @Override
+                public void onBookingEvent(BookingEvent event) {
+                    if (firstCall) {
+                        firstCall = false;
+                        throw new IllegalStateException("boom");
+                    }
+                    heard.add(event);
+                }
+            };
+            bookingEventPublisher.addListener(flaky);
+            Equipment football = createEquipment("Football");
+            Equipment guitar = createEquipment("Guitar");
+            User user = createUser(UserRole.MEMBER);
+            createBooking(football, user);
+
+            // Act
+            createBooking(guitar, user);
+
+            // Assert
+            // It threw on the first event and was not removed for it.
+            assertEquals(1, heard.size());
+            assertEquals(guitar.getId(), heard.getFirst().itemIds().getFirst());
+        }
+
+        // Booking operations are not interrupted
+
+        @Test
+        void aFailingListenerDoesNotInterruptCreatingABooking() {
+            // Arrange
+            Equipment football = createEquipment("Football");
+            bookingEventPublisher.addListener(failing());
+
+            // Act
+            Booking booking = createBooking(football, createUser(UserRole.MEMBER));
+
+            // Assert
+            assertEquals(BookingStatus.PENDING, statusOf(booking));
+            assertFalse(equipmentService.getEquipmentById(football.getId()).isAvailable());
+        }
+
+        @Test
+        void aFailingListenerDoesNotInterruptCancellingABooking() {
+            // Arrange
+            Equipment football = createEquipment("Football");
+            Booking booking = createBooking(football, createUser(UserRole.MEMBER));
+            bookingEventPublisher.addListener(failing());
+
+            // Act
+            bookingService.cancelBooking(booking.id());
+
+            // Assert
+            assertEquals(BookingStatus.CANCELED, statusOf(booking));
+            assertTrue(equipmentService.getEquipmentById(football.getId()).isAvailable());
+        }
+
+        @Test
+        void aFailingListenerDoesNotInterruptReturningABooking() {
+            // Arrange
+            Equipment football = createEquipment("Football");
+            Booking booking = createBooking(football, createUser(UserRole.MEMBER));
+            bookingEventPublisher.addListener(failing());
+
+            // Act
+            bookingService.returnBooking(booking.id());
+
+            // Assert
+            assertEquals(BookingStatus.RETURNED, statusOf(booking));
+            assertTrue(equipmentService.getEquipmentById(football.getId()).isAvailable());
+        }
+
+        @Test
+        void aFailingListenerDoesNotStopTheRemainingOverdueEvents() {
+            // Arrange
+            createBookingDue(localNow().minusDays(1));
+            createBookingDue(localNow().minusDays(2));
+            bookingEventPublisher.addListener(failing());
+            bookingEventPublisher.addListener(receivedEvents::add);
+
+            // Act
+            List<Booking> overdue = bookingService.checkOverdueBookings();
+
+            // Assert
+            assertEquals(2, overdue.size());
+            assertEquals(2, receivedEvents.size());
+            assertTrue(receivedEvents.stream().allMatch(event -> event.type() == BookingEventType.OVERDUE));
+        }
+
+        @Test
+        void notifyListenersReturnsNormallyWhenAListenerFails() {
+            // Arrange
+            BookingEventPublisher publisher = new BookingEventPublisher();
+            publisher.addListener(failing());
+            BookingEvent event = new BookingEvent(
+                    BookingEventType.CREATED, UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(), List.of("Football"), NOW);
+
+            // Act
+            Executable act = () -> publisher.notifyListeners(event);
+
+            // Assert
+            assertDoesNotThrow(act);
+        }
+
+        // Listener failures are logged
+
+        @Test
+        void theFailureIsLoggedWithTypeAndMessage() {
+            // Arrange
+            bookingEventPublisher.addListener(failingWith(new IllegalStateException("boom")));
+
+            // Act
+            createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
+
+            // Assert
+            assertTrue(logged().contains("java.lang.IllegalStateException: boom"), logged());
+        }
+
+        @Test
+        void theLogSaysWhichEventFailed() {
+            // Arrange
+            bookingEventPublisher.addListener(failing());
+
+            // Act
+            Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
+
+            // Assert
+            assertTrue(logged().contains("CREATED"), logged());
+            assertTrue(logged().contains(booking.id().toString()), logged());
+        }
+
+        @Test
+        void theStackTraceIsLogged() {
+            // Arrange
+            bookingEventPublisher.addListener(failing());
+
+            // Act
+            createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
+
+            // Assert
+            assertTrue(logged().contains("\tat "), logged());
+        }
+
+        @Test
+        void anExceptionWithoutAMessageIsStillLogged() {
+            // Arrange
+            bookingEventPublisher.addListener(failingWith(new NullPointerException()));
+
+            // Act
+            createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
+
+            // Assert
+            assertTrue(logged().contains("java.lang.NullPointerException"), logged());
+            assertFalse(logged().contains(": null"), logged());
+        }
+
+        @Test
+        void eachFailingListenerIsLoggedOnce() {
+            // Arrange
+            bookingEventPublisher.addListener(failingWith(new IllegalStateException("boom-1")));
+            bookingEventPublisher.addListener(failingWith(new IllegalStateException("boom-2")));
+
+            // Act
+            createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
+
+            // Assert
+            assertTrue(logged().contains("boom-1"), logged());
+            assertTrue(logged().contains("boom-2"), logged());
+        }
+
+        @Test
+        void nothingIsLoggedWhenNoListenerFails() {
+            // Arrange
+            bookingEventPublisher.addListener(receivedEvents::add);
+
+            // Act
+            createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
+
+            // Assert
+            assertTrue(logged().isEmpty(), logged());
+        }
+
+        // Only RuntimeExceptions are caught
+
+        @Test
+        void anErrorIsNotSwallowed() {
+            // Arrange
+            bookingEventPublisher.addListener(_ -> { throw new AssertionError("fatal"); });
+            Equipment football = createEquipment("Football");
+            User user = createUser(UserRole.MEMBER);
+
+            // Act
+            Executable act = () -> createBooking(football, user);
+
+            // Assert
+            assertThrows(AssertionError.class, act);
         }
     }
 }

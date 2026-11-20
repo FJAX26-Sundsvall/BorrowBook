@@ -31,18 +31,26 @@ public class BookingService {
     public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, BookingEventPublisher bookingEventPublisher, Clock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.activityService = Objects.requireNonNull(activityService);
-        this.equipmentService = equipmentService;
+        this.equipmentService = Objects.requireNonNull(equipmentService);
         this.bookingRules = createBookingRules();
         this.clock = Objects.requireNonNull(clock);
         this.overdueDateBookings = new HashSet<>();
         this.bookingEventPublisher = Objects.requireNonNull(bookingEventPublisher);
     }
 
+    private List<String> getItemNames(List<UUID> itemIds) {
+        return itemIds.stream()
+                .map(equipmentService::getEquipmentById)
+                .map(Equipment::getName)
+                .toList();
+    }
+
     public List<Booking> checkOverdueBookings() {
         Instant now = clock.instant();
         LocalDateTime localNow = LocalDateTime.ofInstant(
                 now,
-                ZoneId.systemDefault());
+                ZoneId.systemDefault()
+        );
 
         List<Booking> overdueDate = repository.findAllActive().stream()
                 .filter(booking -> booking.dueDate().isBefore(localNow))
@@ -53,10 +61,11 @@ public class BookingService {
             bookingEventPublisher.notifyListeners(new BookingEvent(
                     BookingEventType.OVERDUE,
                     booking.id(),
-                    booking.itemId(),
+                    booking.itemIds(),
                     booking.customerId(),
-                    equipmentService.getEquipmentById(booking.itemId()).getName(),
-                    now));
+                    getItemNames(booking.itemIds()),
+                    now
+            ));
         }
 
         return overdueDate;
@@ -68,32 +77,49 @@ public class BookingService {
                 new BookingRule(
                         (equipment, _) -> equipment.isAvailable(),
                         (equipment, _) ->
-                                new EquipmentNotAvailableException(equipment.getName() + " is not available for booking")
+                                new EquipmentNotAvailableException(equipment.getId())
                 ),
                 new BookingRule(
-                        (_, user) -> repository.countActiveBookingsByCustomerId(user.getId())
-                                < user.getRole().getMaxActiveBookings(),
                         (_, user) ->
-                                new BookingLimitExceededException(user.getRole() + "s can only have "
-                                        + user.getRole().getMaxActiveBookings() + " active bookings")
+                                repository.countActiveBookingsByCustomerId(user.getId())
+                                        < user.getRole().getMaxActiveBookings(),
+                        (_, user) ->
+                                new BookingLimitExceededException(
+                                        user.getId(),
+                                        user.getRole().getMaxActiveBookings()
+                                )
                 )
         );
     }
 
-    public Booking createBooking(Equipment equipment, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
+    public Booking createBooking(
+            List<Equipment> equipments,
+            User user,
+            LocalDateTime bookingDate,
+            LocalDateTime dueDate) {
 
-        bookingRules.forEach(rule -> rule.ruleCheck(equipment, user));
+        Objects.requireNonNull(equipments, "Equipments cannot be null");
+        Objects.requireNonNull(user, "User cannot be null");
+
+        equipments.forEach(item ->
+                bookingRules.forEach(rule -> rule.ruleCheck(item, user))
+        );
+
+        List<UUID> itemIds = equipments.stream()
+                .map(Equipment::getId)
+                .toList();
 
         Booking booking = new Booking(
                 repository.generateRandomId(),
-                equipment.getId(),
+                itemIds,
                 user.getId(),
                 bookingDate,
                 dueDate
         );
 
         Booking savedBooking = repository.save(booking);
-        equipmentService.markAsBooked(savedBooking.itemId());
+
+        savedBooking.itemIds().forEach(equipmentService::markAsBooked);
 
         activityService.logActivity(
                 ActivityType.BOOKING_CREATED,
@@ -101,28 +127,23 @@ public class BookingService {
         );
 
         bookingEventPublisher.notifyListeners(new BookingEvent(
-                BookingEventType.CREATED, savedBooking.id(),
-                savedBooking.itemId(), savedBooking.customerId(),
-                equipment.getName(), clock.instant()));
+                        BookingEventType.CREATED,
+                        savedBooking.id(),
+                        savedBooking.itemIds(),
+                        savedBooking.customerId(),
+                        getItemNames(savedBooking.itemIds()),
+                        clock.instant()
+        ));
 
 
         return savedBooking;
     }
 
-
     /// Cancels an active booking and updates its status to `CANCELED`.
     ///
     /// ### Architecture Note:
-    /// If we only had in-memory storage and mutable classes, we could mutate the object in place:
-    /// `booking.setStatus(...)`. However, since `Booking` is an immutable record and the system
-    /// will migrate to persistent databases (PostgreSQL), we treat updates as state transitions:
-    ///
-    /// 1. Fetch the existing entity from the repository.
-    /// 2. Validate current lifecycle state.
-    /// 3. Produce an updated instance via `withStatus()`.
-    /// 4. Persist the updated instance back to the repository (`Map.put` overwrites the key).
-    ///
-    /// Returning the updated record directly simplifies consumption for future UI and REST layers.
+    /// Since Booking is an immutable record, status changes are handled
+    /// by creating and persisting a new instance through withStatus().
     ///
     /// @param bookingId unique identifier of the booking to cancel
     /// @return the updated booking instance with status CANCELED
@@ -134,7 +155,9 @@ public class BookingService {
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         if (booking.status() == BookingStatus.RETURNED) {
-            throw new InvalidBookingStateException("Cannot cancel an already returned order: " + bookingId);
+            throw new InvalidBookingStateException(
+                    "Cannot cancel an already returned order"
+            );
         }
 
         if (booking.status() == BookingStatus.BORROWED) {
@@ -147,10 +170,12 @@ public class BookingService {
     private Booking saveBookingWithNewStatus(Booking booking, BookingStatus status) {
         Booking updatedBooking = booking.withStatus(status);
         Booking savedBooking = repository.save(updatedBooking);
-        equipmentService.markAsAvailable(savedBooking.itemId());
+        savedBooking.itemIds().forEach(equipmentService::markAsAvailable);
+
 
         BookingEventType eventType = null;
         ActivityType activityType = null;
+
 
         switch (status) {
             case CANCELED -> {
@@ -164,6 +189,8 @@ public class BookingService {
             default -> throw new IllegalStateException("Unexpected value: " + status);
         }
 
+
+
         activityService.logActivity(
                 activityType,
                 "A booking was " + eventType.toString().toLowerCase(Locale.ROOT) + ": " + savedBooking.id()
@@ -172,11 +199,12 @@ public class BookingService {
         bookingEventPublisher.notifyListeners(new BookingEvent(
                 eventType,
                 savedBooking.id(),
-                savedBooking.itemId(),
+                savedBooking.itemIds(),
                 savedBooking.customerId(),
-                equipmentService.getEquipmentById(savedBooking.itemId()).getName(),
+                getItemNames(savedBooking.itemIds()),
                 clock.instant()
         ));
+
         return savedBooking;
     }
 
@@ -214,7 +242,6 @@ public class BookingService {
 
     }
 
-
     public List<Booking> getAll() {
         return repository.findAll().stream().toList();
     }
@@ -229,7 +256,6 @@ public class BookingService {
                         booking.status()
                 ))
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
-
     }
 
     public List<Booking> getAllActiveBookings() {
@@ -262,4 +288,5 @@ public class BookingService {
 
         return repository.findActiveById(id);
     }
+
 }
