@@ -1,12 +1,15 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.util.DateFormatter;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class ReportService {
@@ -19,10 +22,11 @@ public class ReportService {
     }
 
     private String formatBooking(Booking booking) {
-        String equipmentName = equipmentService.findEquipmentById(booking.itemId())
-                .map(Equipment::getName)
-                .orElse("Unknown equipment");
-        return equipmentName + " (" + booking.status() + ", due " + DateFormatter.DATE_FORMATTER.format(booking.dueDate()) + ")";
+        String bookingDetails = String.format(" (%s, due %s)", booking.status(), DateFormatter.DATE_FORMATTER.format(booking.dueDate()));
+        return booking.itemIds().stream()
+                .map(this::resolveEquipmentName)
+                .map(name -> name + bookingDetails)
+                .collect(Collectors.joining("\n"));
     }
 
     public String getActiveBookingsReport() {
@@ -40,5 +44,13 @@ public class ReportService {
                 .sorted(Comparator.comparing(Booking::dueDate))
                 .map(this::formatBooking)
                 .collect(Collectors.joining(", ", "Returned bookings: [", "]"));
+    }
+
+    private String resolveEquipmentName(UUID id) {
+        try {
+            return equipmentService.getEquipmentById(id).getName();
+        } catch (EquipmentNotFoundException e) {
+            return "Unknown equipment";
+        }
     }
 }

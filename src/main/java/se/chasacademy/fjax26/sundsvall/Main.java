@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall;
 
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.exceptions.StorageException;
+import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.repository.json.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
@@ -64,7 +65,7 @@ public class Main {
 
                 String itemNames = booking.itemIds().stream()
                         .map(equipmentService::getEquipmentById)
-                        .map(equipment -> equipment.getName())
+                        .map(Equipment::getName)
                         .collect(Collectors.joining(", "));
 
                 //Just for demoOutput

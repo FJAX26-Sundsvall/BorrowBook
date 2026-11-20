@@ -35,12 +35,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The booking events of BookingService: who hears them, what they say and
@@ -1037,7 +1032,7 @@ class BookingEventsPublisherTest {
             // Assert
             // It threw on the first event and was not removed for it.
             assertEquals(1, heard.size());
-            assertEquals(guitar.getId(), heard.getFirst().itemId());
+            assertEquals(guitar.getId(), heard.getFirst().itemIds().getFirst());
         }
 
         // Booking operations are not interrupted
@@ -1109,7 +1104,7 @@ class BookingEventsPublisherTest {
             BookingEventPublisher publisher = new BookingEventPublisher();
             publisher.addListener(failing());
             BookingEvent event = new BookingEvent(
-                    BookingEventType.CREATED, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Football", NOW);
+                    BookingEventType.CREATED, UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(), List.of("Football"), NOW);
 
             // Act
             Executable act = () -> publisher.notifyListeners(event);

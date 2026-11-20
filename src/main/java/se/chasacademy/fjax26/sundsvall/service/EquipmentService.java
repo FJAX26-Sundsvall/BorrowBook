@@ -87,16 +87,9 @@ public class EquipmentService {
                 .toList();
     }
 
-    public Optional<Equipment> findEquipmentById(UUID id) {
-        if (id == null) {
-            throw new IllegalArgumentException("ID cannot be null");
-        }
-
-        return repository.findById(id);
-    }
-
     public Equipment getEquipmentById(UUID id) {
-        return findEquipmentById(id)
+        Objects.requireNonNull(id, "ID cannot be null");
+        return repository.findById(id)
                 .orElseThrow(() -> new EquipmentNotFoundException(id));
     }
 
