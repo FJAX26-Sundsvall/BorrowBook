@@ -7,6 +7,7 @@ import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 public class DemoItems {
@@ -66,7 +67,7 @@ public class DemoItems {
         LocalDateTime overDuedDate = bookingDate.minusDays(7);
 
         Booking overDueBooking = bookingService.createBooking(
-                    overDueItem,
+                List.of(overDueItem),
                     userOverDue,
                     bookingDate.minusDays(10),
                     overDuedDate
@@ -76,7 +77,7 @@ public class DemoItems {
         bookingService.setBookingStatusBorrowed(overDueBooking, admin);
 
         Booking booking = bookingService.createBooking(
-                football,
+                List.of(football),
                 user,
                 bookingDate,
                 dueDate
@@ -86,7 +87,7 @@ public class DemoItems {
 
         for (int i = 0; i < 2; i++) {
             Booking extraBooking = bookingService.createBooking(
-                    football,
+                    List.of(football),
                     user,
                     bookingDate,
                     dueDate
@@ -99,7 +100,7 @@ public class DemoItems {
 
         for (int i = 0; i < 2; i++) {
             Booking mazdaBooking = bookingService.createBooking(
-                    mazda,
+                    List.of(mazda),
                     user,
                     bookingDate,
                     dueDate
@@ -111,7 +112,7 @@ public class DemoItems {
         Equipment guitar = equipmentService.getEquipmentByName("Gibson Guitar").getFirst();
 
         Booking guitarBooking = bookingService.createBooking(
-                guitar,
+                List.of(guitar),
                 user,
                 bookingDate,
                 dueDate

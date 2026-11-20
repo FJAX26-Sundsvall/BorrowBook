@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall.repository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
+import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
@@ -104,7 +105,7 @@ class InMemoryRepositoriesConcurrencyTest {
                 );
                 createdIds.add(created.getId());
 
-                assertTrue(equipmentService.findEquipmentById(created.getId()).isPresent());
+                assertEquals(name, equipmentService.getEquipmentById(created.getId()).getName());
                 assertFalse(equipmentService.getAll().isEmpty());
                 assertFalse(equipmentService.getEquipmentByName(name).isEmpty());
             }
@@ -117,7 +118,8 @@ class InMemoryRepositoriesConcurrencyTest {
             for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                 UUID id = createdIds.get(start + i);
                 equipmentService.removeEquipment(id);
-                assertTrue(equipmentService.findEquipmentById(id).isEmpty());
+                assertThrows(EquipmentNotFoundException.class, () ->
+                        equipmentService.getEquipmentById(id));
             }
         });
 
@@ -178,7 +180,7 @@ class InMemoryRepositoriesConcurrencyTest {
                 );
 
                 Booking booking = bookingService.createBooking(
-                        equipment,
+                        List.of(equipment),
                         user,
                         now,
                         now.plusDays(3)

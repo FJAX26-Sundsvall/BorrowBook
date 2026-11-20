@@ -7,18 +7,15 @@ import org.junit.jupiter.api.function.Executable;
 import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingHasWrongStateBeforeBorrowedException;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingNotFoundException;
-import se.chasacademy.fjax26.sundsvall.exceptions.NotEnoughPrivilegesException;
+import se.chasacademy.fjax26.sundsvall.exceptions.*;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -90,7 +87,7 @@ abstract class AbstractBookingServiceTest {
 
         // Act
         Booking returned = bookingService.createBooking(
-                createEquipment(),
+                List.of(createEquipment()),
                 createUser(),
                 bookingDate(),
                 dueDate()
@@ -103,6 +100,83 @@ abstract class AbstractBookingServiceTest {
         assertEquals(bookingDate(), returned.bookingDate());
         assertEquals(dueDate(), returned.dueDate());
         assertEquals(1, bookingService.getAll().size());
+    }
+
+    @Test
+    void createBookingShouldBookMultipleItems() {
+        // Arrange
+        Equipment football = createEquipment();
+        Equipment basketball = createEquipment();
+        User member = createUser();
+
+        // Act
+        Booking booking = bookingService.createBooking(
+                List.of(football, basketball),
+                member,
+                bookingDate(),
+                dueDate()
+        );
+
+        // Assert
+        assertEquals(1, bookingRepository.findAll().size());
+
+        assertEquals(
+                List.of(football.getId(), basketball.getId()),
+                booking.itemIds()
+        );
+
+        assertFalse(equipmentService.getEquipmentById(football.getId()).isAvailable());
+        assertFalse(equipmentService.getEquipmentById(basketball.getId()).isAvailable());
+    }
+
+    @Test
+    void cancelBookingShouldMakeAllItemsAvailable() {
+        // Arrange
+        Equipment equipment1 = createEquipment();
+        Equipment equipment2 = createEquipment();
+        User member = createUser();
+
+        Booking booking = bookingService.createBooking(
+                List.of(equipment1, equipment2),
+                member,
+                bookingDate(),
+                dueDate()
+        );
+
+        // Act
+        bookingService.cancelBooking(booking.id());
+
+        // Assert
+        assertTrue(equipmentService.getEquipmentById(equipment1.getId()).isAvailable());
+        assertTrue(equipmentService.getEquipmentById(equipment2.getId()).isAvailable());
+
+        assertEquals(BookingStatus.CANCELED,
+                bookingRepository.findById(booking.id()).orElseThrow().status());
+    }
+
+    @Test
+    void returnBookingShouldMakeAllItemsAvailable() {
+        // Arrange
+        Equipment equipment1 = createEquipment();
+        Equipment equipment2 = createEquipment();
+        User member = createUser();
+
+        Booking booking = bookingService.createBooking(
+                List.of(equipment1, equipment2),
+                member,
+                bookingDate(),
+                dueDate()
+        );
+
+        // Act
+        Booking returned = bookingService.returnBooking(booking.id());
+
+        // Assert
+        assertTrue(equipmentService.getEquipmentById(equipment1.getId()).isAvailable());
+        assertTrue(equipmentService.getEquipmentById(equipment2.getId()).isAvailable());
+
+        assertEquals(BookingStatus.RETURNED, returned.status());
+        assertEquals(1, bookingRepository.findAll().size());
     }
 
     @Test
@@ -119,10 +193,12 @@ abstract class AbstractBookingServiceTest {
     @Test
     void cancelBookingShouldChangeStatusToCanceled() {
         // Arrange
-
-        bookingService.createBooking(
-                createEquipment(), createUser(), bookingDate(), dueDate()
-        );
+                bookingService.createBooking(
+                        List.of(createEquipment()),
+                        createUser(),
+                        bookingDate(),
+                        dueDate()
+                );
 
         Booking saved = bookingService.getAll().getFirst();
 
@@ -144,17 +220,18 @@ abstract class AbstractBookingServiceTest {
 
         // Act & Assert
         assertThrows(
-                IllegalArgumentException.class,
-                () -> bookingService.cancelBooking(UUID.randomUUID())
-        );
+                BookingNotFoundException.class,
+                () -> bookingService.cancelBooking(UUID.randomUUID()));
     }
 
     @Test
     void cancelBookingShouldThrowWhenBookingIsAlreadyReturned() {
         // Arrange
-
         bookingService.createBooking(
-                createEquipment(), createUser(), bookingDate(), dueDate()
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
         );
 
         Booking saved = bookingService.getAll().getFirst();
@@ -171,7 +248,10 @@ abstract class AbstractBookingServiceTest {
     void returnBookingShouldChangeStatusToReturned() {
         // Arrange
         bookingService.createBooking(
-                createEquipment(), createUser(), bookingDate(), dueDate()
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
         );
 
         Booking saved = bookingService.getAll().getFirst();
@@ -194,7 +274,7 @@ abstract class AbstractBookingServiceTest {
 
         // Act & Assert
         assertThrows(
-                IllegalArgumentException.class,
+                BookingNotFoundException.class,
                 () -> bookingService.returnBooking(UUID.randomUUID())
         );
     }
@@ -202,9 +282,11 @@ abstract class AbstractBookingServiceTest {
     @Test
     void getBookingDescriptionShouldContainBookingDetails() {
         // Arrange
-
         bookingService.createBooking(
-                createEquipment(), createUser(), bookingDate(), dueDate()
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
         );
 
         Booking saved = bookingService.getAll().getFirst();
@@ -225,7 +307,7 @@ abstract class AbstractBookingServiceTest {
 
         // Act & Assert
         assertThrows(
-                IllegalArgumentException.class,
+                BookingNotFoundException.class,
                 () -> bookingService.getBookingDescription(UUID.randomUUID())
         );
     }
@@ -233,13 +315,18 @@ abstract class AbstractBookingServiceTest {
     @Test
     void getAllBookingsShouldReturnAllSaved() {
         // Arrange
-
         bookingService.createBooking(
-                createEquipment(), createUser(), bookingDate(), dueDate()
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
         );
 
         bookingService.createBooking(
-                createEquipment(), createUser(), bookingDate(), dueDate()
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
         );
 
         // Act
@@ -252,9 +339,11 @@ abstract class AbstractBookingServiceTest {
     @Test
     void returnBookingShouldPreserveBookingDetails() {
         // Arrange
-
         bookingService.createBooking(
-                createEquipment(), createUser(), bookingDate(), dueDate()
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
         );
 
         Booking original = bookingService.getAll().getFirst();
@@ -264,7 +353,7 @@ abstract class AbstractBookingServiceTest {
 
         // Assert
         assertEquals(original.id(), returned.id());
-        assertEquals(original.itemId(), returned.itemId());
+        assertEquals(original.itemIds(), returned.itemIds());
         assertEquals(original.customerId(), returned.customerId());
         assertEquals(original.bookingDate(), returned.bookingDate());
         assertEquals(original.dueDate(), returned.dueDate());
@@ -273,19 +362,37 @@ abstract class AbstractBookingServiceTest {
 
     @Test
     void shouldThrowExceptionWhenTryingToCreateMoreThanThreeLoansOnMember() {
-        //Arrange
-        User member = new User(UUID.randomUUID(), "Bengt", "Benkeboy69@gmail.com", UserRole.MEMBER);
-
-        //Act
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
-
-        //Assert
-        assertThrows(
-                IllegalStateException.class, () ->
-                        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate())
+        // Arrange
+        User member = new User(
+                UUID.randomUUID(),
+                "Bengt",
+                "Benkeboy69@gmail.com",
+                UserRole.MEMBER
         );
+
+        // Act
+        for (int i = 0; i < 3; i++) {
+            bookingService.createBooking(
+                    List.of(createEquipment()),
+                    member,
+                    bookingDate(),
+                    dueDate()
+            );
+        }
+
+        // Assert
+        assertEquals(3, bookingRepository.countActiveBookingsByCustomerId(member.getId()));
+
+        assertThrows(BookingLimitExceededException.class, () ->
+                bookingService.createBooking(
+                        List.of(createEquipment()),
+                        member,
+                        bookingDate(),
+                        dueDate()
+                )
+        );
+
+        assertEquals(3, bookingRepository.countActiveBookingsByCustomerId(member.getId()));
     }
 
     @Test
@@ -294,9 +401,24 @@ abstract class AbstractBookingServiceTest {
         User member = new User(UUID.randomUUID(), "Bengt", "Benkeboy69@gmail.com", UserRole.MEMBER);
 
         //Act
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
 
         //Assert
         assertEquals(3, bookingService.getAll().size());
@@ -308,9 +430,24 @@ abstract class AbstractBookingServiceTest {
         User member = new User(UUID.randomUUID(), "Bengt", "Benkeboy69@gmail.com", UserRole.MEMBER);
 
         // Act
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                member,
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                member,
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                member,
+                bookingDate(),
+                dueDate()
+        );
         bookingService.cancelBooking(bookingService.getAll().getFirst().id());
 
         // Assert
@@ -323,9 +460,24 @@ abstract class AbstractBookingServiceTest {
         User member = new User(UUID.randomUUID(), "Bengt", "Benkeboy69@gmail.com", UserRole.MEMBER);
 
         // Act
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), member, bookingDate(), dueDate());
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                member,
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                member,
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                member,
+                bookingDate(),
+                dueDate()
+        );
         bookingService.returnBooking(bookingService.getAll().getFirst().id());
 
         // Assert
@@ -338,11 +490,36 @@ abstract class AbstractBookingServiceTest {
         User leader = new User(UUID.randomUUID(), "Janne", "janne.burk@gmail.com", UserRole.LEADER);
 
         //Act
-        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
 
         //Assert
         assertEquals(5, bookingService.getAll().size());
@@ -350,23 +527,38 @@ abstract class AbstractBookingServiceTest {
 
     @Test
     void shouldThrowExceptionWhenCreatingMoreThanFiveLoansOnLeader() {
-        //Arrange
-        User leader = new User(UUID.randomUUID(), "Janne", "janne.burk@gmail.com", UserRole.LEADER);
-
-        //Act
-        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate());
-
-        //Assert
-        assertThrows(
-                IllegalStateException.class, () ->
-                        bookingService.createBooking(createEquipment(), leader, bookingDate(), dueDate())
+        // Arrange
+        User leader = new User(
+                UUID.randomUUID(),
+                "Janne",
+                "janne.burk@gmail.com",
+                UserRole.LEADER
         );
-    }
 
+        // Act
+        for (int i = 0; i < 5; i++) {
+            bookingService.createBooking(
+                    List.of(createEquipment()),
+                    leader,
+                    bookingDate(),
+                    dueDate()
+            );
+        }
+
+        // Assert
+        assertEquals(5, bookingRepository.countActiveBookingsByCustomerId(leader.getId()));
+
+        assertThrows(BookingLimitExceededException.class, () ->
+                bookingService.createBooking(
+                        List.of(createEquipment()),
+                        leader,
+                        bookingDate(),
+                        dueDate()
+                )
+        );
+
+        assertEquals(5, bookingRepository.countActiveBookingsByCustomerId(leader.getId()));
+    }
 
     @Test
     void shouldAllowCreatingTenLoansOnAdmin() {
@@ -374,16 +566,66 @@ abstract class AbstractBookingServiceTest {
         User admin = new User(UUID.randomUUID(), "Pelle", "pelle.påse@gmail.com", UserRole.ADMIN);
 
         //Act
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
 
         //Assert
         assertEquals(10, bookingService.getAll().size());
@@ -391,25 +633,34 @@ abstract class AbstractBookingServiceTest {
 
     @Test
     void shouldThrowExceptionWhenCreatingMoreThanTenLoansOnAdmin() {
-        //Arrange
-        User admin = new User(UUID.randomUUID(), "Pelle", "pelle.påse@gmail.com", UserRole.ADMIN);
+        // Arrange
+        User admin = new User(
+                UUID.randomUUID(),
+                "Pelle",
+                "pelle.påse@gmail.com",
+                UserRole.ADMIN
+        );
 
-        //Act
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
-        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate());
+        // Act
+        for (int i = 0; i < 10; i++) {
+            bookingService.createBooking(
+                    List.of(createEquipment()),
+                    admin,
+                    bookingDate(),
+                    dueDate()
+            );
+        }
 
-        //Assert
-        assertThrows(
-                IllegalStateException.class, () ->
-                        bookingService.createBooking(createEquipment(), admin, bookingDate(), dueDate())
+        // Assert
+        assertEquals(10, bookingRepository.countActiveBookingsByCustomerId(admin.getId()));
+
+        assertThrows(BookingLimitExceededException.class, () ->
+                bookingService.createBooking(
+                        List.of(createEquipment()),
+                        admin,
+                        bookingDate(),
+                        dueDate()
+                )
         );
     }
 
@@ -424,9 +675,8 @@ abstract class AbstractBookingServiceTest {
         equipmentService.markAsBooked(equipment.getId());
 
         // Act & Assert
-        assertThrows(
-                IllegalStateException.class, () ->
-                        bookingService.createBooking(equipment, member, bookingDate(), dueDate())
+        assertThrows(EquipmentUnavailableException.class, () ->
+                bookingService.createBooking(List.of(equipment), member, bookingDate(), dueDate())
         );
     }
 
@@ -437,11 +687,11 @@ abstract class AbstractBookingServiceTest {
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
 
-        Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking = bookingService.createBooking(List.of(equipment), bengt, bookingDate(), dueDate());
         bookingService.returnBooking(bengtsBooking.id());
 
         // Act
-        Booking jannesBooking = bookingService.createBooking(equipment, janne, bookingDate(), dueDate());
+        Booking jannesBooking = bookingService.createBooking(List.of(equipment), janne, bookingDate(), dueDate());
 
         // Assert
         assertNotNull(jannesBooking);
@@ -484,13 +734,16 @@ abstract class AbstractBookingServiceTest {
         when(mockBookingRepo.save(any(Booking.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
+        when(mockEquipmentService.getEquipmentById(equipment.getId()))
+                .thenReturn(equipment);
+
         // Act
-        Booking result = bookingServiceMockedRepos.createBooking(equipment, user, start, end);
+        Booking result = bookingServiceMockedRepos.createBooking(List.of(equipment), user, start, end);
 
         // Assert
         assertNotNull(result);
         assertEquals(bookingId, result.id());
-        assertEquals(equipment.getId(), result.itemId());
+        assertEquals(List.of(equipment.getId()), result.itemIds());
         assertEquals(user.getId(), result.customerId());
 
         verify(mockBookingRepo).save(result);
@@ -517,7 +770,7 @@ abstract class AbstractBookingServiceTest {
 
         Booking original = new Booking(
                 bookingId,
-                itemId,
+                List.of(itemId),
                 customerId,
                 LocalDateTime.of(2026, 10, 20, 10, 0),
                 LocalDateTime.of(2026, 10, 22, 10, 0)
@@ -563,7 +816,7 @@ abstract class AbstractBookingServiceTest {
 
         Booking original = new Booking(
                 bookingId,
-                itemId,
+                List.of(itemId),
                 customerId,
                 LocalDateTime.of(2026, 10, 20, 10, 0),
                 LocalDateTime.of(2026, 10, 22, 10, 0)
@@ -607,7 +860,7 @@ abstract class AbstractBookingServiceTest {
 
         Booking booking = new Booking(
                 bookingId,
-                UUID.randomUUID(),
+                List.of(UUID.randomUUID()),
                 UUID.randomUUID(),
                 LocalDateTime.of(2026, 10, 20, 10, 0),
                 LocalDateTime.of(2026, 10, 22, 10, 0)
@@ -648,7 +901,7 @@ abstract class AbstractBookingServiceTest {
 
         Booking returnedBooking = new Booking(
                 bookingId,
-                UUID.randomUUID(),
+                List.of(UUID.randomUUID()),
                 UUID.randomUUID(),
                 LocalDateTime.of(2026, 10, 20, 10, 0),
                 LocalDateTime.of(2026, 10, 27, 10, 0)
@@ -684,7 +937,7 @@ abstract class AbstractBookingServiceTest {
         // Arrange
         Equipment equipment = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
-        bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(equipment), bengt, bookingDate(), dueDate());
 
         // Act
         List<Booking> result = bookingService.getAllActiveBookings();
@@ -699,8 +952,8 @@ abstract class AbstractBookingServiceTest {
         Equipment equipment = createEquipment();
         Equipment equipment2 = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
-        Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking = bookingService.createBooking(List.of(equipment), bengt, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(equipment2), bengt, bookingDate(), dueDate());
 
         // Act
         bookingService.cancelBooking(bengtsBooking.id());
@@ -716,8 +969,8 @@ abstract class AbstractBookingServiceTest {
         Equipment equipment = createEquipment();
         Equipment equipment2 = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
-        Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking = bookingService.createBooking(List.of(equipment), bengt, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(equipment2), bengt, bookingDate(), dueDate());
 
         // Act
         bookingService.returnBooking(bengtsBooking.id());
@@ -747,9 +1000,9 @@ abstract class AbstractBookingServiceTest {
         Equipment equipment3 = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
-        bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
-        bookingService.createBooking(equipment3, janne, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(equipment), bengt, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(equipment2), bengt, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(equipment3), janne, bookingDate(), dueDate());
 
         // Act
         List<Booking> resultBengt = bookingService.getBookingHistory(bengt.getId());
@@ -769,9 +1022,9 @@ abstract class AbstractBookingServiceTest {
         Equipment equipment3 = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
-        Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
-        Booking jannesBooking = bookingService.createBooking(equipment3, janne, bookingDate(), dueDate());
+        Booking bengtsBooking = bookingService.createBooking(List.of(equipment), bengt, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(equipment2), bengt, bookingDate(), dueDate());
+        Booking jannesBooking = bookingService.createBooking(List.of(equipment3), janne, bookingDate(), dueDate());
 
         // Act
         bookingService.returnBooking(bengtsBooking.id());
@@ -794,9 +1047,9 @@ abstract class AbstractBookingServiceTest {
         LocalDateTime middle = LocalDateTime.of(2026, 10, 10, 10, 0);
         LocalDateTime newest = LocalDateTime.of(2026, 10, 20, 10, 0);
 
-        Booking middleBooking = bookingService.createBooking(createEquipment(), user, middle, middle.plusDays(2));
-        Booking newestBooking = bookingService.createBooking(createEquipment(), user, newest, newest.plusDays(2));
-        Booking oldestBooking = bookingService.createBooking(createEquipment(), user, oldest, oldest.plusDays(2));
+        Booking middleBooking = bookingService.createBooking(List.of(createEquipment()), user, middle, middle.plusDays(2));
+        Booking newestBooking = bookingService.createBooking(List.of(createEquipment()), user, newest, newest.plusDays(2));
+        Booking oldestBooking = bookingService.createBooking(List.of(createEquipment()), user, oldest, oldest.plusDays(2));
 
         // Act
         List<Booking> history = bookingService.getBookingHistory(user.getId());
@@ -815,8 +1068,8 @@ abstract class AbstractBookingServiceTest {
         Equipment equipment2 = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
         User janne = new User(UUID.randomUUID(), "Janne", "janne@gmail.com", UserRole.MEMBER);
-        Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        bookingService.createBooking(equipment2, janne, bookingDate(), dueDate());
+        Booking bengtsBooking = bookingService.createBooking(List.of(equipment), bengt, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(equipment2), janne, bookingDate(), dueDate());
 
         // Act
         bookingService.cancelBooking(bengtsBooking.id());
@@ -838,9 +1091,9 @@ abstract class AbstractBookingServiceTest {
         LocalDateTime middle = LocalDateTime.of(2026, 10, 10, 10, 0);
         LocalDateTime newest = LocalDateTime.of(2026, 10, 20, 10, 0);
 
-        Booking middleBooking = bookingService.createBooking(createEquipment(), user, middle, middle.plusDays(2));
-        Booking newestBooking = bookingService.createBooking(createEquipment(), user, newest, newest.plusDays(2));
-        Booking oldestBooking = bookingService.createBooking(createEquipment(), user, oldest, oldest.plusDays(2));
+        Booking middleBooking = bookingService.createBooking(List.of(createEquipment()), user, middle, middle.plusDays(2));
+        Booking newestBooking = bookingService.createBooking(List.of(createEquipment()), user, newest, newest.plusDays(2));
+        Booking oldestBooking = bookingService.createBooking(List.of(createEquipment()), user, oldest, oldest.plusDays(2));
 
         // Act
         List<Booking> dueDates = bookingService.getActiveBookings(user.getId());
@@ -859,9 +1112,9 @@ abstract class AbstractBookingServiceTest {
         Equipment equipment2 = createEquipment();
         Equipment equipment3 = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
-        Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
-        Booking bengtsBooking2 = bookingService.createBooking(equipment2, bengt, bookingDate(), dueDate());
-        bookingService.createBooking(equipment3, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking = bookingService.createBooking(List.of(equipment), bengt, bookingDate(), dueDate());
+        Booking bengtsBooking2 = bookingService.createBooking(List.of(equipment2), bengt, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(equipment3), bengt, bookingDate(), dueDate());
 
         // Act
         bookingService.cancelBooking(bengtsBooking.id());
@@ -877,7 +1130,7 @@ abstract class AbstractBookingServiceTest {
         // Arrange
         Equipment equipment = createEquipment();
         User bengt = new User(UUID.randomUUID(), "Bengt", "bengt@gmail.com", UserRole.MEMBER);
-        Booking bengtsBooking = bookingService.createBooking(equipment, bengt, bookingDate(), dueDate());
+        Booking bengtsBooking = bookingService.createBooking(List.of(equipment), bengt, bookingDate(), dueDate());
         // Act
         Booking result = bookingService.findActiveBookingById(bengtsBooking.id());
         // Assert
@@ -897,7 +1150,7 @@ abstract class AbstractBookingServiceTest {
         // Arrange
         Booking booking = new Booking(
                 UUID.randomUUID(),
-                UUID.randomUUID(),
+                List.of(UUID.randomUUID()),
                 UUID.randomUUID(),
                 bookingDate(),
                 dueDate()
@@ -914,10 +1167,8 @@ abstract class AbstractBookingServiceTest {
         // Arrange
 
         // Act & Assert
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> bookingService.findActiveBookingById(null)
-        );
+        assertThrows(IllegalArgumentException.class,
+                () -> bookingService.findActiveBookingById(null));
     }
 
 
@@ -929,7 +1180,7 @@ abstract class AbstractBookingServiceTest {
 
         // Act
         Booking booking = bookingService.createBooking(
-                createEquipment(),
+                List.of(createEquipment()),
                 createUser(),
                 LocalDateTime.now(clock),
                 LocalDateTime.now(clock).plusDays(3)
@@ -946,7 +1197,7 @@ abstract class AbstractBookingServiceTest {
         // Arrange
         LocalDateTime now = LocalDateTime.now(clock);
         Booking booking = bookingService.createBooking(
-                createEquipment(), createUser(), now.minusDays(7), now.minusDays(1));
+                List.of(createEquipment()), createUser(), now.minusDays(7), now.minusDays(1));
         List<BookingEvent> receivedEvents = new ArrayList<>();
         bookingEventPublisher.addListener(receivedEvents::add);
 
@@ -962,7 +1213,7 @@ abstract class AbstractBookingServiceTest {
     @Test
     void setBookingStatusBorrowedShouldChangeStatusToBorrowedForLeader() {
         // Arrange
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         User leader = createUser(UserRole.LEADER);
 
         // Act
@@ -976,7 +1227,7 @@ abstract class AbstractBookingServiceTest {
     @Test
     void setBookingStatusBorrowedShouldChangeStatusToBorrowedForAdmin() {
         // Arrange
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         User admin = createUser(UserRole.ADMIN);
 
         // Act
@@ -990,7 +1241,7 @@ abstract class AbstractBookingServiceTest {
     @Test
     void setBookingStatusBorrowedShouldThrowWhenUserIsMember() {
         // Arrange
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         User member = createUser(UserRole.MEMBER);
 
         // Act
@@ -1005,7 +1256,7 @@ abstract class AbstractBookingServiceTest {
     @Test
     void setBookingStatusBorrowedShouldExplainWhyMemberIsRefused() {
         // Arrange
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         User member = createUser(UserRole.MEMBER);
         Executable act = () -> bookingService.setBookingStatusBorrowed(booking, member);
 
@@ -1021,7 +1272,7 @@ abstract class AbstractBookingServiceTest {
     void setBookingStatusBorrowedShouldThrowWhenBookingIsAlreadyBorrowed() {
         // Arrange
         User leader = createUser(UserRole.LEADER);
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         bookingService.setBookingStatusBorrowed(booking, leader);
         Booking borrowed = bookingRepository.findById(booking.id()).orElseThrow();
 
@@ -1038,7 +1289,7 @@ abstract class AbstractBookingServiceTest {
     void setBookingStatusBorrowedShouldThrowWhenBookingIsCanceled() {
         // Arrange
         User leader = createUser(UserRole.LEADER);
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         Booking canceled = bookingService.cancelBooking(booking.id());
 
         // Act
@@ -1054,7 +1305,7 @@ abstract class AbstractBookingServiceTest {
     void setBookingStatusBorrowedShouldThrowWhenBookingIsReturned() {
         // Arrange
         User leader = createUser(UserRole.LEADER);
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         Booking returned = bookingService.returnBooking(booking.id());
 
         // Act
@@ -1070,7 +1321,7 @@ abstract class AbstractBookingServiceTest {
     void setBookingStatusBorrowedShouldCheckSavedStatusNotThePassedBooking() {
         // Arrange
         User leader = createUser(UserRole.LEADER);
-        Booking pendingCopy = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking pendingCopy = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         bookingService.cancelBooking(pendingCopy.id());
 
         // Act
@@ -1086,7 +1337,7 @@ abstract class AbstractBookingServiceTest {
     void setBookingStatusBorrowedShouldExplainWhichStatusIsNeeded() {
         // Arrange
         User leader = createUser(UserRole.LEADER);
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         Booking canceled = bookingService.cancelBooking(booking.id());
         Executable act = () -> bookingService.setBookingStatusBorrowed(canceled, leader);
 
@@ -1103,7 +1354,7 @@ abstract class AbstractBookingServiceTest {
         // Arrange
         User leader = createUser(UserRole.LEADER);
         Booking unknown = new Booking(
-                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
+                UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
                 bookingDate(), dueDate(), BookingStatus.PENDING
         );
         Executable act = () -> bookingService.setBookingStatusBorrowed(unknown, leader);
@@ -1119,7 +1370,7 @@ abstract class AbstractBookingServiceTest {
     @Test
     void setBookingStatusBorrowedShouldPreserveBookingDetails() {
         // Arrange
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         User leader = createUser(UserRole.LEADER);
 
         // Act
@@ -1133,7 +1384,7 @@ abstract class AbstractBookingServiceTest {
     @Test
     void setBookingStatusBorrowedShouldKeepBookingActive() {
         // Arrange
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         bookingService.setBookingStatusBorrowed(booking, createUser(UserRole.LEADER));
 
         // Act
@@ -1147,7 +1398,7 @@ abstract class AbstractBookingServiceTest {
     @Test
     void setBookingStatusBorrowedShouldNotNotifyListeners() {
         // Arrange
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
         List<BookingEvent> receivedEvents = new ArrayList<>();
         bookingEventPublisher.addListener(receivedEvents::add);
 
@@ -1173,7 +1424,7 @@ abstract class AbstractBookingServiceTest {
     @Test
     void setBookingStatusBorrowedShouldThrowWhenUserIsNull() {
         // Arrange
-        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
 
         // Act
         Executable act = () -> bookingService.setBookingStatusBorrowed(booking, null);

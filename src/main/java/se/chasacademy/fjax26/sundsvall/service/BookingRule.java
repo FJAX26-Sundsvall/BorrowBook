@@ -8,12 +8,12 @@ import java.util.function.BiPredicate;
 
 public record BookingRule(
         BiPredicate<Equipment, User> condition,
-        BiFunction<Equipment, User, String> errorMessage
+        BiFunction<Equipment, User, RuntimeException> exceptionFactory
 ) {
 
     public void ruleCheck(Equipment equipment, User user) {
         if (!condition.test(equipment, user)) {
-            throw new IllegalStateException(errorMessage.apply(equipment, user));
+            throw exceptionFactory.apply(equipment, user);
         }
     }
 }

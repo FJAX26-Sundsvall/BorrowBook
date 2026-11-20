@@ -1,5 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
 import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
 import se.chasacademy.fjax26.sundsvall.model.Category;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -86,16 +87,10 @@ public class EquipmentService {
                 .toList();
     }
 
-    public Optional<Equipment> findEquipmentById(UUID id) {
-        if (id == null) {
-            throw new IllegalArgumentException("ID cannot be null");
-        }
-
-        return repository.findById(id);
-    }
-
     public Equipment getEquipmentById(UUID id) {
-        return findEquipmentById(id).orElse(null);
+        Objects.requireNonNull(id, "ID cannot be null");
+        return repository.findById(id)
+                .orElseThrow(() -> new EquipmentNotFoundException(id));
     }
 
     public List<Equipment> getEquipmentByName(String name) {
