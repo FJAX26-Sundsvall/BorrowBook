@@ -77,7 +77,7 @@ public class BookingService {
                 new BookingRule(
                         (equipment, _) -> equipment.isAvailable(),
                         (equipment, _) ->
-                                new EquipmentNotAvailableException(equipment.getId())
+                                new EquipmentUnavailableException(equipment.getId())
                 ),
                 new BookingRule(
                         (_, user) ->
@@ -156,7 +156,7 @@ public class BookingService {
 
         if (booking.status() == BookingStatus.RETURNED) {
             throw new InvalidBookingStateException(
-                    "Cannot cancel an already returned order"
+                    "Cannot cancel an already returned order: " + bookingId
             );
         }
 

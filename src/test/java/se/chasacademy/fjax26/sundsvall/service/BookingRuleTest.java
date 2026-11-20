@@ -2,7 +2,7 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
-import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotAvailableException;
+import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentUnavailableException;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
@@ -43,15 +43,17 @@ class BookingRuleTest {
         // Arrange
         BookingRule rule = new BookingRule(
                 (_, _) -> false,
-                (_, _) -> new EquipmentNotAvailableException("boom")
+                (equipment, _) -> new EquipmentUnavailableException(equipment.getId())
         );
-        Executable act = () -> rule.ruleCheck(createEquipment(), createUser());
+
+        Equipment equipment = createEquipment();
+        Executable act = () -> rule.ruleCheck(equipment, createUser());
 
         // Act
-        EquipmentNotAvailableException thrown = assertThrows(EquipmentNotAvailableException.class, act);
+        EquipmentUnavailableException thrown = assertThrows(EquipmentUnavailableException.class, act);
 
         // Assert
-        assertEquals("boom", thrown.getMessage());
+        assertEquals("Equipment is not available for booking. ID: " + equipment.getId(), thrown.getMessage());
     }
 
     @Test

@@ -166,13 +166,13 @@ class BookingEventContractTest {
         void twoEventsWithTheSameDataAreEqual() {
             // Arrange
             BookingEvent first = new BookingEvent(
-                    BookingEventType.CANCELLED, BOOKING_ID,
+                    BookingEventType.CANCELED, BOOKING_ID,
                     List.of(ITEM_ID), CUSTOMER_ID,
                     List.of("Football"), TIME);
 
             // Act
             BookingEvent second = new BookingEvent(
-                    BookingEventType.CANCELLED, BOOKING_ID,
+                    BookingEventType.CANCELED, BOOKING_ID,
                     List.of(ITEM_ID), CUSTOMER_ID,
                     List.of("Football"), TIME);
 
