@@ -47,8 +47,8 @@ class InMemoryRepositoriesConcurrencyTest {
 
         categoryService = new CategoryService(categoryRepository);
         equipmentService = new EquipmentService(equipmentRepository, categoryService);
-        userService = new UserService(userRepository, equipmentService);
         activityService = new ActivityService(activityRepository);
+        userService = new UserService(userRepository, equipmentService, activityService);
         bookingService = new BookingService(
                 bookingRepository,
                 activityService,
@@ -131,7 +131,7 @@ class InMemoryRepositoriesConcurrencyTest {
         runConcurrently(THREAD_COUNT, threadIndex -> {
             for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                 String email = "member-" + threadIndex + "-" + i + "@example.com";
-                userService.createUser("Member " + threadIndex + "-" + i, email, UserRole.MEMBER);
+                userService.createUser(adminUser, "Member " + threadIndex + "-" + i, email, UserRole.MEMBER);
 
                 User found = userService.findUserByEmail(email).orElseThrow();
                 assertEquals(found.getId(), userService.getUserById(found.getId()).getId());
@@ -167,7 +167,7 @@ class InMemoryRepositoriesConcurrencyTest {
         runConcurrently(THREAD_COUNT, threadIndex -> {
             for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                 String email = "booker-" + threadIndex + "-" + i + "@example.com";
-                userService.createUser("Booker " + threadIndex + "-" + i, email, UserRole.MEMBER);
+                userService.createUser(adminUser, "Booker " + threadIndex + "-" + i, email, UserRole.MEMBER);
                 User user = userService.findUserByEmail(email).orElseThrow();
 
                 Equipment equipment = equipmentService.createEquipment(
@@ -180,6 +180,7 @@ class InMemoryRepositoriesConcurrencyTest {
                 );
 
                 Booking booking = bookingService.createBooking(
+                        adminUser,
                         List.of(equipment),
                         user,
                         now,
@@ -195,9 +196,9 @@ class InMemoryRepositoriesConcurrencyTest {
 
                 // Växla mellan avbokning och återlämning för att testa uppdateringar i alla tre repos
                 if (i % 2 == 0) {
-                    bookingService.cancelBooking(booking.id());
+                    bookingService.cancelBooking(adminUser, booking.id());
                 } else {
-                    bookingService.returnBooking(booking.id());
+                    bookingService.returnBooking(adminUser, booking.id());
                 }
 
                 assertTrue(bookingService.getActiveBookings(user.getId()).isEmpty());
@@ -208,7 +209,7 @@ class InMemoryRepositoriesConcurrencyTest {
         assertEquals(TOTAL_OPERATIONS, bookingService.getAll().size());
         assertTrue(bookingService.getAllActiveBookings().isEmpty());
         assertEquals(TOTAL_OPERATIONS, equipmentService.getAll().size());
-        assertEquals(TOTAL_OPERATIONS * 2, activityRepository.findAll().size());
+        assertEquals(TOTAL_OPERATIONS * 3, activityRepository.findAll().size());
     }
 
     // --- Hjälpmetod för synkroniserad trådstart ---

@@ -20,7 +20,7 @@ public class UserFavoritesTest {
     public void shouldAddEquipmentToUserFavorites() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -39,7 +39,7 @@ public class UserFavoritesTest {
     public void shouldNotRegisterSameFavoriteMoreThanOnce() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -60,7 +60,7 @@ public class UserFavoritesTest {
     public void shouldReturnCorrectFavoriteListForEachUser() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         User karin = new User(UUID.randomUUID(), "fakeKarin", "karin@mail.com", UserRole.LEADER);
@@ -90,7 +90,7 @@ public class UserFavoritesTest {
     public void shouldRemoveEquipmentFromUserFavorites() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -114,7 +114,7 @@ public class UserFavoritesTest {
     public void shouldReturnEmptyListWhenUserHasNoFavorites() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -132,7 +132,7 @@ public class UserFavoritesTest {
     public void shouldReturnEmptyListWhenLastFavoriteIsRemoved() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -153,7 +153,7 @@ public class UserFavoritesTest {
     public void shouldNotReturnFavoriteThatNoLongerExistsInEquipmentService() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -192,7 +192,7 @@ public class UserFavoritesTest {
     public void shouldThrowIllegalArgumentExceptionWhenAddingFavoriteWithNullUser() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
@@ -210,7 +210,7 @@ public class UserFavoritesTest {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
 
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         UUID fakeEquipmentId = UUID.randomUUID();
@@ -227,7 +227,7 @@ public class UserFavoritesTest {
     public void shouldThrowIllegalArgumentExceptionWhenAddingFavoriteThatDoesNotExist() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         UUID fakeEquipmentId = UUID.randomUUID();
@@ -246,7 +246,7 @@ public class UserFavoritesTest {
     public void shouldThrowIllegalArgumentExceptionWhenAddingFavoriteWithNullId() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
 
@@ -264,7 +264,7 @@ public class UserFavoritesTest {
     public void shouldThrowIllegalArgumentExceptionWhenRemovingFavoriteNotInList() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -282,7 +282,7 @@ public class UserFavoritesTest {
     public void shouldThrowIllegalArgumentExceptionWhenRemovingFavoriteWithNullUser() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
@@ -299,7 +299,7 @@ public class UserFavoritesTest {
     public void shouldRemoveFavoriteOfEquipmentThatNoLongerExists() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
@@ -321,7 +321,7 @@ public class UserFavoritesTest {
     public void shouldThrowIllegalArgumentExceptionWhenGettingFavoritesWithNullUser() {
         // Arrange
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(mock(UserRepository.class), equipmentService);
+        UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         // Act
         Executable throwAct = () -> userService.getUserFavorites(null);
@@ -336,7 +336,7 @@ public class UserFavoritesTest {
         UserRepository userRepository = mock(UserRepository.class);
         EquipmentService equipmentService = mock(EquipmentService.class);
 
-        UserService userService = new UserService(userRepository, equipmentService);
+        UserService userService = new UserService(userRepository, equipmentService, mock(ActivityService.class));
 
         User admin = new User(UUID.randomUUID(), "fakeAdmin", "admin@mail.com", UserRole.ADMIN);
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
@@ -361,7 +361,7 @@ public class UserFavoritesTest {
         // Arrange
         UserRepository userRepository = mock(UserRepository.class);
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(userRepository, equipmentService);
+        UserService userService = new UserService(userRepository, equipmentService, mock(ActivityService.class));
 
         User admin = new User(UUID.randomUUID(), "fakeAdmin", "admin@mail.com", UserRole.ADMIN);
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
@@ -388,7 +388,7 @@ public class UserFavoritesTest {
         // Arrange
         UserRepository userRepository = mock(UserRepository.class);
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(userRepository, equipmentService);
+        UserService userService = new UserService(userRepository, equipmentService, mock(ActivityService.class));
 
         User admin = new User(UUID.randomUUID(), "fakeAdmin", "admin@mail.com", UserRole.ADMIN);
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
@@ -409,7 +409,7 @@ public class UserFavoritesTest {
         // Arrange
         UserRepository userRepository = mock(UserRepository.class);
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(userRepository, equipmentService);
+        UserService userService = new UserService(userRepository, equipmentService, mock(ActivityService.class));
 
         User leader = new User(UUID.randomUUID(), "fakeKarin", "karin@mail.com", UserRole.LEADER);
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
@@ -432,7 +432,8 @@ public class UserFavoritesTest {
         // Arrange
         UserRepository userRepository = mock(UserRepository.class);
         EquipmentService equipmentService = mock(EquipmentService.class);
-        UserService userService = new UserService(userRepository, equipmentService);
+        ActivityService activityService = mock(ActivityService.class);
+        UserService userService = new UserService(userRepository, equipmentService, activityService);
 
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         UUID footballId = UUID.randomUUID();

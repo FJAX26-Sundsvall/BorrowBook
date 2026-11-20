@@ -31,7 +31,7 @@ class UserLookupTest {
         User kalle = new User(id, "Kalle", "kalle@mail.com", UserRole.MEMBER);
         UserRepository repository = mock(UserRepository.class);
         when(repository.findById(id)).thenReturn(Optional.of(kalle));
-        UserService userService = new UserService(repository, mock(EquipmentService.class));
+        UserService userService = new UserService(repository, mock(EquipmentService.class), mock(ActivityService.class));
 
         // Act
         User found = userService.getUserById(id);
@@ -48,7 +48,7 @@ class UserLookupTest {
         UserRepository repository = mock(UserRepository.class);
         when(repository.findById(id)).thenReturn(Optional.of(new User(id, "Kalle", "kalle@mail.com", UserRole.MEMBER)));
         when(repository.findById(otherId)).thenReturn(Optional.of(new User(otherId, "Lisa", "lisa@mail.com", UserRole.LEADER)));
-        UserService userService = new UserService(repository, mock(EquipmentService.class));
+        UserService userService = new UserService(repository, mock(EquipmentService.class), mock(ActivityService.class));
 
         // Act
         User found = userService.getUserById(otherId);
@@ -64,7 +64,7 @@ class UserLookupTest {
         UUID unknown = UUID.randomUUID();
         UserRepository repository = mock(UserRepository.class);
         when(repository.findById(unknown)).thenReturn(Optional.empty());
-        UserService userService = new UserService(repository, mock(EquipmentService.class));
+        UserService userService = new UserService(repository, mock(EquipmentService.class), mock(ActivityService.class));
 
         // Act
         Executable act = () -> userService.getUserById(unknown);
@@ -79,7 +79,7 @@ class UserLookupTest {
         UUID unknown = UUID.fromString("00000000-0000-0000-0000-000000000042");
         UserRepository repository = mock(UserRepository.class);
         when(repository.findById(unknown)).thenReturn(Optional.empty());
-        UserService userService = new UserService(repository, mock(EquipmentService.class));
+        UserService userService = new UserService(repository, mock(EquipmentService.class), mock(ActivityService.class));
         Executable act = () -> userService.getUserById(unknown);
 
         // Act
@@ -96,7 +96,7 @@ class UserLookupTest {
         // Arrange
         UserRepository repository = mock(UserRepository.class);
         when(repository.findById(null)).thenReturn(Optional.empty());
-        UserService userService = new UserService(repository, mock(EquipmentService.class));
+        UserService userService = new UserService(repository, mock(EquipmentService.class), mock(ActivityService.class));
         Executable act = () -> userService.getUserById(null);
 
         // Act

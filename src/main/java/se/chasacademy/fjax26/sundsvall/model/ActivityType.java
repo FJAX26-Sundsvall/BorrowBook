@@ -1,28 +1,18 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
 public enum ActivityType {
-    USER_CREATED("User created"),
-    USER_STATUS_CHANGED("User status changed"),
+    USER_CREATED,
+    USER_STATUS_CHANGED,
 
-    EQUIPMENT_CREATED("Equipment created"),
-    EQUIPMENT_STATUS_CHANGED("Equipment status changed"),
+    EQUIPMENT_CREATED,
+    EQUIPMENT_STATUS_CHANGED,
 
-    CATEGORY_CREATED("Category created"),
-    CATEGORY_REMOVED("Category removed"),
+    CATEGORY_CREATED,
+    CATEGORY_REMOVED,
 
-    BOOKING_CREATED("Booking created"),
-    BOOKING_CANCELED("Booking canceled"),
-    BOOKING_RETURNED("Booking returned"),
+    BOOKING_CREATED,
+    BOOKING_CANCELED,
+    BOOKING_RETURNED,
 
-    UNAUTHORIZED_ACCESS("Unauthorized access");
-
-    private final String formatted;
-
-    ActivityType(String formatted) {
-        this.formatted = formatted;
-    }
-
-    public String format() {
-        return formatted;
-    }
+    UNAUTHORIZED_ACCESS
 }

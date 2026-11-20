@@ -93,6 +93,7 @@ public class BookingService {
     }
 
     public Booking createBooking(
+            User performedBy,
             List<Equipment> equipments,
             User user,
             LocalDateTime bookingDate,
@@ -100,6 +101,11 @@ public class BookingService {
 
         Objects.requireNonNull(equipments, "Equipments cannot be null");
         Objects.requireNonNull(user, "User cannot be null");
+
+        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating booking");
+            throw new SecurityException("Unauthorized attempt at creating booking");
+        }
 
         equipments.forEach(item ->
                 bookingRules.forEach(rule -> rule.ruleCheck(item, user))
@@ -122,7 +128,7 @@ public class BookingService {
         savedBooking.itemIds().forEach(equipmentService::markAsBooked);
 
         activityService.logActivity(
-                user.getId(),
+                performedBy.getId(),
                 ActivityType.BOOKING_CREATED,
                 "A booking was created: " + savedBooking.id()
         );
@@ -151,9 +157,15 @@ public class BookingService {
     /// @throws BookingNotFoundException if no booking matches the given ID
     /// @throws IllegalStateException if attempting to cancel an already returned booking
 
-    public Booking cancelBooking(UUID bookingId) {
+    public Booking cancelBooking(User performedBy, UUID bookingId) {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
+
+        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at canceling booking");
+            throw new SecurityException("Unauthorized attempt at canceling booking");
+        }
+
 
         if (booking.status() == BookingStatus.RETURNED) {
             throw new IllegalStateException(
@@ -167,10 +179,11 @@ public class BookingService {
         savedBooking.itemIds().forEach(equipmentService::markAsAvailable);
 
         activityService.logActivity(
-                savedBooking.id(),
+                performedBy.getId(),
                 ActivityType.BOOKING_CANCELED,
                 "A booking was canceled: " + savedBooking.id()
         );
+
 
         bookingEventPublisher.notifyListeners(new BookingEvent(
                 BookingEventType.CANCELLED,
@@ -184,7 +197,13 @@ public class BookingService {
         return savedBooking;
     }
 
-    public Booking returnBooking(UUID bookingId) {
+    public Booking returnBooking(User performedBy, UUID bookingId) {
+
+        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at returning booking");
+            throw new SecurityException("Unauthorized attempt at returning booking");
+        }
+
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
@@ -194,7 +213,7 @@ public class BookingService {
         savedBooking.itemIds().forEach(equipmentService::markAsAvailable);
 
         activityService.logActivity(
-                savedBooking.id(),
+                performedBy.getId(),
                 ActivityType.BOOKING_RETURNED,
                 "A booking was returned: " + savedBooking.id()
         );
@@ -211,9 +230,14 @@ public class BookingService {
         return savedBooking;
     }
 
-    public void setBookingStatusBorrowed(Booking booking, User user) {
+    public void setBookingStatusBorrowed(User performedBy, Booking booking, User user) {
         Objects.requireNonNull(booking);
         Objects.requireNonNull(user);
+
+        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at changing booking status");
+            throw new SecurityException("Unauthorized attempt at changing booking status");
+        }
 
         Booking currentBooking = repository.findById(booking.id())
                 .orElseThrow(() -> new BookingNotFoundException(booking.id()));
@@ -222,13 +246,7 @@ public class BookingService {
             throw new BookingHasWrongStateBeforeBorrowedException();
         }
 
-        if (user.getRole() == UserRole.LEADER || user.getRole() == UserRole.ADMIN) {
-            repository.save(currentBooking.withStatus(BookingStatus.BORROWED));
-        } else {
-            throw new NotEnoughPrivilegesException(
-                    "Member cant change booking status to Borrowed"
-            );
-        }
+        repository.save(currentBooking.withStatus(BookingStatus.BORROWED));
     }
 
     public List<Booking> getAll() {

@@ -9,6 +9,7 @@ import se.chasacademy.fjax26.sundsvall.service.UserService;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class DemoItems {
 
@@ -37,6 +38,9 @@ public class DemoItems {
             return;
         }
 
+        UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
+
         equipmentService.createEquipment("OverDueItem", "DelayedItem", "SPORT", "Sleepy", "Alert AB", null);
         equipmentService.createEquipment("Football", "Round ball", "SPORT", "Adidas", "Unisport", Map.of("size", "M"));
         equipmentService.createEquipment("Baseball", "Small and hard ball", "SPORT", "Nike", "Sports Wholesaler", Map.of("size", "M"));
@@ -52,10 +56,10 @@ public class DemoItems {
                 equipmentService.getEquipmentByName("Mazda").getFirst().getId()
         );
 
-        userService.createUser("Kalle", "email@example.com, 0701234567", UserRole.MEMBER);
-        userService.createUser("Mr Admin", "email@example.com, 0701234567", UserRole.ADMIN);
-        userService.createUser("Mr Leader", "email@example.com, 0701234567", UserRole.LEADER);
-        userService.createUser("Mr Sleepy", "info@www.com", UserRole.MEMBER);
+        userService.createUser(defaultUser, "Kalle", "email@example.com, 0701234567", UserRole.MEMBER);
+        userService.createUser(defaultUser, "Mr Admin", "email@example.com, 0701234567", UserRole.ADMIN);
+        userService.createUser(defaultUser, "Mr Leader", "email@example.com, 0701234567", UserRole.LEADER);
+        userService.createUser(defaultUser, "Mr Sleepy", "info@www.com", UserRole.MEMBER);
 
         Equipment overDueItem = equipmentService.getEquipmentByName("overDueItem").getFirst();
         Equipment football = equipmentService.getEquipmentByName("Football").getFirst();
@@ -67,6 +71,7 @@ public class DemoItems {
         LocalDateTime overDuedDate = bookingDate.minusDays(7);
 
         Booking overDueBooking = bookingService.createBooking(
+                defaultUser,
                 List.of(overDueItem),
                     userOverDue,
                     bookingDate.minusDays(10),
@@ -74,51 +79,55 @@ public class DemoItems {
 
             );
 
-        bookingService.setBookingStatusBorrowed(overDueBooking, admin);
+        bookingService.setBookingStatusBorrowed(defaultUser, overDueBooking, admin);
 
         Booking booking = bookingService.createBooking(
+                defaultUser,
                 List.of(football),
                 user,
                 bookingDate,
                 dueDate
         );
 
-        bookingService.returnBooking(booking.id());
+        bookingService.returnBooking(defaultUser, booking.id());
 
         for (int i = 0; i < 2; i++) {
             Booking extraBooking = bookingService.createBooking(
+                    defaultUser,
                     List.of(football),
                     user,
                     bookingDate,
                     dueDate
             );
 
-            bookingService.returnBooking(extraBooking.id());
+            bookingService.returnBooking(defaultUser, extraBooking.id());
         }
 
         Equipment mazda = equipmentService.getEquipmentByName("Mazda").get(1);
 
         for (int i = 0; i < 2; i++) {
             Booking mazdaBooking = bookingService.createBooking(
+                    defaultUser,
                     List.of(mazda),
                     user,
                     bookingDate,
                     dueDate
             );
 
-            bookingService.returnBooking(mazdaBooking.id());
+            bookingService.returnBooking(defaultUser, mazdaBooking.id());
         }
 
         Equipment guitar = equipmentService.getEquipmentByName("Gibson Guitar").getFirst();
 
         Booking guitarBooking = bookingService.createBooking(
+                defaultUser,
                 List.of(guitar),
                 user,
                 bookingDate,
                 dueDate
         );
 
-        bookingService.returnBooking(guitarBooking.id());
+        bookingService.returnBooking(defaultUser, guitarBooking.id());
 
         User leader = userService.getUsersByName("Mr Leader").getFirst();
         Equipment volvo = equipmentService.getEquipmentByName("Volvo").getFirst();

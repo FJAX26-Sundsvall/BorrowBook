@@ -3,16 +3,16 @@ package se.chasacademy.fjax26.sundsvall;
 
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.exceptions.StorageException;
-import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.model.User;
-import se.chasacademy.fjax26.sundsvall.model.UserRole;
+import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.repository.json.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
 import java.nio.file.Path;
-import java.util.stream.Collectors;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static se.chasacademy.fjax26.sundsvall.util.DateFormatter.DATE_FORMATTER;
 
@@ -29,11 +29,11 @@ public class Main {
 
             if (args.length > 0 && args[0].equals("JSON")) {
                 IO.println("\nUsing JSON repositories...\n");
-                equipmentRepository = new JsonEquipmentRepository(Path.of("equipment.json"));
-                bookingRepository = new JsonBookingRepository(Path.of("bookings.json"));
-                categoryRepository = new JsonCategoryRepository(Path.of("categories.json"));
-                userRepository = new JsonUserRepository(Path.of("users.json"));
-                activityRepository = new JsonActivityRepository(Path.of("activity_log.json"));
+                equipmentRepository = new JsonEquipmentRepository(Path.of("data", "equipment.json"));
+                bookingRepository = new JsonBookingRepository(Path.of("data", "bookings.json"));
+                categoryRepository = new JsonCategoryRepository(Path.of("data", "categories.json"));
+                userRepository = new JsonUserRepository(Path.of("data", "users.json"));
+                activityRepository = new JsonActivityRepository(Path.of("data", "activity_log.json"));
             } else {
                 IO.println("\nUsing InMemory repositories...\n");
                 equipmentRepository = new InMemoryEquipmentRepository();
@@ -49,7 +49,11 @@ public class Main {
             EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService);
             EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
             BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher);
-            UserService userService = new UserService(userRepository, equipmentService);
+            UserService userService = new UserService(userRepository, equipmentService, activityService);
+
+
+
+
 
             bookingEventPublisher.addListener(event ->
                     IO.println(DATE_FORMATTER.format(event.loggedAtTime()) + " - " + event.type() + ": "
@@ -93,15 +97,24 @@ public class Main {
             // ======================== //
             //       Activity Demo ~    //
             // ======================== //
-            User admin = new User(UUID.randomUUID(), "Admin", "073 073 07 30", UserRole.ADMIN);
-            User notAdmin = new User(UUID.randomUUID(), "NotAdmin", "073 073 07 30", UserRole.MEMBER);
+            UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+            User demoUser = new User(defaultID, "DemoUser", "DemoContact@demo.demo", UserRole.ADMIN);
+            User admin = userService.createUser(demoUser, "Admin", "admin@borrowbook.com", UserRole.ADMIN);
+            User leader = userService.createUser(admin,"Leader", "leader@borrowbook.com", UserRole.LEADER);
+            User member = userService.createUser(leader,"Member", "member@borrowbook.com", UserRole.MEMBER);
+
+            User currentUser = admin;
 
             IO.println("Activities: ");
             activityService.getFormattedActivities(admin)
                      .forEach(IO::println);
 
             try {
-                activityService.getFormattedActivities(notAdmin);
+                currentUser = leader;
+                activityService.getFormattedActivities(currentUser);
+
+                currentUser = member;
+                activityService.getFormattedActivities(currentUser);
             } catch (SecurityException e) {}
 
             IO.println("=".repeat(90));
@@ -112,19 +125,20 @@ public class Main {
             IO.println("=".repeat(90));
 
 
-            // ============================ //
-            // Activity Demo genon Events ~ //
-            // ============================ //
-/*
-            Equipment activityDemoEquipment = equipmentService.createEquipment("Activity Demo Equipment", );
+            Category demoCategory = categoryService.createCategory("DEMO", "DemoCategory", currentUser.getId(), null);
+            Equipment activityDemoEquipment = equipmentService.createEquipment("Activity Demo Equipment", "DemoDesc", demoCategory.id(), "DemoManu", "DemoSupplier", null);
 
-            bookingService.createBooking()
 
-            bookingEventPublisher.addListener(event ->
-                    activityService.logActivity()
-            );
+            currentUser = admin;
+            Booking demoBooking = bookingService.createBooking(currentUser, List.of(activityDemoEquipment), member, LocalDateTime.now(), LocalDateTime.now().plusDays(2));
 
- */
+            currentUser = member;
+            try {
+                bookingService.cancelBooking(currentUser, demoBooking.id());
+            } catch (SecurityException e) {}
+
+            activityService.getFormattedActivities(admin)
+                    .forEach(IO::println);
 
         } catch (StorageException e) {
             IO.println("STORAGE ERROR: " + e.getMessage());

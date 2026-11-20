@@ -7,18 +7,22 @@ import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
 public class UserServiceTest {
 
+    UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
+
     @Test
     void shouldGetUsersByName() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class));
-        userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
-        userService.createUser("Mr Admin", "admin@mail.com", UserRole.ADMIN);
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), mock(ActivityService.class));
+        userService.createUser(defaultUser, "Kalle", "kalle@mail.com", UserRole.MEMBER);
+        userService.createUser(defaultUser, "Mr Admin", "admin@mail.com", UserRole.ADMIN);
 
         // Act
         List<User> actual = userService.getUsersByName("Kalle");
@@ -31,9 +35,9 @@ public class UserServiceTest {
     @Test
     void getUsersByNameShouldMatchPartOfNameIgnoringCase() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class));
-        userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
-        userService.createUser("Mr Admin", "admin@mail.com", UserRole.ADMIN);
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), mock(ActivityService.class));
+        userService.createUser(defaultUser, "Kalle", "kalle@mail.com", UserRole.MEMBER);
+        userService.createUser(defaultUser, "Mr Admin", "admin@mail.com", UserRole.ADMIN);
 
         // Act
         List<User> actual = userService.getUsersByName("KAL");
@@ -46,8 +50,8 @@ public class UserServiceTest {
     @Test
     void getUsersByNameShouldReturnEmptyListWhenNoMatch() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class));
-        userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), mock(ActivityService.class));
+        userService.createUser(defaultUser, "Kalle", "kalle@mail.com", UserRole.MEMBER);
 
         // Act
         List<User> actual = userService.getUsersByName("xyz");
@@ -59,7 +63,7 @@ public class UserServiceTest {
     @Test
     void getUsersByNameShouldThrowWhenNameIsNullOrBlank() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class));
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), mock(ActivityService.class));
 
         // Act & Assert
         assertThrows(IllegalArgumentException.class, () -> userService.getUsersByName(null));
@@ -70,8 +74,8 @@ public class UserServiceTest {
     @Test
     void shouldReturnUserWhenEmailExists() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class));
-        userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), mock(ActivityService.class));
+        userService.createUser(defaultUser, "Kalle", "kalle@mail.com", UserRole.MEMBER);
         // Act
         Optional<User> result = userService.findUserByEmail("kalle@mail.com");
         // Assert
@@ -82,8 +86,8 @@ public class UserServiceTest {
     @Test
     void shouldReturnUserWhenContactInfoContainsEmailAndPhone() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class));
-        userService.createUser("Kalle", "kalle@mail.com, 0701234567", UserRole.MEMBER);
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), mock(ActivityService.class));
+        userService.createUser(defaultUser, "Kalle", "kalle@mail.com, 0701234567", UserRole.MEMBER);
         // Act
         Optional<User> result = userService.findUserByEmail("kalle@mail.com");
         // Assert
@@ -94,8 +98,8 @@ public class UserServiceTest {
     @Test
     void shouldReturnEmptyOptionalWhenEmailDoesNotExist() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class));
-        userService.createUser("Kalle", "kalle@mail.com, 0701234567", UserRole.MEMBER);
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), mock(ActivityService.class));
+        userService.createUser(defaultUser, "Kalle", "kalle@mail.com, 0701234567", UserRole.MEMBER);
         // Act
         Optional<User> result = userService.findUserByEmail("anna@mail.com");
         // Assert
@@ -105,8 +109,8 @@ public class UserServiceTest {
     @Test
     void shouldFindEmailIgnoringCaseAndWhitespace() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class));
-        userService.createUser("Kalle", "Kalle@Mail.com, 0701234567", UserRole.MEMBER);
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), mock(ActivityService.class));
+        userService.createUser(defaultUser, "Kalle", "Kalle@Mail.com, 0701234567", UserRole.MEMBER);
         // Act
         Optional<User> result = userService.findUserByEmail("   kalle@mail.com   ");
         // Assert
@@ -117,7 +121,7 @@ public class UserServiceTest {
     @Test
     void shouldThrowExceptionWhenEmailIsInvalid() {
         // Arrange
-        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class));
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), mock(ActivityService.class));
         // Act & Assert
         assertThrows(IllegalArgumentException.class,
                 () -> userService.findUserByEmail(null));

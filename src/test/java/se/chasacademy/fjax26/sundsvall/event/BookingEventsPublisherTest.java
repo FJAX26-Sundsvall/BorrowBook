@@ -91,6 +91,9 @@ class BookingEventsPublisherTest {
 
     private BookingEventPublisher bookingEventPublisher;
 
+    UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
+
     @BeforeEach
     void setup() {
         clock = new TestClock(NOW);
@@ -120,12 +123,13 @@ class BookingEventsPublisherTest {
     /** A booking that is not due for another three days. */
     private Booking createBooking(Equipment equipment, User user) {
         return bookingService.createBooking(
-                List.of(equipment), user, localNow().minusDays(1), localNow().plusDays(3));
+                defaultUser, List.of(equipment), user, localNow().minusDays(1), localNow().plusDays(3));
     }
 
     /** A booking of a new item by a new member, due at the given time. */
     private Booking createBookingDue(LocalDateTime dueDate) {
         return bookingService.createBooking(
+                defaultUser,
                 List.of(createEquipment("Football")),
                 createUser(UserRole.MEMBER),
                 dueDate.minusDays(7),
@@ -439,7 +443,7 @@ class BookingEventsPublisherTest {
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
-            bookingService.cancelBooking(booking.id());
+            bookingService.cancelBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(1, receivedEvents.size());
@@ -455,7 +459,7 @@ class BookingEventsPublisherTest {
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
-            bookingService.cancelBooking(booking.id());
+            bookingService.cancelBooking(defaultUser, booking.id());
 
             // Assert
             BookingEvent event = receivedEvents.getFirst();
@@ -471,7 +475,7 @@ class BookingEventsPublisherTest {
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
-            bookingService.cancelBooking(booking.id());
+            bookingService.cancelBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(List.of("Gibson Guitar"), receivedEvents.getFirst().itemNames());
@@ -486,7 +490,7 @@ class BookingEventsPublisherTest {
             clock.set(later);
 
             // Act
-            bookingService.cancelBooking(booking.id());
+            bookingService.cancelBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(later, receivedEvents.getFirst().loggedAtTime());
@@ -506,7 +510,7 @@ class BookingEventsPublisherTest {
             );
 
             // Act
-            bookingService.cancelBooking(booking.id());
+            bookingService.cancelBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(List.of(true), availableWhenHeard);
@@ -519,7 +523,7 @@ class BookingEventsPublisherTest {
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
-            Executable act = () -> bookingService.cancelBooking(unknown);
+            Executable act = () -> bookingService.cancelBooking(defaultUser, unknown);
 
             // Assert
             assertThrows(IllegalArgumentException.class, act);
@@ -530,11 +534,11 @@ class BookingEventsPublisherTest {
         void nothingIsSentForABookingThatIsAlreadyReturned() {
             // Arrange
             Booking booking = createBooking(createEquipment("Football"), createUser(UserRole.MEMBER));
-            bookingService.returnBooking(booking.id());
+            bookingService.returnBooking(defaultUser, booking.id());
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
-            Executable act = () -> bookingService.cancelBooking(booking.id());
+            Executable act = () -> bookingService.cancelBooking(defaultUser, booking.id());
 
             // Assert
             assertThrows(IllegalStateException.class, act);
@@ -552,7 +556,7 @@ class BookingEventsPublisherTest {
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
-            bookingService.returnBooking(booking.id());
+            bookingService.returnBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(1, receivedEvents.size());
@@ -568,7 +572,7 @@ class BookingEventsPublisherTest {
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
-            bookingService.returnBooking(booking.id());
+            bookingService.returnBooking(defaultUser, booking.id());
 
             // Assert
             BookingEvent event = receivedEvents.getFirst();
@@ -584,7 +588,7 @@ class BookingEventsPublisherTest {
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
-            bookingService.returnBooking(booking.id());
+            bookingService.returnBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(List.of("Gibson Guitar"), receivedEvents.getFirst().itemNames());
@@ -599,7 +603,7 @@ class BookingEventsPublisherTest {
             clock.set(later);
 
             // Act
-            bookingService.returnBooking(booking.id());
+            bookingService.returnBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(later, receivedEvents.getFirst().loggedAtTime());
@@ -618,7 +622,7 @@ class BookingEventsPublisherTest {
                     )
             );
             // Act
-            bookingService.returnBooking(booking.id());
+            bookingService.returnBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(List.of(true), availableWhenHeard);
@@ -631,7 +635,7 @@ class BookingEventsPublisherTest {
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
-            Executable act = () -> bookingService.returnBooking(unknown);
+            Executable act = () -> bookingService.returnBooking(defaultUser, unknown);
 
             // Assert
             assertThrows(IllegalArgumentException.class, act);
@@ -679,7 +683,7 @@ class BookingEventsPublisherTest {
             Equipment guitar = createEquipment("Gibson Guitar");
             User user = createUser(UserRole.MEMBER);
             Booking late = bookingService.createBooking(
-                    List.of(guitar), user, localNow().minusDays(8), localNow().minusDays(1));
+                    defaultUser, List.of(guitar), user, localNow().minusDays(8), localNow().minusDays(1));
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
@@ -818,7 +822,7 @@ class BookingEventsPublisherTest {
         void aBorrowedBookingCanBeOverdue() {
             // Arrange
             Booking late = createBookingDue(localNow().minusDays(1));
-            bookingService.setBookingStatusBorrowed(late, createUser(UserRole.ADMIN));
+            bookingService.setBookingStatusBorrowed(defaultUser, late, createUser(UserRole.ADMIN));
 
             // Act
             List<Booking> overdue = bookingService.checkOverdueBookings();
@@ -833,7 +837,7 @@ class BookingEventsPublisherTest {
         void aReturnedBookingIsNotOverdue() {
             // Arrange
             Booking late = createBookingDue(localNow().minusDays(1));
-            bookingService.returnBooking(late.id());
+            bookingService.returnBooking(defaultUser, late.id());
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
@@ -848,7 +852,7 @@ class BookingEventsPublisherTest {
         void aCancelledBookingIsNotOverdue() {
             // Arrange
             Booking late = createBookingDue(localNow().minusDays(1));
-            bookingService.cancelBooking(late.id());
+            bookingService.cancelBooking(defaultUser, late.id());
             bookingEventPublisher.addListener(event -> receivedEvents.add(event));
 
             // Act
@@ -909,7 +913,7 @@ class BookingEventsPublisherTest {
             clock.set(later);
 
             // Act
-            bookingService.returnBooking(booking.id());
+            bookingService.returnBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(NOW, receivedEvents.get(0).loggedAtTime());
@@ -1059,7 +1063,7 @@ class BookingEventsPublisherTest {
             bookingEventPublisher.addListener(failing());
 
             // Act
-            bookingService.cancelBooking(booking.id());
+            bookingService.cancelBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(BookingStatus.CANCELED, statusOf(booking));
@@ -1074,7 +1078,7 @@ class BookingEventsPublisherTest {
             bookingEventPublisher.addListener(failing());
 
             // Act
-            bookingService.returnBooking(booking.id());
+            bookingService.returnBooking(defaultUser, booking.id());
 
             // Assert
             assertEquals(BookingStatus.RETURNED, statusOf(booking));

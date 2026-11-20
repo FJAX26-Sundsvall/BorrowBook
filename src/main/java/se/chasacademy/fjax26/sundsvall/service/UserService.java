@@ -1,5 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.model.ActivityType;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
@@ -11,10 +12,12 @@ public class UserService {
 
     private final UserRepository repository;
     private final EquipmentService equipmentService;
+    private final ActivityService activityService;
 
-    public UserService(UserRepository repository, EquipmentService equipmentService) {
+    public UserService(UserRepository repository, EquipmentService equipmentService, ActivityService activityService) {
         this.repository = repository;
         this.equipmentService = equipmentService;
+        this.activityService = activityService;
     }
 
     /// @param user User to modify Favorite on
@@ -25,8 +28,18 @@ public class UserService {
         }
     }
 
-    public void createUser(String name, String contactInfo, UserRole role) {
-        repository.save(new User(repository.generateRandomId(), name, contactInfo, role));
+    public User createUser(User performedBy, String name, String contactInfo, UserRole role) {
+        UUID performedByID = performedBy.getId();
+
+        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
+            activityService.logActivity(performedByID, ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating new user");
+            throw new SecurityException("Unauthorized attempt at creating user");
+        }
+
+        User createdUser = new User(repository.generateRandomId(), name, contactInfo, role);
+        activityService.logActivity(performedByID, ActivityType.USER_CREATED, "User successfully created");
+
+        return repository.save(createdUser);
     }
 
     public List<User> getAll() {

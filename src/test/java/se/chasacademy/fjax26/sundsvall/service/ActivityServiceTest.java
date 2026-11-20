@@ -14,6 +14,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ActivityServiceTest {
+    UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
 
     @Test
     void logActivityShouldSaveActivity() {
@@ -68,7 +70,7 @@ class ActivityServiceTest {
         UUID customerId = UUID.randomUUID();
 
         Booking booking = new Booking(
-                UUID.randomUUID(),
+                defaultID,
                 List.of(itemId),
                 customerId,
                 LocalDateTime.now(),
@@ -80,6 +82,7 @@ class ActivityServiceTest {
 
         Equipment equipment = mock(Equipment.class);
         User user = mock(User.class);
+        User performedBy = mock(User.class);
 
         when(equipment.getId()).thenReturn(itemId);
         when(equipment.isAvailable()).thenReturn(true);
@@ -91,8 +94,11 @@ class ActivityServiceTest {
         when(user.getId()).thenReturn(customerId);
         when(user.getRole()).thenReturn(UserRole.MEMBER);
 
+        when(performedBy.getId()).thenReturn(defaultID);
+
         // Act
         Booking result = bookingService.createBooking(
+                defaultUser,
                 List.of(equipment),
                 user,
                 booking.bookingDate(),
@@ -103,7 +109,7 @@ class ActivityServiceTest {
         assertEquals(booking.id(), result.id());
 
         verify(mockActivityService).logActivity(
-                eq(user.getId()),
+                eq(performedBy.getId()),
                 eq(ActivityType.BOOKING_CREATED),
                 argThat(desc ->
                         desc.contains("A booking was created")
@@ -154,9 +160,9 @@ class ActivityServiceTest {
                 service.getFormattedActivities(admin);
 
         assertEquals(3, activities.size());
-        assertTrue(activities.get(0).contains("Booking returned"));
-        assertTrue(activities.get(1).contains("Booking canceled"));
-        assertTrue(activities.get(2).contains("Booking created"));
+        assertTrue(activities.get(0).contains("BOOKING_RETURNED"));
+        assertTrue(activities.get(1).contains("BOOKING_CANCELED"));
+        assertTrue(activities.get(2).contains("BOOKING_CREATED"));
     }
 
     @Test
@@ -192,8 +198,8 @@ class ActivityServiceTest {
                 service.getFormattedActivities(admin);
 
         assertEquals(2, activities.size());
-        assertTrue(activities.get(0).contains("Booking canceled"));
-        assertTrue(activities.get(1).contains("Booking created"));
+        assertTrue(activities.get(0).contains("BOOKING_CANCELED"));
+        assertTrue(activities.get(1).contains("BOOKING_CREATED"));
     }
 
     @Test
@@ -221,7 +227,7 @@ class ActivityServiceTest {
                 service.getFormattedActivities(admin);
 
         assertEquals(1, activities.size());
-        assertTrue(activities.getFirst().contains("Booking created"));
+        assertTrue(activities.getFirst().contains("BOOKING_CREATED"));
         assertTrue(activities.getFirst().contains("Booking with ID 123"));
         assertTrue(activities.getFirst().contains("2026-01-01T10:00"));
     }

@@ -8,15 +8,21 @@ import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryEquipmentRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
+import se.chasacademy.fjax26.sundsvall.service.ActivityService;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 class PrintOutAllThroughServicesFromRepositoriesTest {
+
+    UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
 
     @Test
     void shouldDisplayExtendedEquipmentInformation() {
@@ -104,15 +110,15 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
                 categoryService
         );
 
-        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService);
+        UserService userService = new UserService(new InMemoryUserRepository(), equipmentService, mock(ActivityService.class));
 
         Equipment football = equipmentService.createEquipment(
                 "Football", "Round ball", "SPORT", null, null, null);
         Equipment volvo = equipmentService.createEquipment(
                 "Volvo", "Comfortable car", "VEHICLE_CAR", null, null, null);
 
-        userService.createUser("Kalle", "kalle@mail.com", UserRole.MEMBER);
-        userService.createUser("Karin", "karin@mail.com", UserRole.LEADER);
+        userService.createUser(defaultUser, "Kalle", "kalle@mail.com", UserRole.MEMBER);
+        userService.createUser(defaultUser, "Karin", "karin@mail.com", UserRole.LEADER);
 
         User kalle = userService.getUsersByName("Kalle").getFirst();
 
