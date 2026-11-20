@@ -10,6 +10,7 @@ import se.chasacademy.fjax26.sundsvall.repository.*;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -49,7 +50,7 @@ class ReportServiceTest {
     }
 
     private Booking saveBooking(UUID itemId, LocalDateTime dueDate, BookingStatus status) {
-        Booking booking = new Booking(UUID.randomUUID(), itemId, customerId, bookingDate, dueDate, status);
+        Booking booking = new Booking(UUID.randomUUID(), List.of(itemId), customerId, bookingDate, dueDate, status);
         return bookingRepository.save(booking);
     }
 
