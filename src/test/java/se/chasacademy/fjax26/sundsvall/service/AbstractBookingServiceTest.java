@@ -7,12 +7,9 @@ import org.junit.jupiter.api.function.Executable;
 import se.chasacademy.fjax26.sundsvall.event.BookingEvent;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingAlreadyBorrowedException;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingAlreadyReturnedException;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingCanceledException;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingHasWrongStateBeforeBorrowedException;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingLimitExceededException;
 import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotAvailableException;
+import se.chasacademy.fjax26.sundsvall.exceptions.InvalidBookingStateException;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingNotFoundException;
 import se.chasacademy.fjax26.sundsvall.exceptions.NotEnoughPrivilegesException;
 import se.chasacademy.fjax26.sundsvall.model.*;
@@ -1038,7 +1035,7 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.setBookingStatusBorrowed(borrowed, leader);
 
         // Assert
-        assertThrows(BookingHasWrongStateBeforeBorrowedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
         assertEquals(BookingStatus.BORROWED, saved.status());
     }
@@ -1054,7 +1051,7 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.setBookingStatusBorrowed(canceled, leader);
 
         // Assert
-        assertThrows(BookingHasWrongStateBeforeBorrowedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
         assertEquals(BookingStatus.CANCELED, saved.status());
     }
@@ -1070,7 +1067,7 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.setBookingStatusBorrowed(returned, leader);
 
         // Assert
-        assertThrows(BookingHasWrongStateBeforeBorrowedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
         assertEquals(BookingStatus.RETURNED, saved.status());
     }
@@ -1086,7 +1083,7 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.setBookingStatusBorrowed(pendingCopy, leader);
 
         // Assert
-        assertThrows(BookingHasWrongStateBeforeBorrowedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         Booking saved = bookingRepository.findById(pendingCopy.id()).orElseThrow();
         assertEquals(BookingStatus.CANCELED, saved.status());
     }
@@ -1100,11 +1097,26 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.setBookingStatusBorrowed(canceled, leader);
 
         // Act
-        BookingHasWrongStateBeforeBorrowedException thrown =
-                assertThrows(BookingHasWrongStateBeforeBorrowedException.class, act);
+        InvalidBookingStateException thrown =
+                assertThrows(InvalidBookingStateException.class, act);
 
         // Assert
-        assertEquals("Status of booking must be PENDING before change to BORROWED", thrown.getMessage());
+        assertEquals("Booking has wrong state before borrow, booking: " + booking.id(), thrown.getMessage());
+    }
+
+    @Test
+    void invalidBookingStateExceptionShouldBeIllegalStateException() {
+        // Arrange
+        User leader = createUser(UserRole.LEADER);
+        Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
+        Booking canceled = bookingService.cancelBooking(booking.id());
+        Executable act = () -> bookingService.setBookingStatusBorrowed(canceled, leader);
+
+        // Act
+        InvalidBookingStateException thrown = assertThrows(InvalidBookingStateException.class, act);
+
+        // Assert
+        assertInstanceOf(IllegalStateException.class, thrown);
     }
 
     @Test
@@ -1261,33 +1273,33 @@ abstract class AbstractBookingServiceTest {
     }
 
     @Test
-    void cancelBookingShouldThrowBookingAlreadyReturnedExceptionWhenBookingIsReturned() {
+    void cancelBookingShouldThrowInvalidBookingStateExceptionWhenBookingIsReturned() {
         // Arrange
         Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
         bookingService.returnBooking(booking.id());
         Executable act = () -> bookingService.cancelBooking(booking.id());
 
         // Act
-        BookingAlreadyReturnedException thrown = assertThrows(BookingAlreadyReturnedException.class, act);
+        InvalidBookingStateException thrown = assertThrows(InvalidBookingStateException.class, act);
 
         // Assert
-        assertEquals("Cannot cancel an already returned order", thrown.getMessage());
+        assertEquals("Cannot cancel an already returned order: " + booking.id(), thrown.getMessage());
         Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
         assertEquals(BookingStatus.RETURNED, saved.status());
     }
 
     @Test
-    void cancelBookingShouldThrowBookingAlreadyBorrowedExceptionWhenBookingIsBorrowed() {
+    void cancelBookingShouldThrowInvalidBookingStateExceptionWhenBookingIsBorrowed() {
         // Arrange
         Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
         bookingService.setBookingStatusBorrowed(booking, createUser(UserRole.LEADER));
         Executable act = () -> bookingService.cancelBooking(booking.id());
 
         // Act
-        BookingAlreadyBorrowedException thrown = assertThrows(BookingAlreadyBorrowedException.class, act);
+        InvalidBookingStateException thrown = assertThrows(InvalidBookingStateException.class, act);
 
         // Assert
-        assertEquals("Cannot cancel an already borrowed order", thrown.getMessage());
+        assertEquals("Cannot cancel an already borrowed order: " + booking.id(), thrown.getMessage());
         Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
         assertEquals(BookingStatus.BORROWED, saved.status());
     }
@@ -1305,7 +1317,7 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.cancelBooking(booking.id());
 
         // Assert
-        assertThrows(BookingAlreadyBorrowedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         assertFalse(equipmentService.getEquipmentById(equipment.getId()).isAvailable());
         assertTrue(receivedEvents.isEmpty());
     }
@@ -1342,24 +1354,24 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingServiceMockedRepos.cancelBooking(bookingId);
 
         // Assert
-        assertThrows(BookingAlreadyBorrowedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         verify(mockBookingRepo).findById(bookingId);
         verify(mockBookingRepo, never()).save(any(Booking.class));
         verify(mockEquipmentService, never()).markAsAvailable(any(UUID.class));
     }
 
     @Test
-    void returnBookingShouldThrowBookingAlreadyReturnedExceptionWhenBookingIsReturned() {
+    void returnBookingShouldThrowInvalidBookingStateExceptionWhenBookingIsReturned() {
         // Arrange
         Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
         bookingService.returnBooking(booking.id());
         Executable act = () -> bookingService.returnBooking(booking.id());
 
         // Act
-        BookingAlreadyReturnedException thrown = assertThrows(BookingAlreadyReturnedException.class, act);
+        InvalidBookingStateException thrown = assertThrows(InvalidBookingStateException.class, act);
 
         // Assert
-        assertEquals("Cant return a booking that is already returned", thrown.getMessage());
+        assertEquals("Cant return a booking that is already returned, booking: " + booking.id(), thrown.getMessage());
     }
 
     @Test
@@ -1375,23 +1387,23 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.returnBooking(booking.id());
 
         // Assert
-        assertThrows(BookingAlreadyReturnedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         assertTrue(receivedEvents.isEmpty());
         assertEquals(1, bookingService.getCompletedBookings(user.getId()).size());
     }
 
     @Test
-    void returnBookingShouldThrowBookingCanceledExceptionWhenBookingIsCanceled() {
+    void returnBookingShouldThrowInvalidBookingStateExceptionWhenBookingIsCanceled() {
         // Arrange
         Booking booking = bookingService.createBooking(createEquipment(), createUser(), bookingDate(), dueDate());
         bookingService.cancelBooking(booking.id());
         Executable act = () -> bookingService.returnBooking(booking.id());
 
         // Act
-        BookingCanceledException thrown = assertThrows(BookingCanceledException.class, act);
+        InvalidBookingStateException thrown = assertThrows(InvalidBookingStateException.class, act);
 
         // Assert
-        assertEquals("Cant return a booking that is canceled", thrown.getMessage());
+        assertEquals("Cant return a booking that is canceled, booking: " + booking.id(), thrown.getMessage());
         Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
         assertEquals(BookingStatus.CANCELED, saved.status());
     }
@@ -1409,7 +1421,7 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.returnBooking(booking.id());
 
         // Assert
-        assertThrows(BookingCanceledException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         assertTrue(receivedEvents.isEmpty());
         assertEquals(1, bookingService.getCompletedBookings(user.getId()).size());
     }
