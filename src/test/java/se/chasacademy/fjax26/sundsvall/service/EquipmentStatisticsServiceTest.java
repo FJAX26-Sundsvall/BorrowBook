@@ -218,6 +218,89 @@ public class EquipmentStatisticsServiceTest {
     }
 
     @Test
+    void getUsageCountByEquipmentShouldCountAllItemsInBooking() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        Equipment basketball = createEquipment("Basketball");
+
+        Booking booking = new Booking(
+                UUID.randomUUID(),
+                List.of(football.getId(), basketball.getId()),
+                UUID.randomUUID(),
+                PERIOD_START,
+                PERIOD_END,
+                BookingStatus.BORROWED
+        );
+
+        bookingRepository.save(booking);
+
+        // Act
+        Map<UUID, Long> usageCount =
+                statisticsService.getUsageCountByEquipment();
+
+        // Assert
+        assertEquals(2, usageCount.size());
+        assertEquals(1L, usageCount.get(football.getId()));
+        assertEquals(1L, usageCount.get(basketball.getId()));
+    }
+
+    @Test
+    void getBookingsCountByCategoryShouldCountAllItemsInBooking() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        Equipment basketball = createEquipment("Basketball");
+        Equipment hammer = equipmentService.createEquipment(
+                "Hammer", "Test equipment", "TOOL", null, null, null
+        );
+
+        Booking booking = new Booking(
+                UUID.randomUUID(),
+                List.of(football.getId(), basketball.getId(), hammer.getId()),
+                UUID.randomUUID(),
+                PERIOD_START,
+                PERIOD_END,
+                BookingStatus.BORROWED
+        );
+
+        bookingRepository.save(booking);
+
+        // Act
+        Map<String, Long> categoryCounts =
+                statisticsService.getBookingsCountByCategory();
+
+        // Assert
+        assertEquals(2, categoryCounts.size());
+        assertEquals(2L, categoryCounts.get("SPORT"));
+        assertEquals(1L, categoryCounts.get("TOOL"));
+    }
+
+    @Test
+    void countBookingsPerItemShouldCountAllItemsInBooking() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        Equipment basketball = createEquipment("Basketball");
+
+        Booking booking = new Booking(
+                UUID.randomUUID(),
+                List.of(football.getId(), basketball.getId()),
+                UUID.randomUUID(),
+                LocalDateTime.of(2026, 10, 10, 10, 0),
+                LocalDateTime.of(2026, 10, 12, 10, 0),
+                BookingStatus.BORROWED
+        );
+
+        bookingRepository.save(booking);
+
+        // Act
+        Map<UUID, Long> counts = countsInPeriod();
+
+        // Assert
+        assertEquals(2, counts.size());
+        assertEquals(1L, counts.get(football.getId()));
+        assertEquals(1L, counts.get(basketball.getId()));
+    }
+
+    @Test
     void groupEquipmentByUsageShouldReturnEquipmentSortedByUsageCount() {
         // Arrange
         Equipment lessUsed = equipmentService.createEquipment("Basketboll", "Rund", "SPORT", null, null, null);
