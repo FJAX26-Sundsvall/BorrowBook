@@ -39,6 +39,8 @@ public class EquipmentService {
     ///                                  if a required attribute is missing, or if an attribute value has the wrong type.
 
     public Equipment createEquipment(User performedBy, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+
         if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
             activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating equipment");
             throw new SecurityException("Unauthorized attempt at creating equipment");
@@ -115,6 +117,8 @@ public class EquipmentService {
     ///
     /// @param id UUID of the equipment to remove
     public void removeEquipment(User performedBy, UUID id) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+
         if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
             activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at removing equipment");
             throw new SecurityException("Unauthorized attempt at removing equipment");
@@ -155,6 +159,8 @@ public class EquipmentService {
     /// @throws IllegalArgumentException if id is invalid or newStatus is null.
     /// @throws IllegalStateException    if attempting an invalid state transition.
     private void updateStatus(User performedBy, UUID id, EquipmentStatus newStatus) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+
         if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
             activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at changing status on equipment");
             throw new SecurityException("Unauthorized attempt at changing status on equipment");

@@ -4,6 +4,7 @@ import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public class CategoryService {
@@ -16,6 +17,8 @@ public class CategoryService {
     }
 
     public Category createCategory(User performedBy, String id, String displayName, UUID createdBy, List<AttributeDefinition> attributes) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+
         if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
             activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating category");
             throw new SecurityException("Unauthorized attempt at creating category");
@@ -41,6 +44,8 @@ public class CategoryService {
     }
 
     public void removeCategory(User performedBy, String id) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+
         if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
             activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at removing category");
             throw new SecurityException("Unauthorized attempt at removing category");

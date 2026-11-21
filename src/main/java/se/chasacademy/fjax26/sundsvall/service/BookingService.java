@@ -99,6 +99,7 @@ public class BookingService {
             LocalDateTime bookingDate,
             LocalDateTime dueDate) {
 
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
         Objects.requireNonNull(equipments, "Equipments cannot be null");
         Objects.requireNonNull(user, "User cannot be null");
 
@@ -158,14 +159,14 @@ public class BookingService {
     /// @throws IllegalStateException if attempting to cancel an already returned booking
 
     public Booking cancelBooking(User performedBy, UUID bookingId) {
-        Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new BookingNotFoundException(bookingId));
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
         if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
             activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at canceling booking");
             throw new SecurityException("Unauthorized attempt at canceling booking");
         }
-
+        Booking booking = repository.findById(bookingId)
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         if (booking.status() == BookingStatus.RETURNED) {
             throw new IllegalStateException(
@@ -178,12 +179,7 @@ public class BookingService {
 
         savedBooking.itemIds().forEach(e -> equipmentService.markAsAvailable(performedBy, e));;
 
-        activityService.logActivity(
-                performedBy.getId(),
-                ActivityType.BOOKING_CANCELED,
-                "A booking was canceled: " + savedBooking.id()
-        );
-
+        activityService.logActivity(performedBy.getId(), ActivityType.BOOKING_CANCELED, "A booking was canceled: " + savedBooking.id());
 
         bookingEventPublisher.notifyListeners(new BookingEvent(
                 BookingEventType.CANCELLED,
@@ -198,6 +194,7 @@ public class BookingService {
     }
 
     public Booking returnBooking(User performedBy, UUID bookingId) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
         if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
             activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at returning booking");
@@ -231,6 +228,7 @@ public class BookingService {
     }
 
     public void setBookingStatusBorrowed(User performedBy, Booking booking, User user) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
         Objects.requireNonNull(booking);
         Objects.requireNonNull(user);
 

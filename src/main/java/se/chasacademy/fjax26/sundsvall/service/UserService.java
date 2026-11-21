@@ -29,6 +29,7 @@ public class UserService {
     }
 
     public User createUser(User performedBy, String name, String contactInfo, UserRole role) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
         UUID performedByID = performedBy.getId();
 
         if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
