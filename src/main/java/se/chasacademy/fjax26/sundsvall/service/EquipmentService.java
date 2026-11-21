@@ -175,7 +175,7 @@ public class EquipmentService {
 
         equipment.setStatus(newStatus);
         repository.save(equipment);
-        activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_STATUS_CHANGED, "Equipment status changed to " + newStatus);
+        activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_STATUS_CHANGED, "Equipment status changed to " + newStatus.name());
     }
 
     public List<Equipment> getEquipmentByCategory(String categoryString) {
