@@ -37,9 +37,9 @@ public class UserService {
         }
 
         User createdUser = new User(repository.generateRandomId(), name, contactInfo, role);
+        repository.save(createdUser);
         activityService.logActivity(performedByID, ActivityType.USER_CREATED, "User successfully created");
-
-        return repository.save(createdUser);
+        return createdUser;
     }
 
     public List<User> getAll() {

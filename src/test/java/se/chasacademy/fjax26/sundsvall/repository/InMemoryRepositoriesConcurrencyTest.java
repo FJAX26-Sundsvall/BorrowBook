@@ -45,8 +45,8 @@ class InMemoryRepositoriesConcurrencyTest {
         activityRepository = new InMemoryActivityRepository();
         bookingRepository = new InMemoryBookingRepository();
 
-        categoryService = new CategoryService(categoryRepository);
         activityService = new ActivityService(activityRepository);
+        categoryService = new CategoryService(categoryRepository, activityService);
         equipmentService = new EquipmentService(equipmentRepository, categoryService, activityService);
         userService = new UserService(userRepository, equipmentService, activityService);
         bookingService = new BookingService(
@@ -56,8 +56,8 @@ class InMemoryRepositoriesConcurrencyTest {
                 new BookingEventPublisher()
         );
 
-        categoryService.createCategory(TEST_CATEGORY_ID, "Test Category", UUID.randomUUID(), List.of());
         adminUser = new User(UUID.randomUUID(), "Admin", "admin@example.com", UserRole.ADMIN);
+        categoryService.createCategory(adminUser, TEST_CATEGORY_ID, "Test Category", UUID.randomUUID(), List.of());
     }
 
     @Test
@@ -67,7 +67,7 @@ class InMemoryRepositoriesConcurrencyTest {
         runConcurrently(THREAD_COUNT, threadIndex -> {
             for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                 String id = "CAT-" + threadIndex + "-" + i;
-                categoryService.createCategory(id, "Category " + id, adminUser.getId(), List.of());
+                categoryService.createCategory(adminUser, id, "Category " + id, adminUser.getId(), List.of());
 
                 assertNotNull(categoryService.getCategoryById(id));
                 assertFalse(categoryService.getAll().isEmpty());
@@ -80,7 +80,7 @@ class InMemoryRepositoriesConcurrencyTest {
         runConcurrently(THREAD_COUNT, threadIndex -> {
             for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                 String id = "CAT-" + threadIndex + "-" + i;
-                categoryService.removeCategory(id);
+                categoryService.removeCategory(adminUser, id);
                 assertFalse(categoryRepository.existsById(id));
             }
         });
@@ -145,6 +145,7 @@ class InMemoryRepositoriesConcurrencyTest {
 
     @Test
     void activityService_shouldHandleConcurrentLoggingAndAdminReads() throws Exception {
+        int initialCount = activityRepository.findAll().size();
         runConcurrently(THREAD_COUNT, threadIndex -> {
             for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                 Activity logged = activityService.logActivity(
@@ -158,12 +159,13 @@ class InMemoryRepositoriesConcurrencyTest {
             }
         });
 
-        assertEquals(TOTAL_OPERATIONS, activityRepository.findAll().size());
+        assertEquals(initialCount + TOTAL_OPERATIONS, activityRepository.findAll().size());
     }
 
     @Test
     void bookingService_shouldHandleConcurrentBookingsAndStateTransitionsAcrossRepos() throws Exception {
         LocalDateTime now = LocalDateTime.now();
+        int initialCount = activityRepository.findAll().size();
 
         runConcurrently(THREAD_COUNT, threadIndex -> {
             for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
@@ -211,7 +213,7 @@ class InMemoryRepositoriesConcurrencyTest {
         assertEquals(TOTAL_OPERATIONS, bookingService.getAll().size());
         assertTrue(bookingService.getAllActiveBookings().isEmpty());
         assertEquals(TOTAL_OPERATIONS, equipmentService.getAll().size());
-        assertEquals(TOTAL_OPERATIONS * 6, activityRepository.findAll().size());
+        assertEquals(initialCount + TOTAL_OPERATIONS * 6, activityRepository.findAll().size());
     }
 
     // --- Hjälpmetod för synkroniserad trådstart ---

@@ -29,7 +29,8 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
     void shouldDisplayExtendedEquipmentInformation() {
         // Arrange
         CategoryService categoryService = new CategoryService(
-                new InMemoryCategoryRepository()
+                new InMemoryCategoryRepository(),
+                new ActivityService(new InMemoryActivityRepository())
         );
 
         EquipmentService equipmentService = new EquipmentService(
@@ -69,7 +70,8 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
     void shouldDisplayUpdatedEquipmentStatus() {
         // Arrange
         CategoryService categoryService = new CategoryService(
-                new InMemoryCategoryRepository()
+                new InMemoryCategoryRepository(),
+                new ActivityService(new InMemoryActivityRepository())
         );
 
         EquipmentService equipmentService = new EquipmentService(
@@ -107,7 +109,8 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
     void shouldDisplayFavoritesForEachUser() {
         // Arrange
         CategoryService categoryService = new CategoryService(
-                new InMemoryCategoryRepository()
+                new InMemoryCategoryRepository(),
+                new ActivityService(new InMemoryActivityRepository())
         );
 
         EquipmentService equipmentService = new EquipmentService(

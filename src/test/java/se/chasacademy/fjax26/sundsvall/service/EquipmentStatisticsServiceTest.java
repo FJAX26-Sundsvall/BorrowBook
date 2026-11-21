@@ -39,17 +39,17 @@ public class EquipmentStatisticsServiceTest {
     @BeforeEach
     void setup() {
         bookingRepository = new InMemoryBookingRepository();
-        categoryService = new CategoryService(new InMemoryCategoryRepository());
         activityService = new ActivityService(new InMemoryActivityRepository());
+        categoryService = new CategoryService(new InMemoryCategoryRepository(), activityService);
         equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService, activityService);
         bookingEventPublisher = new BookingEventPublisher();
         bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
         statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
         Category sport = new Category("SPORT", "Sport", createdBy, null);
         Category tool = new Category("TOOL", "Tool", createdBy2, null);
-        categoryService.createCategory("SPORT", "Sport", createdBy, null);
-        categoryService.createCategory("TOOL", "Tool", createdBy2, null);
-        categoryService.createCategory("VEHICLE", "Vehicle", createdBy3, null);
+        categoryService.createCategory(defaultUser, "SPORT", "Sport", createdBy, null);
+        categoryService.createCategory(defaultUser, "TOOL", "Tool", createdBy2, null);
+        categoryService.createCategory(defaultUser, "VEHICLE", "Vehicle", createdBy3, null);
     }
 
     @Test

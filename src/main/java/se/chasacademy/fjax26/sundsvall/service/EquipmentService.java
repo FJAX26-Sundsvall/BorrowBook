@@ -67,14 +67,9 @@ public class EquipmentService {
             }
         }
 
-        activityService.logActivity(
-                performedBy.getId(),
-                ActivityType.EQUIPMENT_CREATED,
-                "Equipment successfully created"
-        );
-
         Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId, manufacturer, supplier, inputAttributes);
         repository.save(equipment);
+        activityService.logActivity(performedBy.getId(),ActivityType.EQUIPMENT_CREATED, "Equipment successfully created");
         return equipment;
     }
 
@@ -125,12 +120,8 @@ public class EquipmentService {
             throw new SecurityException("Unauthorized attempt at removing equipment");
         }
 
-        activityService.logActivity(
-                performedBy.getId(),
-                ActivityType.EQUIPMENT_REMOVED,
-                "Equipment successfully removed"
-        );
         repository.deleteById(id);
+        activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_REMOVED, "Equipment successfully removed");
     }
 
     /// Marks the specified equipment as under maintenance (e.g. for inspection, repair, or cleaning).
@@ -182,14 +173,9 @@ public class EquipmentService {
             throw new IllegalStateException("Cannot only book equipment with available status");
         }
 
-        activityService.logActivity(
-                performedBy.getId(),
-                ActivityType.EQUIPMENT_STATUS_CHANGED,
-                "Equipment status changed to " + newStatus
-        );
-
         equipment.setStatus(newStatus);
         repository.save(equipment);
+        activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_STATUS_CHANGED, "Equipment status changed to " + newStatus);
     }
 
     public List<Equipment> getEquipmentByCategory(String categoryString) {

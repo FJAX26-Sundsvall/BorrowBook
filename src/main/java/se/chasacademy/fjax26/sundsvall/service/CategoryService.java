@@ -1,7 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
-import se.chasacademy.fjax26.sundsvall.model.Category;
+import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 
 import java.util.List;
@@ -9,14 +8,22 @@ import java.util.UUID;
 
 public class CategoryService {
     private final CategoryRepository categoryRepository;
+    private final ActivityService activityService;
 
-    public CategoryService(CategoryRepository categoryRepository) {
+    public CategoryService(CategoryRepository categoryRepository, ActivityService activityService) {
         this.categoryRepository = categoryRepository;
+        this.activityService = activityService;
     }
 
-    public Category createCategory(String id, String displayName, UUID createdBy, List<AttributeDefinition> attributes) {
+    public Category createCategory(User performedBy, String id, String displayName, UUID createdBy, List<AttributeDefinition> attributes) {
+        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating category");
+            throw new SecurityException("Unauthorized attempt at creating category");
+        }
+
         Category category = new Category(id, displayName, createdBy, attributes);
         categoryRepository.save(category);
+        activityService.logActivity(performedBy.getId(),ActivityType.CATEGORY_CREATED, "Category successfully created");
         return category;
     }
 
@@ -33,8 +40,15 @@ public class CategoryService {
         return categoryRepository.findById(id).get();
     }
 
-    public void removeCategory(String id) {
+    public void removeCategory(User performedBy, String id) {
+        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at removing category");
+            throw new SecurityException("Unauthorized attempt at removing category");
+        }
+
+
         categoryRepository.deleteById(id);
+        activityService.logActivity(performedBy.getId(), ActivityType.CATEGORY_REMOVED, "Category successfully removed");
     }
 
     public List<Category> getCategoryByDisplayName(String displayName) {

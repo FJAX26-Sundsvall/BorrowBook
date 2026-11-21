@@ -43,8 +43,8 @@ public class Main {
                 activityRepository = new InMemoryActivityRepository();
             }
 
-            CategoryService categoryService = new CategoryService(categoryRepository);
             ActivityService activityService = new ActivityService(activityRepository);
+            CategoryService categoryService = new CategoryService(categoryRepository, activityService);
             BookingEventPublisher bookingEventPublisher = new BookingEventPublisher();
             EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, activityService);
             EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
@@ -125,7 +125,7 @@ public class Main {
             IO.println("=".repeat(90));
 
 
-            Category demoCategory = categoryService.createCategory("DEMO", "DemoCategory", currentUser.getId(), null);
+            Category demoCategory = categoryService.createCategory(demoUser, "DEMO", "DemoCategory", currentUser.getId(), null);
             Equipment activityDemoEquipment = equipmentService.createEquipment(demoUser, "Activity Demo Equipment", "DemoDesc", demoCategory.id(), "DemoManu", "DemoSupplier", null);
 
 

@@ -43,8 +43,8 @@ abstract class AbstractBookingServiceTest {
         clock = Clock.systemUTC();
         equipmentRepository = createEquipmentRepository();
         bookingRepository = createBookingRepository();
-        categoryService = new CategoryService(new InMemoryCategoryRepository());
         activityService = new ActivityService(new InMemoryActivityRepository());
+        categoryService = new CategoryService(new InMemoryCategoryRepository(), activityService);
         equipmentService = new EquipmentService(equipmentRepository, categoryService, activityService);
         bookingEventPublisher = new BookingEventPublisher();
         bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);

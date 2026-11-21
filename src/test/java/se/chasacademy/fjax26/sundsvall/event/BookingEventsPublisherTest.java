@@ -101,7 +101,7 @@ class BookingEventsPublisherTest {
         ActivityService activityService = new ActivityService(new InMemoryActivityRepository());
         equipmentService = new EquipmentService(
                 new InMemoryEquipmentRepository(),
-                new CategoryService(new InMemoryCategoryRepository()),
+                new CategoryService(new InMemoryCategoryRepository(), activityService),
                 activityService);
         bookingEventPublisher = new BookingEventPublisher();
         bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
