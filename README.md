@@ -117,7 +117,7 @@ Implemented:
 
 **A5.1.1 – Booking event model and listener interface**
 - `BookingEvent` record with type, booking, item, customer, item name and an `Instant` timestamp
-- `BookingEventType` enum: `CREATED`, `CANCELLED`, `RETURNED`, `OVERDUE`
+- `BookingEventType` enum: `CREATED`, `CANCELED`, `RETURNED`, `OVERDUE`
 - `BookingEventListener` functional interface
 - Injectable `Clock` in `BookingService` for event timestamps and overdue detection
 - `checkOverdueBookings()` reporting each overdue booking once

@@ -40,7 +40,7 @@ class BookingEventTest {
         BookingEventType[] expected = {
                 BookingEventType.CREATED,
                 BookingEventType.RETURNED,
-                BookingEventType.CANCELLED,
+                BookingEventType.CANCELED,
                 BookingEventType.OVERDUE
         };
 

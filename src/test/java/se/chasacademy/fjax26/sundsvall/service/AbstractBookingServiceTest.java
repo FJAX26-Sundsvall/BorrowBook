@@ -9,13 +9,16 @@ import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventType;
 import se.chasacademy.fjax26.sundsvall.exceptions.*;
 import se.chasacademy.fjax26.sundsvall.model.*;
-import se.chasacademy.fjax26.sundsvall.repository.*;
+import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
+import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryActivityRepository;
+import se.chasacademy.fjax26.sundsvall.repository.InMemoryCategoryRepository;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -33,6 +36,7 @@ abstract class AbstractBookingServiceTest {
     BookingEventPublisher bookingEventPublisher;
 
     protected abstract BookingRepository createBookingRepository();
+
     protected abstract EquipmentRepository createEquipmentRepository();
 
     @BeforeEach
@@ -193,12 +197,12 @@ abstract class AbstractBookingServiceTest {
     @Test
     void cancelBookingShouldChangeStatusToCanceled() {
         // Arrange
-                bookingService.createBooking(
-                        List.of(createEquipment()),
-                        createUser(),
-                        bookingDate(),
-                        dueDate()
-                );
+        bookingService.createBooking(
+                List.of(createEquipment()),
+                createUser(),
+                bookingDate(),
+                dueDate()
+        );
 
         Booking saved = bookingService.getAll().getFirst();
 
@@ -403,19 +407,19 @@ abstract class AbstractBookingServiceTest {
         //Act
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                member,
                 bookingDate(),
                 dueDate()
         );
@@ -492,31 +496,31 @@ abstract class AbstractBookingServiceTest {
         //Act
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                leader,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                leader,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                leader,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                leader,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                leader,
                 bookingDate(),
                 dueDate()
         );
@@ -568,61 +572,61 @@ abstract class AbstractBookingServiceTest {
         //Act
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
         bookingService.createBooking(
                 List.of(createEquipment()),
-                createUser(),
+                admin,
                 bookingDate(),
                 dueDate()
         );
@@ -1285,7 +1289,7 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.setBookingStatusBorrowed(borrowed, leader);
 
         // Assert
-        assertThrows(BookingHasWrongStateBeforeBorrowedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
         assertEquals(BookingStatus.BORROWED, saved.status());
     }
@@ -1301,7 +1305,7 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.setBookingStatusBorrowed(canceled, leader);
 
         // Assert
-        assertThrows(BookingHasWrongStateBeforeBorrowedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
         assertEquals(BookingStatus.CANCELED, saved.status());
     }
@@ -1317,7 +1321,7 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.setBookingStatusBorrowed(returned, leader);
 
         // Assert
-        assertThrows(BookingHasWrongStateBeforeBorrowedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
         assertEquals(BookingStatus.RETURNED, saved.status());
     }
@@ -1333,7 +1337,7 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.setBookingStatusBorrowed(pendingCopy, leader);
 
         // Assert
-        assertThrows(BookingHasWrongStateBeforeBorrowedException.class, act);
+        assertThrows(InvalidBookingStateException.class, act);
         Booking saved = bookingRepository.findById(pendingCopy.id()).orElseThrow();
         assertEquals(BookingStatus.CANCELED, saved.status());
     }
@@ -1347,11 +1351,26 @@ abstract class AbstractBookingServiceTest {
         Executable act = () -> bookingService.setBookingStatusBorrowed(canceled, leader);
 
         // Act
-        BookingHasWrongStateBeforeBorrowedException thrown =
-                assertThrows(BookingHasWrongStateBeforeBorrowedException.class, act);
+        InvalidBookingStateException thrown =
+                assertThrows(InvalidBookingStateException.class, act);
 
         // Assert
-        assertEquals("Status of booking must be PENDING before change to BORROWED", thrown.getMessage());
+        assertEquals("Booking has wrong state before borrow, booking: " + booking.id(), thrown.getMessage());
+    }
+
+    @Test
+    void invalidBookingStateExceptionShouldBeIllegalStateException() {
+        // Arrange
+        User leader = createUser(UserRole.LEADER);
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
+        Booking canceled = bookingService.cancelBooking(booking.id());
+        Executable act = () -> bookingService.setBookingStatusBorrowed(canceled, leader);
+
+        // Act
+        InvalidBookingStateException thrown = assertThrows(InvalidBookingStateException.class, act);
+
+        // Assert
+        assertInstanceOf(IllegalStateException.class, thrown);
     }
 
     @Test
@@ -1438,5 +1457,247 @@ abstract class AbstractBookingServiceTest {
         assertThrows(NullPointerException.class, act);
         Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
         assertEquals(BookingStatus.PENDING, saved.status());
+    }
+
+    /// --------------------------------------------------------------------------------------------
+    /// Domain exceptions thrown by the booking rules and state guards
+    @Test
+    void createBookingShouldThrowEquipmentUnavailableWhenEquipmentIsBooked() {
+        // Arrange
+        Equipment equipment = createEquipment();
+        equipmentService.markAsBooked(equipment.getId());
+        Executable act = () -> bookingService.createBooking(List.of(equipment), createUser(), bookingDate(), dueDate());
+
+        // Act
+        EquipmentUnavailableException thrown = assertThrows(EquipmentUnavailableException.class, act);
+
+        // Assert
+        assertEquals("Equipment is not available for booking. ID: " + equipment.getId(), thrown.getMessage());
+    }
+
+    @Test
+    void createBookingShouldNotSaveOrNotifyWhenEquipmentIsNotAvailable() {
+        // Arrange
+        Equipment equipment = createEquipment();
+        equipmentService.markAsBooked(equipment.getId());
+        List<BookingEvent> receivedEvents = new ArrayList<>();
+        bookingEventPublisher.addListener(receivedEvents::add);
+
+        // Act
+        Executable act = () -> bookingService.createBooking(List.of(equipment), createUser(), bookingDate(), dueDate());
+
+        // Assert
+        assertThrows(EquipmentUnavailableException.class, act);
+        assertTrue(bookingService.getAll().isEmpty());
+        assertTrue(receivedEvents.isEmpty());
+    }
+
+    @Test
+    void createBookingShouldThrowBookingLimitExceededWhenMemberHasThreeActiveBookings() {
+        // Arrange
+        User member = createUser(UserRole.MEMBER);
+        bookingService.createBooking(List.of(createEquipment()), member, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(createEquipment()), member, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(createEquipment()), member, bookingDate(), dueDate());
+        Executable act = () -> bookingService.createBooking(List.of(createEquipment()), member, bookingDate(), dueDate());
+
+        // Act
+        BookingLimitExceededException thrown = assertThrows(BookingLimitExceededException.class, act);
+
+        // Assert
+        assertEquals("Customer " + member.getId() +
+                " has reached the maximum limit of " + member.getRole().getMaxActiveBookings() + " active bookings.", thrown.getMessage());
+        assertEquals(3, bookingService.getAll().size());
+    }
+
+    @Test
+    void createBookingShouldCheckAvailabilityBeforeBookingLimit() {
+        // Arrange
+        User member = createUser(UserRole.MEMBER);
+        bookingService.createBooking(List.of(createEquipment()), member, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(createEquipment()), member, bookingDate(), dueDate());
+        bookingService.createBooking(List.of(createEquipment()), member, bookingDate(), dueDate());
+        Equipment bookedEquipment = createEquipment();
+        equipmentService.markAsBooked(bookedEquipment.getId());
+
+        // Act
+        Executable act = () -> bookingService.createBooking(List.of(bookedEquipment), member, bookingDate(), dueDate());
+
+        // Assert
+        assertThrows(EquipmentUnavailableException.class, act);
+    }
+
+    @Test
+    void cancelBookingShouldThrowInvalidBookingStateExceptionWhenBookingIsReturned() {
+        // Arrange
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
+        bookingService.returnBooking(booking.id());
+        Executable act = () -> bookingService.cancelBooking(booking.id());
+
+        // Act
+        InvalidBookingStateException thrown = assertThrows(InvalidBookingStateException.class, act);
+
+        // Assert
+        assertEquals("Cannot cancel an already returned order: " + booking.id(), thrown.getMessage());
+        Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
+        assertEquals(BookingStatus.RETURNED, saved.status());
+    }
+
+    @Test
+    void cancelBookingShouldThrowInvalidBookingStateExceptionWhenBookingIsBorrowed() {
+        // Arrange
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
+        bookingService.setBookingStatusBorrowed(booking, createUser(UserRole.LEADER));
+        Executable act = () -> bookingService.cancelBooking(booking.id());
+
+        // Act
+        InvalidBookingStateException thrown = assertThrows(InvalidBookingStateException.class, act);
+
+        // Assert
+        assertEquals("Cannot cancel an already borrowed order: " + booking.id(), thrown.getMessage());
+        Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
+        assertEquals(BookingStatus.BORROWED, saved.status());
+    }
+
+    @Test
+    void cancelBookingShouldNotReleaseEquipmentOrNotifyWhenBookingIsBorrowed() {
+        // Arrange
+        Equipment equipment = createEquipment();
+        Booking booking = bookingService.createBooking(List.of(equipment), createUser(), bookingDate(), dueDate());
+        bookingService.setBookingStatusBorrowed(booking, createUser(UserRole.LEADER));
+        List<BookingEvent> receivedEvents = new ArrayList<>();
+        bookingEventPublisher.addListener(receivedEvents::add);
+
+        // Act
+        Executable act = () -> bookingService.cancelBooking(booking.id());
+
+        // Assert
+        assertThrows(InvalidBookingStateException.class, act);
+        assertFalse(equipmentService.getEquipmentById(equipment.getId()).isAvailable());
+        assertTrue(receivedEvents.isEmpty());
+    }
+
+    @Test
+    void cancelBookingShouldNotSaveWhenBookingIsBorrowed() {
+        // Arrange
+        BookingRepository mockBookingRepo = mock(BookingRepository.class);
+        EquipmentService mockEquipmentService = mock(EquipmentService.class);
+        ActivityService mockActivityService = mock(ActivityService.class);
+
+        BookingService bookingServiceMockedRepos = new BookingService(
+                mockBookingRepo,
+                mockActivityService,
+                mockEquipmentService,
+                bookingEventPublisher,
+                clock
+        );
+
+        UUID bookingId = UUID.randomUUID();
+
+        Booking borrowedBooking = new Booking(
+                bookingId,
+                List.of(UUID.randomUUID()),
+                UUID.randomUUID(),
+                bookingDate(),
+                dueDate()
+        ).withStatus(BookingStatus.BORROWED);
+
+        when(mockBookingRepo.findById(bookingId))
+                .thenReturn(Optional.of(borrowedBooking));
+
+        // Act
+        Executable act = () -> bookingServiceMockedRepos.cancelBooking(bookingId);
+
+        // Assert
+        assertThrows(InvalidBookingStateException.class, act);
+        verify(mockBookingRepo).findById(bookingId);
+        verify(mockBookingRepo, never()).save(any(Booking.class));
+        verify(mockEquipmentService, never()).markAsAvailable(any(UUID.class));
+    }
+
+    @Test
+    void returnBookingShouldThrowInvalidBookingStateExceptionWhenBookingIsReturned() {
+        // Arrange
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
+        bookingService.returnBooking(booking.id());
+        Executable act = () -> bookingService.returnBooking(booking.id());
+
+        // Act
+        InvalidBookingStateException thrown = assertThrows(InvalidBookingStateException.class, act);
+
+        // Assert
+        assertEquals("Cant return a booking that is already returned, booking: " + booking.id(), thrown.getMessage());
+    }
+
+    @Test
+    void returnBookingShouldNotNotifyWhenBookingIsAlreadyReturned() {
+        // Arrange
+        User user = createUser();
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), user, bookingDate(), dueDate());
+        bookingService.returnBooking(booking.id());
+        List<BookingEvent> receivedEvents = new ArrayList<>();
+        bookingEventPublisher.addListener(receivedEvents::add);
+
+        // Act
+        Executable act = () -> bookingService.returnBooking(booking.id());
+
+        // Assert
+        assertThrows(InvalidBookingStateException.class, act);
+        assertTrue(receivedEvents.isEmpty());
+        assertEquals(1, bookingService.getCompletedBookings(user.getId()).size());
+    }
+
+    @Test
+    void returnBookingShouldThrowInvalidBookingStateExceptionWhenBookingIsCanceled() {
+        // Arrange
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), createUser(), bookingDate(), dueDate());
+        bookingService.cancelBooking(booking.id());
+        Executable act = () -> bookingService.returnBooking(booking.id());
+
+        // Act
+        InvalidBookingStateException thrown = assertThrows(InvalidBookingStateException.class, act);
+
+        // Assert
+        assertEquals("Cant return a booking that is canceled, booking: " + booking.id(), thrown.getMessage());
+        Booking saved = bookingRepository.findById(booking.id()).orElseThrow();
+        assertEquals(BookingStatus.CANCELED, saved.status());
+    }
+
+    @Test
+    void returnBookingShouldNotNotifyWhenBookingIsCanceled() {
+        // Arrange
+        User user = createUser();
+        Booking booking = bookingService.createBooking(List.of(createEquipment()), user, bookingDate(), dueDate());
+        bookingService.cancelBooking(booking.id());
+        List<BookingEvent> receivedEvents = new ArrayList<>();
+        bookingEventPublisher.addListener(receivedEvents::add);
+
+        // Act
+        Executable act = () -> bookingService.returnBooking(booking.id());
+
+        // Assert
+        assertThrows(InvalidBookingStateException.class, act);
+        assertTrue(receivedEvents.isEmpty());
+        assertEquals(1, bookingService.getCompletedBookings(user.getId()).size());
+    }
+
+    @Test
+    void setBookingStatusBorrowedShouldThrowWhenUserIsMemberEvenIfBookingIsMissing() {
+        // Arrange
+        User member = createUser(UserRole.MEMBER);
+        Booking unknown = new Booking(
+                UUID.randomUUID(),
+                List.of(UUID.randomUUID()),
+                UUID.randomUUID(),
+                bookingDate(), dueDate(),
+                BookingStatus.PENDING
+        );
+
+        // Act
+        Executable act = () -> bookingService.setBookingStatusBorrowed(unknown, member);
+
+        // Assert
+        assertThrows(NotEnoughPrivilegesException.class, act);
+        assertTrue(bookingService.getAll().isEmpty());
     }
 }
