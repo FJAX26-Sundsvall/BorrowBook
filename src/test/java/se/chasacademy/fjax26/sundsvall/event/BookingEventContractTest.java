@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall.event;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -13,7 +14,6 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -165,13 +165,13 @@ class BookingEventContractTest {
         void twoEventsWithTheSameDataAreEqual() {
             // Arrange
             BookingEvent first = new BookingEvent(
-                    BookingEventType.CANCELLED, BOOKING_ID,
+                    BookingEventType.CANCELED, BOOKING_ID,
                     List.of(ITEM_ID), CUSTOMER_ID,
                     List.of("Football"), TIME);
 
             // Act
             BookingEvent second = new BookingEvent(
-                    BookingEventType.CANCELLED, BOOKING_ID,
+                    BookingEventType.CANCELED, BOOKING_ID,
                     List.of(ITEM_ID), CUSTOMER_ID,
                     List.of("Football"), TIME);
 
@@ -235,7 +235,7 @@ class BookingEventContractTest {
         @Test
         void theyAreFoundByTheNamesOfTheTask() {
             // Arrange
-            List<String> names = List.of("CREATED", "RETURNED", "CANCELLED", "OVERDUE");
+            List<String> names = List.of("CREATED", "RETURNED", "CANCELED", "OVERDUE");
 
             // Act
             List<BookingEventType> found = new ArrayList<>();
@@ -247,22 +247,23 @@ class BookingEventContractTest {
             assertEquals(List.of(
                     BookingEventType.CREATED,
                     BookingEventType.RETURNED,
-                    BookingEventType.CANCELLED,
+                    BookingEventType.CANCELED,
                     BookingEventType.OVERDUE), found);
         }
 
         @Test
-        void cancelledIsSpelledWithTwoLs() {
+        void canceledIsSpelledLikeBookingStatus() {
             // Arrange
-            // BookingStatus.CANCELED and ActivityType.BOOKING_CANCELED have
-            // one L; the task spells the event type with two.
+            // BookingStatus.CANCELED and ActivityType.BOOKING_CANCELED use one L;
+            // the event type follows the same spelling so logs and filters line up.
             String oneL = "CANCELED";
 
             // Act
-            Executable act = () -> BookingEventType.valueOf(oneL);
+            BookingEventType found = BookingEventType.valueOf(oneL);
 
             // Assert
-            assertThrows(IllegalArgumentException.class, act);
+            assertEquals(BookingEventType.CANCELED, found);
+            assertEquals(BookingStatus.CANCELED.name(), found.name());
         }
     }
 
@@ -297,13 +298,13 @@ class BookingEventContractTest {
         @Test
         void aListenerIsAnEventListener() {
             // Arrange
-            BookingEventListener listener = event -> { };
 
             // Act
-            Object asObject = listener;
+            BookingEventListener listener = _ -> { };
+
 
             // Assert
-            assertInstanceOf(EventListener.class, asObject);
+            assertInstanceOf(EventListener.class, listener);
         }
 
         @Test

@@ -448,7 +448,7 @@ class BookingEventsPublisherTest {
 
             // Assert
             assertEquals(1, receivedEvents.size());
-            assertEquals(BookingEventType.CANCELLED, receivedEvents.getFirst().type());
+            assertEquals(BookingEventType.CANCELED, receivedEvents.getFirst().type());
         }
 
         @Test

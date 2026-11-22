@@ -24,7 +24,7 @@ public class BookingService {
     private final List<BookingRule> bookingRules;
     private final Set<UUID> overdueDateBookings;
 
-    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, BookingEventPublisher bookingEventPublisher){
+    public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, BookingEventPublisher bookingEventPublisher) {
         this(repository, activityService, equipmentService, bookingEventPublisher, Clock.systemUTC());
     }
 
@@ -75,15 +75,15 @@ public class BookingService {
 
         return List.of(
                 new BookingRule(
-                        (equipment,_) -> equipment.isAvailable(),
-                        (equipment, user) ->
+                        (equipment, _) -> equipment.isAvailable(),
+                        (equipment, _) ->
                                 new EquipmentUnavailableException(equipment.getId())
                 ),
                 new BookingRule(
                         (_, user) ->
                                 repository.countActiveBookingsByCustomerId(user.getId())
                                         < user.getRole().getMaxActiveBookings(),
-                        (equipment, user) ->
+                        (_, user) ->
                                 new BookingLimitExceededException(
                                         user.getId(),
                                         user.getRole().getMaxActiveBookings()
@@ -156,7 +156,7 @@ public class BookingService {
     /// @param bookingId unique identifier of the booking to cancel
     /// @return the updated booking instance with status CANCELED
     /// @throws BookingNotFoundException if no booking matches the given ID
-    /// @throws IllegalStateException if attempting to cancel an already returned booking
+    /// @throws InvalidBookingStateException if the booking is already returned or borrowed
 
     public Booking cancelBooking(User performedBy, UUID bookingId) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
@@ -169,20 +169,50 @@ public class BookingService {
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         if (booking.status() == BookingStatus.RETURNED) {
-            throw new IllegalStateException(
-                    "Cannot cancel an already returned order"
+            throw new InvalidBookingStateException(
+                    "Cannot cancel an already returned order: " + bookingId
             );
         }
 
-        Booking updatedBooking = booking.withStatus(BookingStatus.CANCELED);
+        if (booking.status() == BookingStatus.BORROWED) {
+            throw new InvalidBookingStateException("Cannot cancel an already borrowed order: " + bookingId);
+        }
+
+        return saveBookingWithNewStatus(performedBy, booking, BookingStatus.CANCELED);
+    }
+
+    private Booking saveBookingWithNewStatus(User performedBy, Booking booking, BookingStatus status) {
+        Booking updatedBooking = booking.withStatus(status);
         Booking savedBooking = repository.save(updatedBooking);
 
         savedBooking.itemIds().forEach(e -> equipmentService.markAsAvailable(performedBy, e));;
 
         activityService.logActivity(performedBy.getId(), ActivityType.BOOKING_CANCELED, "A booking was canceled: " + savedBooking.id());
 
+        BookingEventType eventType;
+        ActivityType activityType;
+
+
+        switch (status) {
+            case CANCELED -> {
+                eventType = BookingEventType.CANCELED;
+                activityType = ActivityType.BOOKING_CANCELED;
+            }
+            case RETURNED -> {
+                eventType = BookingEventType.RETURNED;
+                activityType = ActivityType.BOOKING_RETURNED;
+            }
+            default -> throw new IllegalStateException("Unexpected value: " + status);
+        }
+
+        activityService.logActivity(
+                performedBy.getId(),
+                activityType,
+                "A booking was " + eventType.toString().toLowerCase(Locale.ROOT) + ": " + savedBooking.id()
+        );
+
         bookingEventPublisher.notifyListeners(new BookingEvent(
-                BookingEventType.CANCELLED,
+                eventType,
                 savedBooking.id(),
                 savedBooking.itemIds(),
                 savedBooking.customerId(),
@@ -204,6 +234,14 @@ public class BookingService {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
+        if (booking.status() == BookingStatus.RETURNED) {
+            throw new InvalidBookingStateException("Cant return a booking that is already returned, booking: " + bookingId);
+        }
+
+        if (booking.status() == BookingStatus.CANCELED) {
+            throw new InvalidBookingStateException("Cant return a booking that is canceled, booking: " + bookingId);
+        }
+
         Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
         Booking savedBooking = repository.save(updatedBooking);
 
@@ -215,16 +253,7 @@ public class BookingService {
                 "A booking was returned: " + savedBooking.id()
         );
 
-        bookingEventPublisher.notifyListeners(new BookingEvent(
-                BookingEventType.RETURNED,
-                savedBooking.id(),
-                savedBooking.itemIds(),
-                savedBooking.customerId(),
-                getItemNames(savedBooking.itemIds()),
-                clock.instant()
-        ));
-
-        return savedBooking;
+        return saveBookingWithNewStatus(booking, BookingStatus.RETURNED);
     }
 
     public void setBookingStatusBorrowed(User performedBy, Booking booking, User user) {
@@ -241,7 +270,7 @@ public class BookingService {
                 .orElseThrow(() -> new BookingNotFoundException(booking.id()));
 
         if (currentBooking.status() != BookingStatus.PENDING) {
-            throw new BookingHasWrongStateBeforeBorrowedException();
+            throw new InvalidBookingStateException("Booking has wrong state before borrow, booking: " + booking.id());
         }
 
         repository.save(currentBooking.withStatus(BookingStatus.BORROWED));

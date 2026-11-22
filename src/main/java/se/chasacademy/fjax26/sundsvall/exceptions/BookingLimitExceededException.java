@@ -9,5 +9,3 @@ public class BookingLimitExceededException extends RuntimeException {
                 " has reached the maximum limit of " + maxActiveBookings + " active bookings.");
     }
 }
-
-
