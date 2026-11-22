@@ -1,11 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
-import se.chasacademy.fjax26.sundsvall.model.AttributeDefinition;
-import se.chasacademy.fjax26.sundsvall.model.Category;
-import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
-import se.chasacademy.fjax26.sundsvall.model.User;
+import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.util.*;
@@ -16,10 +12,12 @@ public class EquipmentService {
 
     private final EquipmentRepository repository;
     private final CategoryService categoryService;
+    private final ActivityService activityService;
 
-    public EquipmentService(EquipmentRepository repository, CategoryService categoryService) {
+    public EquipmentService(EquipmentRepository repository, CategoryService categoryService, ActivityService activityService) {
         this.repository = repository;
         this.categoryService = categoryService;
+        this.activityService = activityService;
     }
 
     /// Creates and persists a new Equipment instance after validating its attributes against the category rules.
@@ -40,7 +38,14 @@ public class EquipmentService {
     /// @throws IllegalArgumentException if the category is not found, if unknown attributes are supplied,
     ///                                  if a required attribute is missing, or if an attribute value has the wrong type.
 
-    public Equipment createEquipment(String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
+    public Equipment createEquipment(User performedBy, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+
+        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating equipment");
+            throw new SecurityException("Unauthorized attempt at creating equipment");
+        }
+
         Category category = categoryService.getCategoryById(categoryId);
         Map<String, Object> inputAttributes = attributes != null ? attributes : Map.of();
         Map<String, AttributeDefinition> allowedDefinitions = category.allowedAttributes().stream()
@@ -66,6 +71,7 @@ public class EquipmentService {
 
         Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId, manufacturer, supplier, inputAttributes);
         repository.save(equipment);
+        activityService.logActivity(performedBy.getId(),ActivityType.EQUIPMENT_CREATED, "Equipment successfully created");
         return equipment;
     }
 
@@ -110,28 +116,36 @@ public class EquipmentService {
     /// as well, so that the removed equipment does not stay in any user's favorites.
     ///
     /// @param id UUID of the equipment to remove
-    public void removeEquipment(UUID id) {
+    public void removeEquipment(User performedBy, UUID id) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+
+        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at removing equipment");
+            throw new SecurityException("Unauthorized attempt at removing equipment");
+        }
+
         repository.deleteById(id);
+        activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_REMOVED, "Equipment successfully removed");
     }
 
     /// Marks the specified equipment as under maintenance (e.g. for inspection, repair, or cleaning).
-    public void markUnderMaintenance(UUID id) {
-        updateStatus(id, EquipmentStatus.MAINTENANCE);
+    public void markUnderMaintenance(User performedBy, UUID id) {
+        updateStatus(performedBy, id, EquipmentStatus.MAINTENANCE);
     }
 
     /// Restores the specified equipment to available status, allowing it to be booked again.
-    public void markAsAvailable(UUID id) {
-        updateStatus(id, EquipmentStatus.AVAILABLE);
+    public void markAsAvailable(User performedBy, UUID id) {
+        updateStatus(performedBy, id, EquipmentStatus.AVAILABLE);
     }
 
     /// Marks the specified equipment as booked.
-    public void markAsBooked(UUID id) {
-        updateStatus(id, EquipmentStatus.BOOKED);
+    public void markAsBooked(User performedBy, UUID id) {
+        updateStatus(performedBy, id, EquipmentStatus.BOOKED);
     }
 
     /// Permanently retires the specified equipment from service.
-    public void retireEquipment(UUID id) {
-        updateStatus(id, EquipmentStatus.RETIRED);
+    public void retireEquipment(User performedBy, UUID id) {
+        updateStatus(performedBy, id, EquipmentStatus.RETIRED);
     }
 
     /// Internal helper method handling status updates and state transition validations.
@@ -144,7 +158,14 @@ public class EquipmentService {
     /// @param newStatus The target status to apply.
     /// @throws IllegalArgumentException if id is invalid or newStatus is null.
     /// @throws IllegalStateException    if attempting an invalid state transition.
-    private void updateStatus(UUID id, EquipmentStatus newStatus) {
+    private void updateStatus(User performedBy, UUID id, EquipmentStatus newStatus) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+
+        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at changing status on equipment");
+            throw new SecurityException("Unauthorized attempt at changing status on equipment");
+        }
+
         Objects.requireNonNull(newStatus, "New status cannot be null");
 
         Equipment equipment = getEquipmentById(id);
@@ -160,6 +181,7 @@ public class EquipmentService {
 
         equipment.setStatus(newStatus);
         repository.save(equipment);
+        activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_STATUS_CHANGED, "Equipment status changed to " + newStatus.name());
     }
 
     public List<Equipment> getEquipmentByCategory(String categoryString) {

@@ -38,9 +38,9 @@ class ReportServiceTest {
         clock = Clock.systemUTC();
         bookingRepository = new InMemoryBookingRepository();
         equipmentRepository = new InMemoryEquipmentRepository();
-        categoryService = new CategoryService(new InMemoryCategoryRepository());
         activityService = new ActivityService(new InMemoryActivityRepository());
-        equipmentService = new EquipmentService(equipmentRepository, categoryService);
+        categoryService = new CategoryService(new InMemoryCategoryRepository(), activityService);
+        equipmentService = new EquipmentService(equipmentRepository, categoryService, activityService);
         bookingEventPublisher = new BookingEventPublisher();
         bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
         reportService = new ReportService(bookingService, equipmentService);

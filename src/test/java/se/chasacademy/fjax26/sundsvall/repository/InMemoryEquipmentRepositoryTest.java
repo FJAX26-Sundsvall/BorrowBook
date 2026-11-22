@@ -2,6 +2,9 @@ package se.chasacademy.fjax26.sundsvall.repository;
 
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.User;
+import se.chasacademy.fjax26.sundsvall.model.UserRole;
+import se.chasacademy.fjax26.sundsvall.service.ActivityService;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 
@@ -11,6 +14,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class InMemoryEquipmentRepositoryTest {
+
+    UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
+
     @Test
     void getAllShouldReturnAllSavedEquipment() {
         //Arrange
@@ -47,8 +54,8 @@ public class InMemoryEquipmentRepositoryTest {
         // Arrange
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryRepository categoryRepository = new InMemoryCategoryRepository();
-        CategoryService categoryService = new CategoryService(categoryRepository);
-        EquipmentService equipmentService = new EquipmentService(repository, categoryService);
+        CategoryService categoryService = new CategoryService(categoryRepository, new ActivityService(new InMemoryActivityRepository()));
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         Equipment football = new Equipment(
                 UUID.randomUUID(),
@@ -74,7 +81,7 @@ public class InMemoryEquipmentRepositoryTest {
         repository.save(football);
         repository.save(guitar);
 
-        equipmentService.markAsBooked(guitar.getId());
+        equipmentService.markAsBooked(defaultUser, guitar.getId());
 
         // Act
         List<Equipment> allEquipment = repository.findAll();
