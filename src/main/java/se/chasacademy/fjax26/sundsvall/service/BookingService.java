@@ -187,11 +187,8 @@ public class BookingService {
 
         savedBooking.itemIds().forEach(e -> equipmentService.markAsAvailable(performedBy, e));;
 
-        activityService.logActivity(performedBy.getId(), ActivityType.BOOKING_CANCELED, "A booking was canceled: " + savedBooking.id());
-
         BookingEventType eventType;
         ActivityType activityType;
-
 
         switch (status) {
             case CANCELED -> {
@@ -242,18 +239,7 @@ public class BookingService {
             throw new InvalidBookingStateException("Cant return a booking that is canceled, booking: " + bookingId);
         }
 
-        Booking updatedBooking = booking.withStatus(BookingStatus.RETURNED);
-        Booking savedBooking = repository.save(updatedBooking);
-
-        savedBooking.itemIds().forEach(e -> equipmentService.markAsAvailable(performedBy, e));
-
-        activityService.logActivity(
-                performedBy.getId(),
-                ActivityType.BOOKING_RETURNED,
-                "A booking was returned: " + savedBooking.id()
-        );
-
-        return saveBookingWithNewStatus(booking, BookingStatus.RETURNED);
+        return saveBookingWithNewStatus(performedBy, booking, BookingStatus.RETURNED);
     }
 
     public void setBookingStatusBorrowed(User performedBy, Booking booking, User user) {
