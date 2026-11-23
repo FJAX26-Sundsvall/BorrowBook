@@ -27,15 +27,16 @@ public class EquipmentStatisticsService {
                 ));
     }
 
+    private static long usageCountOf(Equipment equipment, Map<UUID, Long> usageCounts) {
+        return usageCounts.getOrDefault(equipment.getId(), 0L);
+    }
+
     public List<Equipment> groupEquipmentByUsage(List<Equipment> eqList){
-        Map<UUID, Long> usageCountMap = Objects.requireNonNull(getUsageCountByEquipment(), "List cannot be null");
+        Objects.requireNonNull(eqList, "eqList cannot be null");
+        Map<UUID, Long> usageCounts = getUsageCountByEquipment();
 
         return eqList.stream()
-                .sorted((eq1, eq2) -> {
-                    long count1 = usageCountMap.getOrDefault(eq1.getId(), 0L);
-                    long count2 = usageCountMap.getOrDefault(eq2.getId(), 0L);
-                    return Long.compare(count2, count1); // Sort in descending order
-                })
+                .sorted(Comparator.comparingLong((Equipment e) -> usageCountOf(e, usageCounts)).reversed())
                 .toList();
     }
 
@@ -61,13 +62,16 @@ public class EquipmentStatisticsService {
         }
         return bookingRepository.findAll().stream()
                 .filter(booking -> booking.status() != BookingStatus.CANCELED)
-                .filter(booking ->
-                        booking.bookingDate().isBefore(to)
-                                && booking.dueDate().isAfter(from))
+                .filter(booking -> overlapsPeriod(booking, from, to))
                 .flatMap(booking -> booking.itemIds().stream())
                 .collect(Collectors.groupingBy(
                         itemId -> itemId,
                         Collectors.counting()));
+    }
+
+    static boolean overlapsPeriod(Booking booking, LocalDateTime from, LocalDateTime to){
+        return booking.bookingDate().isBefore(to)
+                && booking.dueDate().isAfter(from);
     }
 
     public Optional<Equipment> findMostBookedItem(Map<UUID, Long> counts) {
