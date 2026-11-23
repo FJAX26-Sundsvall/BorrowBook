@@ -19,10 +19,7 @@ public class EquipmentStatisticsService {
     }
 
     public Map<UUID, Long> getUsageCountByEquipment() {
-        return bookingRepository.findAll()
-                .stream()
-                .filter(booking -> booking.status() == BookingStatus.BORROWED
-                        || booking.status() == BookingStatus.RETURNED)
+        return getBorrowedOrReturnedBookings().stream()
                 .flatMap(booking -> booking.itemIds().stream())
                 .collect(Collectors.groupingBy(
                         itemId -> itemId,
@@ -43,10 +40,7 @@ public class EquipmentStatisticsService {
     }
 
     public Map<String, Long> getBookingsCountByCategory() {
-        return bookingRepository.findAll()
-                .stream()
-                .filter(booking -> booking.status() == BookingStatus.BORROWED
-                        || booking.status() == BookingStatus.RETURNED)
+        return getBorrowedOrReturnedBookings().stream()
                 .flatMap(booking -> booking.itemIds().stream())
                 .map(equipmentService::getEquipmentById)
                 .collect(Collectors.groupingBy(
@@ -87,6 +81,14 @@ public class EquipmentStatisticsService {
         return equipmentService.getAll().stream()
                 .filter(e -> !counts.containsKey(e.getId()))
                 .sorted(Comparator.comparing(Equipment::getName))
+                .toList();
+    }
+
+    public List<Booking> getBorrowedOrReturnedBookings(){
+        return bookingRepository.findAll()
+                .stream()
+                .filter(booking -> booking.status() == BookingStatus.BORROWED
+                        || booking.status() == BookingStatus.RETURNED)
                 .toList();
     }
 }
