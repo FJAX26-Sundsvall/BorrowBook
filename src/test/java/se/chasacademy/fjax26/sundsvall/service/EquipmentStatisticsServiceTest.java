@@ -487,4 +487,20 @@ public class EquipmentStatisticsServiceTest {
         // Assert
         assertTrue(result.isEmpty());
     }
+
+    // ---- overlapsPeriod ----
+
+    @Test
+    void overlapsPeriodShouldHandleBoundaries() {
+        Booking inside = new Booking(UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
+                LocalDateTime.of(2026, 10, 10, 10, 0), LocalDateTime.of(2026, 10, 12, 10, 0));
+        Booking endsAtStart = new Booking(UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
+                LocalDateTime.of(2026, 9, 28, 10, 0), PERIOD_START);
+        Booking before = new Booking(UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
+                LocalDateTime.of(2026, 9, 1, 10, 0), LocalDateTime.of(2026, 9, 5, 10, 0));
+
+        assertTrue(EquipmentStatisticsService.overlapsPeriod(inside, PERIOD_START, PERIOD_END));
+        assertFalse(EquipmentStatisticsService.overlapsPeriod(endsAtStart, PERIOD_START, PERIOD_END));
+        assertFalse(EquipmentStatisticsService.overlapsPeriod(before, PERIOD_START, PERIOD_END));
+    }
 }
