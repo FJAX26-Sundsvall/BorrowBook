@@ -252,6 +252,13 @@ public class EquipmentStatisticsServiceTest {
         assertNull(countByCategory.get("VEHICLE"));
     }
 
+    @Test
+    void groupEquipmentByUsageShouldThrowWhenListIsNull() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> statisticsService.groupEquipmentByUsage(null));
+    }
+
     // ---- countBookingsPerItem ----
 
     @Test
@@ -390,6 +397,13 @@ public class EquipmentStatisticsServiceTest {
         assertEquals("Ball", result.orElseThrow().getName());
     }
 
+    @Test
+    void findMostBookedItemShouldThrowWhenCountsIsNull() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> statisticsService.findMostBookedItem(null));
+    }
+
     // ---- findItemsWithNoBookings ----
 
     @Test
@@ -458,6 +472,13 @@ public class EquipmentStatisticsServiceTest {
         assertTrue(result.isEmpty());
     }
 
+    @Test
+    void findItemsWithNoBookingsShouldThrowWhenCountsIsNull() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> statisticsService.findItemsWithNoBookings(null));
+    }
+
     // ---- getBorrowedOrReturnedBookings ----
 
     @Test
@@ -492,6 +513,7 @@ public class EquipmentStatisticsServiceTest {
 
     @Test
     void overlapsPeriodShouldHandleBoundaries() {
+        // Arrange
         Booking inside = new Booking(UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
                 LocalDateTime.of(2026, 10, 10, 10, 0), LocalDateTime.of(2026, 10, 12, 10, 0));
         Booking endsAtStart = new Booking(UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
@@ -499,8 +521,26 @@ public class EquipmentStatisticsServiceTest {
         Booking before = new Booking(UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
                 LocalDateTime.of(2026, 9, 1, 10, 0), LocalDateTime.of(2026, 9, 5, 10, 0));
 
+        // Assert
         assertTrue(EquipmentStatisticsService.overlapsPeriod(inside, PERIOD_START, PERIOD_END));
         assertFalse(EquipmentStatisticsService.overlapsPeriod(endsAtStart, PERIOD_START, PERIOD_END));
         assertFalse(EquipmentStatisticsService.overlapsPeriod(before, PERIOD_START, PERIOD_END));
     }
+
+    // ---- constructor ----
+
+    @Test
+    void shouldThrowExceptionWhenEquipmentStatisticsServiceReceivesNullEquipmentService() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> new EquipmentStatisticsService(bookingRepository, null));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEquipmentStatisticsServiceReceivesNullBookingRepository() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> new EquipmentStatisticsService(null, equipmentService));
+    }
 }
+
