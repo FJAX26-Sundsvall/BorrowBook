@@ -84,7 +84,7 @@ public class EquipmentStatisticsService {
                 .toList();
     }
 
-    public List<Booking> getBorrowedOrReturnedBookings(){
+    List<Booking> getBorrowedOrReturnedBookings(){
         return bookingRepository.findAll()
                 .stream()
                 .filter(booking -> booking.status() == BookingStatus.BORROWED

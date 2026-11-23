@@ -10,10 +10,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -592,6 +590,43 @@ public class EquipmentStatisticsServiceTest {
     void findItemsWithNoBookingsShouldReturnEmptyListWhenNoEquipmentExists() {
         // Act
         List<Equipment> result = statisticsService.findItemsWithNoBookings(countsInPeriod());
+
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getBorrowedOrReturnedBookingsShouldOnlyReturnBorrowedAndReturned() {
+        // Arrange
+        UUID equipmentId = UUID.randomUUID();
+        UUID customerId = UUID.randomUUID();
+        LocalDateTime bookingDate = LocalDateTime.now();
+        LocalDateTime dueDate = bookingDate.plusDays(7);
+
+        Booking pending = new Booking(UUID.randomUUID(), List.of(equipmentId), customerId, bookingDate, dueDate, BookingStatus.PENDING);
+        Booking borrowed = new Booking(UUID.randomUUID(), List.of(equipmentId), customerId, bookingDate, dueDate, BookingStatus.BORROWED);
+        Booking returned = new Booking(UUID.randomUUID(), List.of(equipmentId), customerId, bookingDate, dueDate, BookingStatus.RETURNED);
+        Booking canceled = new Booking(UUID.randomUUID(), List.of(equipmentId), customerId, bookingDate, dueDate, BookingStatus.CANCELED);
+
+        bookingRepository.save(pending);
+        bookingRepository.save(borrowed);
+        bookingRepository.save(returned);
+        bookingRepository.save(canceled);
+
+        // Act
+        Set<UUID> resultIds = statisticsService.getBorrowedOrReturnedBookings()
+                .stream()
+                .map(Booking::id)
+                .collect(Collectors.toSet());
+
+        // Assert
+        assertEquals(Set.of(borrowed.id(), returned.id()), resultIds);
+    }
+
+    @Test
+    void getBorrowedOrReturnedBookingsShouldReturnEmptyListWhenNoBookingsExist() {
+        // Act
+        List<Booking> result = statisticsService.getBorrowedOrReturnedBookings();
 
         // Assert
         assertTrue(result.isEmpty());
