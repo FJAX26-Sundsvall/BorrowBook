@@ -21,15 +21,12 @@ public class EquipmentStatisticsServiceTest {
 
     BookingRepository bookingRepository;
     EquipmentService equipmentService;
-    BookingService bookingService;
     CategoryService categoryService;
     ActivityService activityService;
     EquipmentStatisticsService statisticsService;
     UUID createdBy = UUID.fromString("00000000-0000-0000-0000-000000000001");
     UUID createdBy2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
     UUID createdBy3 = UUID.fromString("00000000-0000-0000-0000-000000000003");
-    Clock clock = Clock.fixed(Instant.now(), ZoneId.systemDefault());
-    BookingEventPublisher bookingEventPublisher;
 
     UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
@@ -40,11 +37,7 @@ public class EquipmentStatisticsServiceTest {
         activityService = new ActivityService(new InMemoryActivityRepository());
         categoryService = new CategoryService(new InMemoryCategoryRepository(), activityService);
         equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService, activityService);
-        bookingEventPublisher = new BookingEventPublisher();
-        bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
         statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
-        Category sport = new Category("SPORT", "Sport", createdBy, null);
-        Category tool = new Category("TOOL", "Tool", createdBy2, null);
         categoryService.createCategory(defaultUser, "SPORT", "Sport", createdBy, null);
         categoryService.createCategory(defaultUser, "TOOL", "Tool", createdBy2, null);
         categoryService.createCategory(defaultUser, "VEHICLE", "Vehicle", createdBy3, null);
