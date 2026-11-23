@@ -39,7 +39,7 @@ public class EquipmentStatisticsService {
                 .toList();
     }
 
-    public Map<String, Long> getBookingsCountByCategory() {
+    public Map<String, Long> getItemUsageCountByCategory() {
         return getBorrowedOrReturnedBookings().stream()
                 .flatMap(booking -> booking.itemIds().stream())
                 .map(equipmentService::getEquipmentById)

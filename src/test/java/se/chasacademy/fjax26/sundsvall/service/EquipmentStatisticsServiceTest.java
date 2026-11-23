@@ -269,7 +269,7 @@ public class EquipmentStatisticsServiceTest {
 
         // Act
         Map<String, Long> categoryCounts =
-                statisticsService.getBookingsCountByCategory();
+                statisticsService.getItemUsageCountByCategory();
 
         // Assert
         assertEquals(2, categoryCounts.size());
@@ -352,7 +352,7 @@ public class EquipmentStatisticsServiceTest {
         bookingRepository.save(booking4);
 
         // Act
-        Map<String, Long> bookingsCountByCategory = statisticsService.getBookingsCountByCategory();
+        Map<String, Long> bookingsCountByCategory = statisticsService.getItemUsageCountByCategory();
 
         // Assert
         assertEquals(3L, bookingsCountByCategory.get("SPORT"));
