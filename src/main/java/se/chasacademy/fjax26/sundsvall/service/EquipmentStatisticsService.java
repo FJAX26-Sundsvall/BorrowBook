@@ -14,8 +14,8 @@ public class EquipmentStatisticsService {
     private final EquipmentService equipmentService;
 
     public EquipmentStatisticsService(BookingRepository bookingRepository, EquipmentService equipmentService) {
-        this.bookingRepository = bookingRepository;
-        this.equipmentService = equipmentService;
+        this.bookingRepository = Objects.requireNonNull(bookingRepository, "bookingRepository cannot be null");
+        this.equipmentService = Objects.requireNonNull(equipmentService, "equipmentService cannot be null");
     }
 
     public Map<UUID, Long> getUsageCountByEquipment() {
@@ -28,7 +28,7 @@ public class EquipmentStatisticsService {
     }
 
     public List<Equipment> groupEquipmentByUsage(List<Equipment> eqList){
-        Map<UUID, Long> usageCountMap = getUsageCountByEquipment();
+        Map<UUID, Long> usageCountMap = Objects.requireNonNull(getUsageCountByEquipment(), "List cannot be null");
 
         return eqList.stream()
                 .sorted((eq1, eq2) -> {
@@ -71,6 +71,10 @@ public class EquipmentStatisticsService {
     }
 
     public Optional<Equipment> findMostBookedItem(Map<UUID, Long> counts) {
+        Objects.requireNonNull(counts, "counts cannot be null");
+        if (counts.isEmpty()) {
+            return Optional.empty();
+        }
         return equipmentService.getAll().stream()
                 .filter(e -> counts.containsKey(e.getId()))
                 .max(Comparator.comparingLong((Equipment e) -> counts.get(e.getId()))
@@ -78,6 +82,7 @@ public class EquipmentStatisticsService {
     }
 
     public List<Equipment> findItemsWithNoBookings(Map<UUID, Long> counts) {
+        Objects.requireNonNull(counts, "counts cannot be null");
         return equipmentService.getAll().stream()
                 .filter(e -> !counts.containsKey(e.getId()))
                 .sorted(Comparator.comparing(Equipment::getName))
