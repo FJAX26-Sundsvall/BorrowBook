@@ -170,7 +170,7 @@ public class BookingService {
 
         LocalDateTime oldDueDate = booking.dueDate();
         if (!extendedDueDate.isAfter(oldDueDate)) {
-            throw new BookingConflictException("Extension booking of due date is not valid");
+            throw new BookingConflictException("Extended due date is not after current due date");
         }
 
         Set<UUID> itemIds = new HashSet<>(booking.itemIds());
