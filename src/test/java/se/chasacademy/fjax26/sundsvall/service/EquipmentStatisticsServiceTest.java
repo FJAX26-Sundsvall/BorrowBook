@@ -542,7 +542,7 @@ public class EquipmentStatisticsServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenEquipmentStatisticsServiceReceivesNullBookingRepository() {
+    void shouldThrowExceptionWhenEquipmentStatisticsServiceReceivesNullBookingService() {
         // Act & Assert
         assertThrows(NullPointerException.class,
                 () -> new EquipmentStatisticsService(null, equipmentService));

@@ -3,7 +3,6 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -18,6 +17,7 @@ public class EquipmentStatisticsService {
         this.equipmentService = Objects.requireNonNull(equipmentService, "equipmentService cannot be null");
     }
 
+
     public Map<UUID, Long> getUsageCountByEquipment() {
         return getBorrowedOrReturnedBookings().stream()
                 .flatMap(booking -> booking.itemIds().stream())
@@ -27,11 +27,7 @@ public class EquipmentStatisticsService {
                 ));
     }
 
-    private static long usageCountOf(Equipment equipment, Map<UUID, Long> usageCounts) {
-        return usageCounts.getOrDefault(equipment.getId(), 0L);
-    }
-
-    public List<Equipment> groupEquipmentByUsage(List<Equipment> eqList){
+    public List<Equipment> groupEquipmentByUsage(List<Equipment> eqList) {
         Objects.requireNonNull(eqList, "eqList cannot be null");
         Map<UUID, Long> usageCounts = getUsageCountByEquipment();
 
@@ -69,11 +65,6 @@ public class EquipmentStatisticsService {
                         Collectors.counting()));
     }
 
-    static boolean overlapsPeriod(Booking booking, LocalDateTime from, LocalDateTime to){
-        return booking.bookingDate().isBefore(to)
-                && booking.dueDate().isAfter(from);
-    }
-
     public Optional<Equipment> findMostBookedItem(Map<UUID, Long> counts) {
         Objects.requireNonNull(counts, "counts cannot be null");
         if (counts.isEmpty()) {
@@ -93,11 +84,22 @@ public class EquipmentStatisticsService {
                 .toList();
     }
 
-    List<Booking> getBorrowedOrReturnedBookings(){
+
+    //-----------------Hjälpmetoder-----------------
+    List<Booking> getBorrowedOrReturnedBookings() {
         return bookingService.getAll()
                 .stream()
                 .filter(booking -> booking.status() == BookingStatus.BORROWED
                         || booking.status() == BookingStatus.RETURNED)
                 .toList();
+    }
+
+    static boolean overlapsPeriod(Booking booking, LocalDateTime from, LocalDateTime to) {
+        return booking.bookingDate().isBefore(to)
+                && booking.dueDate().isAfter(from);
+    }
+
+    private static long usageCountOf(Equipment equipment, Map<UUID, Long> usageCounts) {
+        return usageCounts.getOrDefault(equipment.getId(), 0L);
     }
 }
