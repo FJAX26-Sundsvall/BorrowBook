@@ -14,15 +14,12 @@ public class EquipmentStatisticsService {
     private final EquipmentService equipmentService;
 
     public EquipmentStatisticsService(BookingRepository bookingRepository, EquipmentService equipmentService) {
-        this.bookingRepository = bookingRepository;
-        this.equipmentService = equipmentService;
+        this.bookingRepository = Objects.requireNonNull(bookingRepository, "bookingRepository cannot be null");
+        this.equipmentService = Objects.requireNonNull(equipmentService, "equipmentService cannot be null");
     }
 
     public Map<UUID, Long> getUsageCountByEquipment() {
-        return bookingRepository.findAll()
-                .stream()
-                .filter(booking -> booking.status() == BookingStatus.BORROWED
-                        || booking.status() == BookingStatus.RETURNED)
+        return getBorrowedOrReturnedBookings().stream()
                 .flatMap(booking -> booking.itemIds().stream())
                 .collect(Collectors.groupingBy(
                         itemId -> itemId,
@@ -30,23 +27,21 @@ public class EquipmentStatisticsService {
                 ));
     }
 
+    private static long usageCountOf(Equipment equipment, Map<UUID, Long> usageCounts) {
+        return usageCounts.getOrDefault(equipment.getId(), 0L);
+    }
+
     public List<Equipment> groupEquipmentByUsage(List<Equipment> eqList){
-        Map<UUID, Long> usageCountMap = getUsageCountByEquipment();
+        Objects.requireNonNull(eqList, "eqList cannot be null");
+        Map<UUID, Long> usageCounts = getUsageCountByEquipment();
 
         return eqList.stream()
-                .sorted((eq1, eq2) -> {
-                    long count1 = usageCountMap.getOrDefault(eq1.getId(), 0L);
-                    long count2 = usageCountMap.getOrDefault(eq2.getId(), 0L);
-                    return Long.compare(count2, count1); // Sort in descending order
-                })
+                .sorted(Comparator.comparingLong((Equipment e) -> usageCountOf(e, usageCounts)).reversed())
                 .toList();
     }
 
-    public Map<String, Long> getBookingsCountByCategory() {
-        return bookingRepository.findAll()
-                .stream()
-                .filter(booking -> booking.status() == BookingStatus.BORROWED
-                        || booking.status() == BookingStatus.RETURNED)
+    public Map<String, Long> getItemUsageCountByCategory() {
+        return getBorrowedOrReturnedBookings().stream()
                 .flatMap(booking -> booking.itemIds().stream())
                 .map(equipmentService::getEquipmentById)
                 .collect(Collectors.groupingBy(
@@ -67,16 +62,23 @@ public class EquipmentStatisticsService {
         }
         return bookingRepository.findAll().stream()
                 .filter(booking -> booking.status() != BookingStatus.CANCELED)
-                .filter(booking ->
-                        booking.bookingDate().isBefore(to)
-                                && booking.dueDate().isAfter(from))
+                .filter(booking -> overlapsPeriod(booking, from, to))
                 .flatMap(booking -> booking.itemIds().stream())
                 .collect(Collectors.groupingBy(
                         itemId -> itemId,
                         Collectors.counting()));
     }
 
+    static boolean overlapsPeriod(Booking booking, LocalDateTime from, LocalDateTime to){
+        return booking.bookingDate().isBefore(to)
+                && booking.dueDate().isAfter(from);
+    }
+
     public Optional<Equipment> findMostBookedItem(Map<UUID, Long> counts) {
+        Objects.requireNonNull(counts, "counts cannot be null");
+        if (counts.isEmpty()) {
+            return Optional.empty();
+        }
         return equipmentService.getAll().stream()
                 .filter(e -> counts.containsKey(e.getId()))
                 .max(Comparator.comparingLong((Equipment e) -> counts.get(e.getId()))
@@ -84,9 +86,18 @@ public class EquipmentStatisticsService {
     }
 
     public List<Equipment> findItemsWithNoBookings(Map<UUID, Long> counts) {
+        Objects.requireNonNull(counts, "counts cannot be null");
         return equipmentService.getAll().stream()
                 .filter(e -> !counts.containsKey(e.getId()))
                 .sorted(Comparator.comparing(Equipment::getName))
+                .toList();
+    }
+
+    List<Booking> getBorrowedOrReturnedBookings(){
+        return bookingRepository.findAll()
+                .stream()
+                .filter(booking -> booking.status() == BookingStatus.BORROWED
+                        || booking.status() == BookingStatus.RETURNED)
                 .toList();
     }
 }

@@ -2,36 +2,27 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
-import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EquipmentStatisticsServiceTest {
+    private static final LocalDateTime PERIOD_START = LocalDateTime.of(2026, 10, 1, 0, 0);
+    private static final LocalDateTime PERIOD_END = LocalDateTime.of(2026, 10, 31, 23, 59);
 
     BookingRepository bookingRepository;
     EquipmentService equipmentService;
-    BookingService bookingService;
     CategoryService categoryService;
     ActivityService activityService;
     EquipmentStatisticsService statisticsService;
     UUID createdBy = UUID.fromString("00000000-0000-0000-0000-000000000001");
     UUID createdBy2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
     UUID createdBy3 = UUID.fromString("00000000-0000-0000-0000-000000000003");
-    Clock clock = Clock.fixed(Instant.now(), ZoneId.systemDefault());
-    BookingEventPublisher bookingEventPublisher;
 
     UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
@@ -42,42 +33,61 @@ public class EquipmentStatisticsServiceTest {
         activityService = new ActivityService(new InMemoryActivityRepository());
         categoryService = new CategoryService(new InMemoryCategoryRepository(), activityService);
         equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService, activityService);
-        bookingEventPublisher = new BookingEventPublisher();
-        bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
         statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
-        Category sport = new Category("SPORT", "Sport", createdBy, null);
-        Category tool = new Category("TOOL", "Tool", createdBy2, null);
         categoryService.createCategory(defaultUser, "SPORT", "Sport", createdBy, null);
         categoryService.createCategory(defaultUser, "TOOL", "Tool", createdBy2, null);
         categoryService.createCategory(defaultUser, "VEHICLE", "Vehicle", createdBy3, null);
     }
 
+    private Equipment createEquipment(String name) {
+        return equipmentService.createEquipment(defaultUser, name, "Test equipment", "SPORT", null, null, null);
+    }
+
+    private Booking saveBookingWithStatus(BookingStatus status, UUID... itemIds) {
+        LocalDateTime bookingDate = LocalDateTime.now();
+        return bookingRepository.save(new Booking(
+                UUID.randomUUID(),
+                List.of(itemIds),
+                UUID.randomUUID(),
+                bookingDate,
+                bookingDate.plusDays(7),
+                status
+        ));
+    }
+
+    private Booking saveBooking(Equipment equipment, LocalDateTime start, LocalDateTime end) {
+        return bookingRepository.save(
+                new Booking(UUID.randomUUID(), List.of(equipment.getId()), UUID.randomUUID(), start, end));
+    }
+
+    private Booking saveBookingInPeriod(Equipment equipment) {
+        return saveBooking(equipment,
+                LocalDateTime.of(2026, 10, 10, 10, 0),
+                LocalDateTime.of(2026, 10, 12, 10, 0));
+    }
+
+    private Booking saveBookingBeforePeriod(Equipment equipment) {
+        return saveBooking(equipment,
+                LocalDateTime.of(2026, 9, 1, 10, 0),
+                LocalDateTime.of(2026, 9, 5, 10, 0));
+    }
+
+    private Map<UUID, Long> countsInPeriod() {
+        return statisticsService.countBookingsPerItem(PERIOD_START, PERIOD_END);
+    }
+
+    // ---- getUsageCountByEquipment ----
+
     @Test
-    public void shouldNotIncreaseUsageCountWhenBookingIsReturned() {
-        //Arrange
+    void shouldNotIncreaseUsageCountWhenBookingIsReturned() {
+        // Arrange
         UUID equipmentId = UUID.randomUUID();
+        Booking booking = saveBookingWithStatus(BookingStatus.BORROWED, equipmentId);
 
-        Booking booking = new Booking(
-                UUID.randomUUID(),
-                List.of(equipmentId),
-                UUID.randomUUID(),
-                LocalDateTime.now(),
-                LocalDateTime.now().plusDays(7),
-                BookingStatus.BORROWED
-        );
-        //Act
-        bookingRepository.save(booking);
-
-        long countBeforeReturn = statisticsService
-                .getUsageCountByEquipment()
-                .get(equipmentId);
-
-        Booking returnedBooking = booking.withStatus(BookingStatus.RETURNED);
-        bookingRepository.save(returnedBooking);
-
-        long countAfterReturn = statisticsService
-                .getUsageCountByEquipment()
-                .get(equipmentId);
+        // Act
+        long countBeforeReturn = statisticsService.getUsageCountByEquipment().get(equipmentId);
+        bookingRepository.save(booking.withStatus(BookingStatus.RETURNED));
+        long countAfterReturn = statisticsService.getUsageCountByEquipment().get(equipmentId);
 
         // Assert
         assertEquals(1L, countBeforeReturn);
@@ -88,31 +98,8 @@ public class EquipmentStatisticsServiceTest {
     void shouldNotCountPendingOrCanceledBookings() {
         // Arrange
         UUID equipmentId = UUID.randomUUID();
-        UUID customerId = UUID.randomUUID();
-
-        LocalDateTime bookingDate = LocalDateTime.now();
-        LocalDateTime dueDate = bookingDate.plusDays(7);
-
-        Booking pendingBooking = new Booking(
-                UUID.randomUUID(),
-                List.of(equipmentId),
-                customerId,
-                bookingDate,
-                dueDate,
-                BookingStatus.PENDING
-        );
-
-        Booking canceledBooking = new Booking(
-                UUID.randomUUID(),
-                List.of(equipmentId),
-                customerId,
-                bookingDate,
-                dueDate,
-                BookingStatus.CANCELED
-        );
-
-        bookingRepository.save(pendingBooking);
-        bookingRepository.save(canceledBooking);
+        saveBookingWithStatus(BookingStatus.PENDING, equipmentId);
+        saveBookingWithStatus(BookingStatus.CANCELED, equipmentId);
 
         // Act
         long usageCount = statisticsService
@@ -126,46 +113,15 @@ public class EquipmentStatisticsServiceTest {
     void shouldCountMultipleBookingsForSameEquipment() {
         // Arrange
         UUID equipmentId = UUID.randomUUID();
-        UUID customerId = UUID.randomUUID();
-
-        LocalDateTime bookingDate = LocalDateTime.now();
-        LocalDateTime dueDate = bookingDate.plusDays(7);
-
-        Booking firstBooking = new Booking(
-                UUID.randomUUID(),
-                List.of(equipmentId),
-                customerId,
-                bookingDate,
-                dueDate,
-                BookingStatus.BORROWED
-        );
-
-        Booking secondBooking = new Booking(
-                UUID.randomUUID(),
-                List.of(equipmentId),
-                customerId,
-                bookingDate,
-                dueDate,
-                BookingStatus.RETURNED
-        );
-
-        Booking thirdBooking = new Booking(
-                UUID.randomUUID(),
-                List.of(equipmentId),
-                customerId,
-                bookingDate,
-                dueDate,
-                BookingStatus.BORROWED
-        );
-
-        bookingRepository.save(firstBooking);
-        bookingRepository.save(secondBooking);
-        bookingRepository.save(thirdBooking);
+        saveBookingWithStatus(BookingStatus.BORROWED, equipmentId);
+        saveBookingWithStatus(BookingStatus.RETURNED, equipmentId);
+        saveBookingWithStatus(BookingStatus.BORROWED, equipmentId);
 
         // Act
         long usageCount = statisticsService
                 .getUsageCountByEquipment()
                 .getOrDefault(equipmentId, 0L);
+
         // Assert
         assertEquals(3L, usageCount);
     }
@@ -175,45 +131,12 @@ public class EquipmentStatisticsServiceTest {
         // Arrange
         UUID firstEquipmentId = UUID.randomUUID();
         UUID secondEquipmentId = UUID.randomUUID();
-        UUID customerId = UUID.randomUUID();
-
-        LocalDateTime bookingDate = LocalDateTime.now();
-        LocalDateTime dueDate = bookingDate.plusDays(7);
-
-        Booking firstBooking = new Booking(
-                UUID.randomUUID(),
-                List.of(firstEquipmentId),
-                customerId,
-                bookingDate,
-                dueDate,
-                BookingStatus.BORROWED
-        );
-
-        Booking secondBooking = new Booking(
-                UUID.randomUUID(),
-                List.of(firstEquipmentId),
-                customerId,
-                bookingDate,
-                dueDate,
-                BookingStatus.RETURNED
-        );
-
-        Booking thirdBooking = new Booking(
-                UUID.randomUUID(),
-                List.of(secondEquipmentId),
-                customerId,
-                bookingDate,
-                dueDate,
-                BookingStatus.BORROWED
-        );
-
-        bookingRepository.save(firstBooking);
-        bookingRepository.save(secondBooking);
-        bookingRepository.save(thirdBooking);
+        saveBookingWithStatus(BookingStatus.BORROWED, firstEquipmentId);
+        saveBookingWithStatus(BookingStatus.RETURNED, firstEquipmentId);
+        saveBookingWithStatus(BookingStatus.BORROWED, secondEquipmentId);
 
         // Act
-        Map<UUID, Long> usageCount =
-                statisticsService.getUsageCountByEquipment();
+        Map<UUID, Long> usageCount = statisticsService.getUsageCountByEquipment();
 
         // Assert
         assertEquals(2L, usageCount.get(firstEquipmentId));
@@ -226,16 +149,8 @@ public class EquipmentStatisticsServiceTest {
         Equipment football = createEquipment("Football");
         Equipment basketball = createEquipment("Basketball");
 
-        Booking booking = new Booking(
-                UUID.randomUUID(),
-                List.of(football.getId(), basketball.getId()),
-                UUID.randomUUID(),
-                PERIOD_START,
-                PERIOD_END,
-                BookingStatus.BORROWED
-        );
-
-        bookingRepository.save(booking);
+        saveBookingWithStatus(BookingStatus.BORROWED,
+                football.getId(), basketball.getId());
 
         // Act
         Map<UUID, Long> usageCount =
@@ -247,8 +162,10 @@ public class EquipmentStatisticsServiceTest {
         assertEquals(1L, usageCount.get(basketball.getId()));
     }
 
+    // ---- getItemUsageCountByCategory ----
+
     @Test
-    void getBookingsCountByCategoryShouldCountAllItemsInBooking() {
+    void getItemUsageCountByCategoryShouldCountAllItemsInBooking() {
         // Arrange
         Equipment football = createEquipment("Football");
         Equipment basketball = createEquipment("Basketball");
@@ -256,20 +173,11 @@ public class EquipmentStatisticsServiceTest {
                 defaultUser, "Hammer", "Test equipment", "TOOL", null, null, null
         );
 
-        Booking booking = new Booking(
-                UUID.randomUUID(),
-                List.of(football.getId(), basketball.getId(), hammer.getId()),
-                UUID.randomUUID(),
-                PERIOD_START,
-                PERIOD_END,
-                BookingStatus.BORROWED
-        );
-
-        bookingRepository.save(booking);
+        saveBookingWithStatus(BookingStatus.BORROWED,
+                football.getId(), basketball.getId(), hammer.getId());
 
         // Act
-        Map<String, Long> categoryCounts =
-                statisticsService.getBookingsCountByCategory();
+        Map<String, Long> categoryCounts = statisticsService.getItemUsageCountByCategory();
 
         // Assert
         assertEquals(2, categoryCounts.size());
@@ -303,23 +211,17 @@ public class EquipmentStatisticsServiceTest {
         assertEquals(1L, counts.get(basketball.getId()));
     }
 
+    // ---- groupEquipmentByUsage ----
+
     @Test
     void groupEquipmentByUsageShouldReturnEquipmentSortedByUsageCount() {
         // Arrange
-        Equipment lessUsed = equipmentService.createEquipment(defaultUser, "Basketboll", "Rund", "SPORT", null, null, null);
-        Equipment mostUsed = equipmentService.createEquipment(defaultUser, "Fotboll", "Rund", "SPORT", null, null, null);
-        UUID customerId = UUID.randomUUID();
+        Equipment lessUsed = createEquipment("Boat");
+        Equipment mostUsed = createEquipment("Ball");
 
-        LocalDateTime bookingDate = LocalDateTime.now();
-        LocalDateTime dueDate = bookingDate.plusDays(7);
-
-        Booking booking1 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(mostUsed.getId()), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
-        Booking booking2 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(mostUsed.getId()), customerId, bookingDate, dueDate, BookingStatus.RETURNED));
-        Booking booking3 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(lessUsed.getId()), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
-
-        bookingRepository.save(booking1);
-        bookingRepository.save(booking2);
-        bookingRepository.save(booking3);
+        saveBookingWithStatus(BookingStatus.BORROWED, mostUsed.getId());
+        saveBookingWithStatus(BookingStatus.RETURNED, mostUsed.getId());
+        saveBookingWithStatus(BookingStatus.BORROWED, lessUsed.getId());
 
         // Act
         List<Equipment> sortedEquipmentList = statisticsService.groupEquipmentByUsage(equipmentService.getAll());
@@ -335,63 +237,29 @@ public class EquipmentStatisticsServiceTest {
         Equipment sport1 = equipmentService.createEquipment(defaultUser, "Basketboll", "Rund", "SPORT", null, null, null);
         Equipment sport2 = equipmentService.createEquipment(defaultUser, "Fotboll", "Rund", "SPORT", null, null, null);
         Equipment tool1 = equipmentService.createEquipment(defaultUser, "Hammar", "Snabb", "TOOL", null, null, null);
-        UUID customerId = UUID.randomUUID();
 
-        LocalDateTime bookingDate = LocalDateTime.now();
-        LocalDateTime dueDate = bookingDate.plusDays(7);
-
-        Booking booking1 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(sport1.getId()), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
-        Booking booking2 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(sport1.getId()), customerId, bookingDate, dueDate, BookingStatus.RETURNED));
-        Booking booking3 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(sport2.getId()), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
-        Booking booking4 = bookingRepository.save(new Booking(UUID.randomUUID(), List.of(tool1.getId()), customerId, bookingDate, dueDate, BookingStatus.BORROWED));
-
-
-        bookingRepository.save(booking1);
-        bookingRepository.save(booking2);
-        bookingRepository.save(booking3);
-        bookingRepository.save(booking4);
+        saveBookingWithStatus(BookingStatus.BORROWED, sport1.getId());
+        saveBookingWithStatus(BookingStatus.RETURNED, sport1.getId());
+        saveBookingWithStatus(BookingStatus.BORROWED, sport2.getId());
+        saveBookingWithStatus(BookingStatus.BORROWED, tool1.getId());
 
         // Act
-        Map<String, Long> bookingsCountByCategory = statisticsService.getBookingsCountByCategory();
+        Map<String, Long> countByCategory = statisticsService.getItemUsageCountByCategory();
 
         // Assert
-        assertEquals(3L, bookingsCountByCategory.get("SPORT"));
-        assertEquals(1L, bookingsCountByCategory.get("TOOL"));
-        assertNull(bookingsCountByCategory.get("VEHICLE"));
+        assertEquals(3L, countByCategory.get("SPORT"));
+        assertEquals(1L, countByCategory.get("TOOL"));
+        assertNull(countByCategory.get("VEHICLE"));
     }
 
-    /// --------------------------------------------------------------------------------------------
-    /// Equipment usage statistics (countBookingsPerItem, findMostBookedItem, findItemsWithNoBookings)
-
-    private static final LocalDateTime PERIOD_START = LocalDateTime.of(2026, 10, 1, 0, 0);
-    private static final LocalDateTime PERIOD_END = LocalDateTime.of(2026, 10, 31, 23, 59);
-
-    private Equipment createEquipment(String name) {
-        return equipmentService.createEquipment(defaultUser, name, "Test equipment", "SPORT", null, null, null);
+    @Test
+    void groupEquipmentByUsageShouldThrowWhenListIsNull() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> statisticsService.groupEquipmentByUsage(null));
     }
 
-    private Booking saveBooking(Equipment equipment, LocalDateTime start, LocalDateTime end) {
-        return bookingRepository.save(
-                new Booking(UUID.randomUUID(), List.of(equipment.getId()), UUID.randomUUID(), start, end));
-    }
-
-    private Booking saveBookingInPeriod(Equipment equipment) {
-        return saveBooking(equipment,
-                LocalDateTime.of(2026, 10, 10, 10, 0),
-                LocalDateTime.of(2026, 10, 12, 10, 0));
-    }
-
-    private Booking saveBookingBeforePeriod(Equipment equipment) {
-        return saveBooking(equipment,
-                LocalDateTime.of(2026, 9, 1, 10, 0),
-                LocalDateTime.of(2026, 9, 5, 10, 0));
-    }
-
-    private Map<UUID, Long> countsInPeriod() {
-        return statisticsService.countBookingsPerItem(PERIOD_START, PERIOD_END);
-    }
-
-// ---- countBookingsPerItem ----
+    // ---- countBookingsPerItem ----
 
     @Test
     void countBookingsPerItemShouldOnlyCountBookingsThatOverlapPeriod() {
@@ -466,7 +334,7 @@ public class EquipmentStatisticsServiceTest {
                 () -> statisticsService.countBookingsPerItem(PERIOD_START, null));
     }
 
-// ---- findMostBookedItem ----
+    // ---- findMostBookedItem ----
 
     @Test
     void findMostBookedItemShouldReturnEquipmentWithMostBookings() {
@@ -529,7 +397,14 @@ public class EquipmentStatisticsServiceTest {
         assertEquals("Ball", result.orElseThrow().getName());
     }
 
-// ---- findItemsWithNoBookings ----
+    @Test
+    void findMostBookedItemShouldThrowWhenCountsIsNull() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> statisticsService.findMostBookedItem(null));
+    }
+
+    // ---- findItemsWithNoBookings ----
 
     @Test
     void findItemsWithNoBookingsShouldReturnOnlyUnbookedEquipmentSortedByName() {
@@ -596,4 +471,76 @@ public class EquipmentStatisticsServiceTest {
         // Assert
         assertTrue(result.isEmpty());
     }
+
+    @Test
+    void findItemsWithNoBookingsShouldThrowWhenCountsIsNull() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> statisticsService.findItemsWithNoBookings(null));
+    }
+
+    // ---- getBorrowedOrReturnedBookings ----
+
+    @Test
+    void getBorrowedOrReturnedBookingsShouldOnlyReturnBorrowedAndReturned() {
+        // Arrange
+        UUID equipmentId = UUID.randomUUID();
+        saveBookingWithStatus(BookingStatus.PENDING, equipmentId);
+        Booking borrowed = saveBookingWithStatus(BookingStatus.BORROWED, equipmentId);
+        Booking returned = saveBookingWithStatus(BookingStatus.RETURNED, equipmentId);
+        saveBookingWithStatus(BookingStatus.CANCELED, equipmentId);
+
+        // Act
+        Set<UUID> resultIds = statisticsService.getBorrowedOrReturnedBookings()
+                .stream()
+                .map(Booking::id)
+                .collect(Collectors.toSet());
+
+        // Assert
+        assertEquals(Set.of(borrowed.id(), returned.id()), resultIds);
+    }
+
+    @Test
+    void getBorrowedOrReturnedBookingsShouldReturnEmptyListWhenNoBookingsExist() {
+        // Act
+        List<Booking> result = statisticsService.getBorrowedOrReturnedBookings();
+
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    // ---- overlapsPeriod ----
+
+    @Test
+    void overlapsPeriodShouldHandleBoundaries() {
+        // Arrange
+        Booking inside = new Booking(UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
+                LocalDateTime.of(2026, 10, 10, 10, 0), LocalDateTime.of(2026, 10, 12, 10, 0));
+        Booking endsAtStart = new Booking(UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
+                LocalDateTime.of(2026, 9, 28, 10, 0), PERIOD_START);
+        Booking before = new Booking(UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
+                LocalDateTime.of(2026, 9, 1, 10, 0), LocalDateTime.of(2026, 9, 5, 10, 0));
+
+        // Assert
+        assertTrue(EquipmentStatisticsService.overlapsPeriod(inside, PERIOD_START, PERIOD_END));
+        assertFalse(EquipmentStatisticsService.overlapsPeriod(endsAtStart, PERIOD_START, PERIOD_END));
+        assertFalse(EquipmentStatisticsService.overlapsPeriod(before, PERIOD_START, PERIOD_END));
+    }
+
+    // ---- constructor ----
+
+    @Test
+    void shouldThrowExceptionWhenEquipmentStatisticsServiceReceivesNullEquipmentService() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> new EquipmentStatisticsService(bookingRepository, null));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEquipmentStatisticsServiceReceivesNullBookingRepository() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> new EquipmentStatisticsService(null, equipmentService));
+    }
 }
+
