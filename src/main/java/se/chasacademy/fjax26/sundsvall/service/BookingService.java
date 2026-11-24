@@ -7,12 +7,14 @@ import se.chasacademy.fjax26.sundsvall.exceptions.*;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
+import java.awt.event.ItemEvent;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class BookingService {
 
@@ -145,6 +147,52 @@ public class BookingService {
 
 
         return savedBooking;
+    }
+
+    public Booking extendBooking(User performedBy, UUID bookingId, LocalDateTime extendedDueDate) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+        Objects.requireNonNull(bookingId, "Booking ID cannot be null");
+        Objects.requireNonNull(extendedDueDate, "Extended due date cannot be null");
+
+        Booking booking = repository.findById(bookingId)
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
+
+        boolean isOwner = booking.customerId().equals(performedBy.getId());
+        boolean isAuthorized = performedBy.getRole() == UserRole.LEADER || performedBy.getRole() == UserRole.ADMIN;
+        if (!isOwner && !isAuthorized) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at extending booking due date");
+            throw new SecurityException("Unauthorized attempt at extending booking due date");
+        }
+
+        if (!booking.status().isActive()) {
+            throw new BookingConflictException("Cannot extend a booking that is not active");
+        }
+
+        LocalDateTime oldDueDate = booking.dueDate();
+        if (!extendedDueDate.isAfter(oldDueDate)) {
+            throw new BookingConflictException("Extension booking of due date is not valid");
+        }
+
+        Set<UUID> itemIds = new HashSet<>(booking.itemIds());
+        boolean hasConflict = repository.findAllActive().stream()
+                .filter(b -> !b.id().equals(bookingId))
+                .filter(b -> b.status().isActive())
+                .filter(b -> b.itemIds().stream().anyMatch(itemIds::contains))
+                .anyMatch(b -> b.bookingDate().isBefore(extendedDueDate) && b.dueDate().isAfter(oldDueDate));
+        if (hasConflict) {
+            throw new BookingConflictException("Extended due date overlaps with an existing booking");
+        }
+
+        Booking updatedBooking = booking.withDueDate(extendedDueDate);
+        repository.save(updatedBooking);
+
+        activityService.logActivity(performedBy.getId(), ActivityType.BOOKING_EXTENDED,
+                String.format("Booking due date extended from %s to %s. ID: %s",
+                        oldDueDate, updatedBooking.dueDate(), updatedBooking.id()
+                )
+        );
+
+        return updatedBooking;
     }
 
     /// Cancels an active booking and updates its status to `CANCELED`.

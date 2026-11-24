@@ -216,4 +216,58 @@ class ActivityLoggingTest {
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
     }
+
+    @Test
+    void bookingService_shouldLogExtendBookingForOwnerAndAuthorizedUsers() {
+        categoryService.createCategory(admin, "CAT-1", "Sports", admin.getId(), List.of());
+        Equipment eq = equipmentService.createEquipment(
+                admin, "Ball", "Football", "CAT-1", "Adidas", "Stadium", Map.of()
+        );
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime originalDueDate = now.plusDays(3);
+        LocalDateTime firstExtension = now.plusDays(5);
+        LocalDateTime secondExtension = now.plusDays(7);
+
+        Booking booking = bookingService.createBooking(
+                leader, List.of(eq), member, now, originalDueDate
+        );
+
+        // 1. Medlem förlänger sin egen bokning
+        bookingService.extendBooking(member, booking.id(), firstExtension);
+        Activity memberExtendLog = lastActivity();
+        assertEquals(ActivityType.BOOKING_EXTENDED, memberExtendLog.type());
+        assertEquals(member.getId(), memberExtendLog.userId());
+        assertTrue(memberExtendLog.description().contains(booking.id().toString()));
+        assertTrue(memberExtendLog.description().contains(originalDueDate.toString()));
+        assertTrue(memberExtendLog.description().contains(firstExtension.toString()));
+
+        // 2. Leader förlänger medlemmens bokning
+        bookingService.extendBooking(leader, booking.id(), secondExtension);
+        Activity leaderExtendLog = lastActivity();
+        assertEquals(ActivityType.BOOKING_EXTENDED, leaderExtendLog.type());
+        assertEquals(leader.getId(), leaderExtendLog.userId());
+        assertTrue(leaderExtendLog.description().contains(booking.id().toString()));
+    }
+
+    @Test
+    void bookingService_shouldLogUnauthorizedAccessWhenOtherMemberExtendsBooking() {
+        categoryService.createCategory(admin, "CAT-1", "Sports", admin.getId(), List.of());
+        Equipment eq = equipmentService.createEquipment(
+                admin, "Ball", "Football", "CAT-1", "Adidas", "Stadium", Map.of()
+        );
+
+        LocalDateTime now = LocalDateTime.now();
+        Booking booking = bookingService.createBooking(
+                admin, List.of(eq), member, now, now.plusDays(3)
+        );
+
+        User otherMember = new User(UUID.randomUUID(), "Other Member", "other@example.com", UserRole.MEMBER);
+
+        assertThrows(SecurityException.class, () ->
+                bookingService.extendBooking(otherMember, booking.id(), now.plusDays(5))
+        );
+        assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
+        assertEquals(otherMember.getId(), lastActivity().userId());
+    }
 }

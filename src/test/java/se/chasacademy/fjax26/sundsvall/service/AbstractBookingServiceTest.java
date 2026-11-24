@@ -455,4 +455,244 @@ abstract class AbstractBookingServiceTest {
             assertEquals(BookingEventType.OVERDUE, events.getFirst().type());
         }
     }
+
+    // =========================================================================
+    // 5. FÖRLÄNGNING AV BOKNING (extendBooking - ML1.7.1)
+    // =========================================================================
+    @Nested
+    class ExtendBookingTests {
+
+        @Test
+        void shouldAllowMemberToExtendOwnActiveBorrowedBookingWhenNoConflictExists() {
+            // Arrange
+            User member = createUser(UserRole.MEMBER);
+            Equipment item = createEquipment();
+            Booking booking = bookingService.createBooking(
+                    adminUser, List.of(item), member, defaultStart(), defaultEnd()
+            );
+            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+            LocalDateTime extendedDueDate = defaultEnd().plusDays(3);
+
+            // Act
+            Booking extended = bookingService.extendBooking(member, booking.id(), extendedDueDate);
+
+            // Assert
+            assertEquals(extendedDueDate, extended.dueDate());
+            assertEquals(booking.id(), extended.id());
+            assertEquals(extendedDueDate, bookingRepository.findById(booking.id()).orElseThrow().dueDate());
+        }
+
+        @Test
+        void shouldAllowMemberToExtendOwnActivePendingBookingWhenNoConflictExists() {
+            // Arrange (Spec: "Allow members to request extensions of active bookings", PENDING.isActive() == true)
+            User member = createUser(UserRole.MEMBER);
+            Booking pendingBooking = createStandardBooking(member);
+            LocalDateTime extendedDueDate = defaultEnd().plusDays(2);
+
+            // Act
+            Booking extended = bookingService.extendBooking(member, pendingBooking.id(), extendedDueDate);
+
+            // Assert
+            assertEquals(extendedDueDate, extended.dueDate());
+            assertEquals(BookingStatus.PENDING, extended.status());
+        }
+
+        @Test
+        void shouldAllowLeaderAndAdminToExtendOtherMembersActiveBooking() {
+            // Arrange
+            User member = createUser(UserRole.MEMBER);
+            User leader = createUser(UserRole.LEADER);
+
+            Booking b1 = createStandardBooking(member);
+            bookingService.setBookingStatusBorrowed(adminUser, b1, member);
+
+            Booking b2 = createStandardBooking(member);
+            bookingService.setBookingStatusBorrowed(adminUser, b2, member);
+
+            // Act
+            Booking extendedByLeader = bookingService.extendBooking(leader, b1.id(), defaultEnd().plusDays(1));
+            Booking extendedByAdmin = bookingService.extendBooking(adminUser, b2.id(), defaultEnd().plusDays(2));
+
+            // Assert
+            assertEquals(defaultEnd().plusDays(1), extendedByLeader.dueDate());
+            assertEquals(defaultEnd().plusDays(2), extendedByAdmin.dueDate());
+        }
+
+        @Test
+        void shouldAllowExtensionWhenAnotherBookingExistsAfterExtendedDueDate() {
+            // Arrange
+            User member = createUser(UserRole.MEMBER);
+            User otherMember = createUser(UserRole.MEMBER);
+            Equipment sharedItem = createEquipment();
+
+            Booking booking = bookingService.createBooking(
+                    adminUser, List.of(sharedItem), member, defaultStart(), defaultEnd()
+            );
+            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+
+            LocalDateTime extendedDueDate = defaultEnd().plusDays(2);
+            // Framtida bokning börjar EFTER förlängningsperioden (ingen överlappning)
+            Booking futureBooking = new Booking(
+                    UUID.randomUUID(),
+                    List.of(sharedItem.getId()),
+                    otherMember.getId(),
+                    extendedDueDate.plusHours(1),
+                    extendedDueDate.plusDays(3),
+                    BookingStatus.PENDING
+            );
+            bookingRepository.save(futureBooking);
+
+            // Act
+            Booking extended = bookingService.extendBooking(member, booking.id(), extendedDueDate);
+
+            // Assert
+            assertEquals(extendedDueDate, extended.dueDate());
+        }
+
+        @Test
+        void shouldAllowExtensionWhenOverlappingBookingIsCanceledOrReturned() {
+            // Arrange
+            User member = createUser(UserRole.MEMBER);
+            User otherMember = createUser(UserRole.MEMBER);
+            Equipment sharedItem = createEquipment();
+
+            Booking booking = bookingService.createBooking(
+                    adminUser, List.of(sharedItem), member, defaultStart(), defaultEnd()
+            );
+            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+
+            Booking canceledBooking = new Booking(
+                    UUID.randomUUID(),
+                    List.of(sharedItem.getId()),
+                    otherMember.getId(),
+                    defaultEnd().plusHours(2),
+                    defaultEnd().plusDays(4),
+                    BookingStatus.CANCELED
+            );
+            bookingRepository.save(canceledBooking);
+
+            LocalDateTime extendedDueDate = defaultEnd().plusDays(3);
+
+            // Act
+            Booking extended = bookingService.extendBooking(member, booking.id(), extendedDueDate);
+
+            // Assert
+            assertEquals(extendedDueDate, extended.dueDate());
+        }
+
+        @Test
+        void shouldThrowBookingConflictExceptionWhenExtensionOverlapsWithAnotherBookingForSharedItem() {
+            // Arrange
+            User member = createUser(UserRole.MEMBER);
+            User otherMember = createUser(UserRole.MEMBER);
+            Equipment sharedItem = createEquipment();
+            Equipment separateItem = createEquipment();
+
+            Booking booking = bookingService.createBooking(
+                    adminUser, List.of(sharedItem, separateItem), member, defaultStart(), defaultEnd()
+            );
+            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+
+            // Konflikt på ett av de bokade föremålen (sharedItem) under tilläggsperioden
+            Booking conflictingBooking = new Booking(
+                    UUID.randomUUID(),
+                    List.of(sharedItem.getId()),
+                    otherMember.getId(),
+                    defaultEnd().plusDays(1),
+                    defaultEnd().plusDays(4),
+                    BookingStatus.PENDING
+            );
+            bookingRepository.save(conflictingBooking);
+
+            LocalDateTime conflictingExtension = defaultEnd().plusDays(2);
+
+            // Act & Assert
+            assertThrows(BookingConflictException.class, () ->
+                    bookingService.extendBooking(member, booking.id(), conflictingExtension)
+            );
+            assertEquals(defaultEnd(), bookingRepository.findById(booking.id()).orElseThrow().dueDate());
+        }
+
+        @Test
+        void shouldThrowBookingConflictExceptionWhenBookingIsNotActive() {
+            // Arrange
+            User member = createUser(UserRole.MEMBER);
+
+            Booking returned = createStandardBooking(member);
+            bookingService.returnBooking(adminUser, returned.id());
+
+            Booking canceled = createStandardBooking(member);
+            bookingService.cancelBooking(adminUser, canceled.id());
+
+            LocalDateTime extendedDueDate = defaultEnd().plusDays(2);
+
+            // Act & Assert
+            assertThrows(BookingConflictException.class, () ->
+                    bookingService.extendBooking(member, returned.id(), extendedDueDate)
+            );
+            assertThrows(BookingConflictException.class, () ->
+                    bookingService.extendBooking(member, canceled.id(), extendedDueDate)
+            );
+        }
+
+        @Test
+        void shouldThrowBookingConflictExceptionWhenExtendedDueDateIsNotAfterCurrentDueDate() {
+            // Arrange
+            User member = createUser(UserRole.MEMBER);
+            Booking booking = createStandardBooking(member);
+            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+
+            // Act & Assert (samma datum eller tidigare datum är inte en giltig förlängning)
+            assertThrows(BookingConflictException.class, () ->
+                    bookingService.extendBooking(member, booking.id(), defaultEnd())
+            );
+            assertThrows(BookingConflictException.class, () ->
+                    bookingService.extendBooking(member, booking.id(), defaultEnd().minusHours(1))
+            );
+        }
+
+        @Test
+        void shouldThrowSecurityExceptionWhenOtherMemberAttemptsExtension() {
+            // Arrange
+            User owner = createUser(UserRole.MEMBER);
+            User unauthorizedMember = createUser(UserRole.MEMBER);
+            Booking booking = createStandardBooking(owner);
+            bookingService.setBookingStatusBorrowed(adminUser, booking, owner);
+
+            // Act & Assert
+            assertThrows(SecurityException.class, () ->
+                    bookingService.extendBooking(unauthorizedMember, booking.id(), defaultEnd().plusDays(2))
+            );
+            assertEquals(defaultEnd(), bookingRepository.findById(booking.id()).orElseThrow().dueDate());
+        }
+
+        @Test
+        void shouldThrowBookingNotFoundExceptionWhenBookingDoesNotExist() {
+            // Arrange
+            User member = createUser(UserRole.MEMBER);
+
+            // Act & Assert
+            assertThrows(BookingNotFoundException.class, () ->
+                    bookingService.extendBooking(member, UUID.randomUUID(), defaultEnd().plusDays(2))
+            );
+        }
+
+        @Test
+        void shouldThrowNullPointerExceptionWhenArgumentsAreNull() {
+            // Arrange
+            User member = createUser(UserRole.MEMBER);
+            Booking booking = createStandardBooking(member);
+
+            // Act & Assert
+            assertThrows(NullPointerException.class, () ->
+                    bookingService.extendBooking(null, booking.id(), defaultEnd().plusDays(1))
+            );
+            assertThrows(NullPointerException.class, () ->
+                    bookingService.extendBooking(member, null, defaultEnd().plusDays(1))
+            );
+            assertThrows(NullPointerException.class, () ->
+                    bookingService.extendBooking(member, booking.id(), null)
+            );
+        }
+    }
 }
