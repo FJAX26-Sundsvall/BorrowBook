@@ -10,11 +10,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class EquipmentStatisticsService {
-    private final BookingRepository bookingRepository;
+    private final BookingService bookingService;
     private final EquipmentService equipmentService;
 
-    public EquipmentStatisticsService(BookingRepository bookingRepository, EquipmentService equipmentService) {
-        this.bookingRepository = Objects.requireNonNull(bookingRepository, "bookingRepository cannot be null");
+    public EquipmentStatisticsService(BookingService bookingService, EquipmentService equipmentService) {
+        this.bookingService = Objects.requireNonNull(bookingService, "bookingService cannot be null");
         this.equipmentService = Objects.requireNonNull(equipmentService, "equipmentService cannot be null");
     }
 
@@ -60,7 +60,7 @@ public class EquipmentStatisticsService {
         if (from.isAfter(to)) {
             throw new IllegalArgumentException("from cannot be after to");
         }
-        return bookingRepository.findAll().stream()
+        return bookingService.getAll().stream()
                 .filter(booking -> booking.status() != BookingStatus.CANCELED)
                 .filter(booking -> overlapsPeriod(booking, from, to))
                 .flatMap(booking -> booking.itemIds().stream())
@@ -94,7 +94,7 @@ public class EquipmentStatisticsService {
     }
 
     List<Booking> getBorrowedOrReturnedBookings(){
-        return bookingRepository.findAll()
+        return bookingService.getAll()
                 .stream()
                 .filter(booking -> booking.status() == BookingStatus.BORROWED
                         || booking.status() == BookingStatus.RETURNED)

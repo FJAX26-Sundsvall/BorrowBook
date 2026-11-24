@@ -47,9 +47,9 @@ public class Main {
             CategoryService categoryService = new CategoryService(categoryRepository, activityService);
             BookingEventPublisher bookingEventPublisher = new BookingEventPublisher();
             EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, activityService);
-            EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
-            BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher);
             UserService userService = new UserService(userRepository, equipmentService, activityService);
+            BookingService bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher);
+            EquipmentStatisticsService statisticsService = new EquipmentStatisticsService(bookingService, equipmentService);
 
 
 
