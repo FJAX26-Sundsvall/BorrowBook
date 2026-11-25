@@ -66,6 +66,7 @@ public record Equipment(UUID id, String name, String description, String categor
     }
 
     public Equipment withStatus(EquipmentStatus newStatus) {
+        Objects.requireNonNull(newStatus, "Status cannot be null");
         return new Equipment(id, name, description, categoryId, manufacturer, supplier, attributes, newStatus);
     }
 
