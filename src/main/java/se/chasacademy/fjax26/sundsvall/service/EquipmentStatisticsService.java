@@ -3,20 +3,20 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class EquipmentStatisticsService {
-    private final BookingRepository bookingRepository;
+    private final BookingService bookingService;
     private final EquipmentService equipmentService;
 
-    public EquipmentStatisticsService(BookingRepository bookingRepository, EquipmentService equipmentService) {
-        this.bookingRepository = Objects.requireNonNull(bookingRepository, "bookingRepository cannot be null");
+    public EquipmentStatisticsService(BookingService bookingService, EquipmentService equipmentService) {
+        this.bookingService = Objects.requireNonNull(bookingService, "bookingService cannot be null");
         this.equipmentService = Objects.requireNonNull(equipmentService, "equipmentService cannot be null");
     }
+
 
     public Map<UUID, Long> getUsageCountByEquipment() {
         return getBorrowedOrReturnedBookings().stream()
@@ -27,11 +27,7 @@ public class EquipmentStatisticsService {
                 ));
     }
 
-    private static long usageCountOf(Equipment equipment, Map<UUID, Long> usageCounts) {
-        return usageCounts.getOrDefault(equipment.getId(), 0L);
-    }
-
-    public List<Equipment> groupEquipmentByUsage(List<Equipment> eqList){
+    public List<Equipment> groupEquipmentByUsage(List<Equipment> eqList) {
         Objects.requireNonNull(eqList, "eqList cannot be null");
         Map<UUID, Long> usageCounts = getUsageCountByEquipment();
 
@@ -60,18 +56,13 @@ public class EquipmentStatisticsService {
         if (from.isAfter(to)) {
             throw new IllegalArgumentException("from cannot be after to");
         }
-        return bookingRepository.findAll().stream()
+        return bookingService.getAll().stream()
                 .filter(booking -> booking.status() != BookingStatus.CANCELED)
                 .filter(booking -> overlapsPeriod(booking, from, to))
                 .flatMap(booking -> booking.itemIds().stream())
                 .collect(Collectors.groupingBy(
                         itemId -> itemId,
                         Collectors.counting()));
-    }
-
-    static boolean overlapsPeriod(Booking booking, LocalDateTime from, LocalDateTime to){
-        return booking.bookingDate().isBefore(to)
-                && booking.dueDate().isAfter(from);
     }
 
     public Optional<Equipment> findMostBookedItem(Map<UUID, Long> counts) {
@@ -93,11 +84,22 @@ public class EquipmentStatisticsService {
                 .toList();
     }
 
-    List<Booking> getBorrowedOrReturnedBookings(){
-        return bookingRepository.findAll()
+
+    //-----------------Hjälpmetoder-----------------
+    List<Booking> getBorrowedOrReturnedBookings() {
+        return bookingService.getAll()
                 .stream()
                 .filter(booking -> booking.status() == BookingStatus.BORROWED
                         || booking.status() == BookingStatus.RETURNED)
                 .toList();
+    }
+
+    static boolean overlapsPeriod(Booking booking, LocalDateTime from, LocalDateTime to) {
+        return booking.bookingDate().isBefore(to)
+                && booking.dueDate().isAfter(from);
+    }
+
+    private static long usageCountOf(Equipment equipment, Map<UUID, Long> usageCounts) {
+        return usageCounts.getOrDefault(equipment.getId(), 0L);
     }
 }

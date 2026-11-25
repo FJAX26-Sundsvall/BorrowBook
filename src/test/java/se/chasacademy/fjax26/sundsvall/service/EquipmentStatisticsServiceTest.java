@@ -2,6 +2,7 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
@@ -19,6 +20,8 @@ public class EquipmentStatisticsServiceTest {
     EquipmentService equipmentService;
     CategoryService categoryService;
     ActivityService activityService;
+    BookingEventPublisher bookingEventPublisher;
+    BookingService bookingService;
     EquipmentStatisticsService statisticsService;
     UUID createdBy = UUID.fromString("00000000-0000-0000-0000-000000000001");
     UUID createdBy2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
@@ -30,10 +33,12 @@ public class EquipmentStatisticsServiceTest {
     @BeforeEach
     void setup() {
         bookingRepository = new InMemoryBookingRepository();
+        bookingEventPublisher = new BookingEventPublisher();
         activityService = new ActivityService(new InMemoryActivityRepository());
         categoryService = new CategoryService(new InMemoryCategoryRepository(), activityService);
         equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService, activityService);
-        statisticsService = new EquipmentStatisticsService(bookingRepository, equipmentService);
+        bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher);
+        statisticsService = new EquipmentStatisticsService(bookingService, equipmentService);
         categoryService.createCategory(defaultUser, "SPORT", "Sport", createdBy, null);
         categoryService.createCategory(defaultUser, "TOOL", "Tool", createdBy2, null);
         categoryService.createCategory(defaultUser, "VEHICLE", "Vehicle", createdBy3, null);
@@ -533,11 +538,11 @@ public class EquipmentStatisticsServiceTest {
     void shouldThrowExceptionWhenEquipmentStatisticsServiceReceivesNullEquipmentService() {
         // Act & Assert
         assertThrows(NullPointerException.class,
-                () -> new EquipmentStatisticsService(bookingRepository, null));
+                () -> new EquipmentStatisticsService(bookingService, null));
     }
 
     @Test
-    void shouldThrowExceptionWhenEquipmentStatisticsServiceReceivesNullBookingRepository() {
+    void shouldThrowExceptionWhenEquipmentStatisticsServiceReceivesNullBookingService() {
         // Act & Assert
         assertThrows(NullPointerException.class,
                 () -> new EquipmentStatisticsService(null, equipmentService));
