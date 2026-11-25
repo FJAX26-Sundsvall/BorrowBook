@@ -49,7 +49,7 @@ public class BookingService {
         Objects.requireNonNull(equipments, "Equipments cannot be null");
         Objects.requireNonNull(user, "User cannot be null");
 
-        requireBookingPermission(performedBy, "Attempt to create booking");
+        requireBookingPermission(performedBy, "Attempt at creating booking");
 
         equipments.forEach(item ->
                 bookingRules.forEach(rule -> rule.ruleCheck(item, user))
@@ -98,7 +98,7 @@ public class BookingService {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
-        requireOwnerOrBookingPermission(performedBy, booking, "Attempt to extend booking");
+        requireOwnerOrBookingPermission(performedBy, booking, "Attempt at extending booking");
 
         if (!booking.status().isActive()) {
             throw new BookingConflictException("Cannot extend a booking that is not active");
@@ -145,7 +145,7 @@ public class BookingService {
     public Booking cancelBooking(User performedBy, UUID bookingId) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
-        requireBookingPermission(performedBy, "Attempt to cancel booking");
+        requireBookingPermission(performedBy, "Attempt at canceling booking");
 
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
@@ -166,7 +166,7 @@ public class BookingService {
     public Booking returnBooking(User performedBy, UUID bookingId) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
-        requireBookingPermission(performedBy, "Attempt to return booking");
+        requireBookingPermission(performedBy, "Attempt at returning booking");
 
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
@@ -187,7 +187,7 @@ public class BookingService {
         Objects.requireNonNull(booking);
         Objects.requireNonNull(user);
 
-        requireBookingPermission(performedBy, "Attempt to set booking status to borrowed");
+        requireBookingPermission(performedBy, "Attempt at setting booking status to borrowed");
 
         Booking currentBooking = repository.findById(booking.id())
                 .orElseThrow(() -> new BookingNotFoundException(booking.id()));
