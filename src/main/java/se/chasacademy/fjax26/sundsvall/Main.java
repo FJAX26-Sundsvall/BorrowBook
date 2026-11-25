@@ -101,7 +101,7 @@ public class Main {
             User demoUser = new User(defaultID, "DemoUser", "DemoContact@demo.demo", UserRole.ADMIN);
             User admin = userService.createUser(demoUser, "Admin", "admin@borrowbook.com", UserRole.ADMIN);
             User leader = userService.createUser(admin,"Leader", "leader@borrowbook.com", UserRole.LEADER);
-            User member = userService.createUser(leader,"Member", "member@borrowbook.com", UserRole.MEMBER);
+            User member = userService.createUser(admin,"Member", "member@borrowbook.com", UserRole.MEMBER);
 
             User currentUser = admin;
 

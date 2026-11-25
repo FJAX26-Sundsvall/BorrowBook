@@ -41,7 +41,8 @@ class EquipmentTest {
                 null,
                 null
         );
-        equipment.setStatus(EquipmentStatus.BOOKED);
+
+        equipment = equipment.withStatus(EquipmentStatus.BOOKED);
 
         // Act
         String result = equipment.toString();
@@ -62,11 +63,11 @@ class EquipmentTest {
                 null,
                 null
         );
-        equipment.setStatus(EquipmentStatus.BOOKED);
-        equipment.setStatus(EquipmentStatus.AVAILABLE);
+        equipment = equipment.withStatus(EquipmentStatus.BOOKED);
+        Equipment equipmentShouldBeAvailable = equipment.withStatus(EquipmentStatus.AVAILABLE);
 
         // Act
-        String result = equipment.toString();
+        String result = equipmentShouldBeAvailable.toString();
 
         // Assert
         assertTrue(result.contains("Status: Available"));

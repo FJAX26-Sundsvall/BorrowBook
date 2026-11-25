@@ -1,38 +1,18 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
 
-public class User {
-
-    private final UUID id;
-    private String name;
-    private String contactInfo;
-    private UserRole role;
-    private final Set<UUID> equipmentFavorites;
+public record User (UUID id, String name, String contactInfo, UserRole role, Set<UUID> equipmentFavorites){
 
     public User(UUID id, String name, String contactInfo, UserRole role) {
         this(id, name, contactInfo, role, Set.of());
     }
 
-    @JsonCreator
-    public User(
-            @JsonProperty("id") UUID id,
-            @JsonProperty("name") String name,
-            @JsonProperty("contactInfo") String contactInfo,
-            @JsonProperty("role") UserRole role,
-            @JsonProperty("equipmentFavorites") Set<UUID> equipmentFavorites
-    ) {
-        this.id = id;
-        this.name = name;
-        this.contactInfo = contactInfo;
-        this.role = role;
-        this.equipmentFavorites = (equipmentFavorites != null)
+    public User {
+        equipmentFavorites = (equipmentFavorites != null)
                 ? new HashSet<>(equipmentFavorites)
                 : new HashSet<>();
     }
@@ -61,6 +41,9 @@ public class User {
             throw new IllegalArgumentException("Equipment not in Favorite List");
         }
     }
+
+    @Override
+    public Set<UUID> equipmentFavorites() { return Set.copyOf(equipmentFavorites); }
 
     @Override
     public String toString() {

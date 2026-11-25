@@ -81,7 +81,7 @@ public class InMemoryEquipmentRepositoryTest {
         repository.save(football);
         repository.save(guitar);
 
-        equipmentService.markAsBooked(defaultUser, guitar.getId());
+        guitar = equipmentService.markAsBooked(defaultUser, guitar.getId());
 
         // Act
         List<Equipment> allEquipment = repository.findAll();

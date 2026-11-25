@@ -48,3 +48,8 @@ bin/
 /equipment.json
 /categories.json
 /users.json
+/data/activity_log.json
+/data/bookings.json
+/data/categories.json
+/data/equipment.json
+/data/users.json

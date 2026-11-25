@@ -314,10 +314,10 @@ public class EquipmentServiceTest {
         assertEquals(EquipmentStatus.AVAILABLE, yamaha.getStatus());
 
         // Act
-        equipmentService.markAsBooked(defaultUser, yamaha.getId());
+        Equipment updatedEquipment = equipmentService.markAsBooked(defaultUser, yamaha.getId());
 
         // Assert
-        assertEquals(EquipmentStatus.BOOKED, yamaha.getStatus());
+        assertEquals(EquipmentStatus.BOOKED, updatedEquipment.getStatus());
     }
 
     @Test
@@ -338,8 +338,9 @@ public class EquipmentServiceTest {
                 "Yamaha", "",
                 Map.of()
         );
-        equipmentService.markUnderMaintenance(defaultUser, yamaha.getId());
-        assertEquals(EquipmentStatus.MAINTENANCE, yamaha.getStatus());
+
+        Equipment equipmentMaintenance = equipmentService.markUnderMaintenance(defaultUser, yamaha.getId());
+        assertEquals(EquipmentStatus.MAINTENANCE, equipmentMaintenance.getStatus());
 
         // Act & Assert
         assertThrows(IllegalStateException.class, () ->
@@ -365,8 +366,8 @@ public class EquipmentServiceTest {
                 "Yamaha", "",
                 Map.of()
         );
-        equipmentService.retireEquipment(defaultUser, yamaha.getId());
-        assertEquals(EquipmentStatus.RETIRED, yamaha.getStatus());
+        Equipment retiredEquipment = equipmentService.retireEquipment(defaultUser, yamaha.getId());
+        assertEquals(EquipmentStatus.RETIRED, retiredEquipment.getStatus());
 
         // Act & Assert
         assertThrows(IllegalStateException.class, () ->

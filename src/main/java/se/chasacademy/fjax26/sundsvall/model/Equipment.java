@@ -1,58 +1,35 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-public class Equipment {
-    private final UUID id;
-    private final String name;
-    private final String description;
-    private EquipmentStatus status;
-    private final String categoryId;
-    private final String manufacturer;
-    private final String supplier;
+public record Equipment(UUID id, String name, String description, String categoryId, String manufacturer,
+                         String supplier, Map<String, Object> attributes, EquipmentStatus status) {
 
-    private final Map<String, Object> attributes;
     public static final String UNKNOWN = "Unknown";
 
     public Equipment(UUID id, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
         this(id, name, description, categoryId, manufacturer, supplier, attributes, EquipmentStatus.AVAILABLE);
     }
 
-    @JsonCreator
-    public Equipment(
-            @JsonProperty("id") UUID id,
-            @JsonProperty("name") String name,
-            @JsonProperty("description") String description,
-            @JsonProperty("category") String categoryId,
-            @JsonProperty("manufacturer") String manufacturer,
-            @JsonProperty("supplier") String supplier,
-            @JsonProperty("attributes") Map<String, Object> attributes,
-            @JsonProperty("status") EquipmentStatus status
-    ) {
+    public Equipment {
         Objects.requireNonNull(id, "ID cannot be null");
         Objects.requireNonNull(categoryId, "Category cannot be null");
         Objects.requireNonNull(name, "Name cannot be null");
         Objects.requireNonNull(description, "Description cannot be null");
 
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.categoryId = categoryId;
-        this.status = status != null ? status : EquipmentStatus.AVAILABLE;
+        status = status != null ? status : EquipmentStatus.AVAILABLE;
 
-        this.manufacturer = (manufacturer == null || manufacturer.isBlank())
+        manufacturer = (manufacturer == null || manufacturer.isBlank())
                 ? UNKNOWN : manufacturer;
 
-        this.supplier = (supplier == null || supplier.isBlank())
+        supplier = (supplier == null || supplier.isBlank())
                 ? UNKNOWN : supplier;
 
-        this.attributes = attributes != null
+        attributes = attributes != null
                 ? Map.copyOf(attributes)
                 : Map.of();
     }
@@ -79,6 +56,7 @@ public class Equipment {
         return name;
     }
 
+    @JsonIgnore
     public String getCategory() {
         return categoryId;
     }
@@ -87,10 +65,9 @@ public class Equipment {
         return status;
     }
 
-    public void setStatus(EquipmentStatus status) {
-        this.status = Objects.requireNonNull(
-                status, "Status cannot be null"
-        );
+    public Equipment withStatus(EquipmentStatus newStatus) {
+        Objects.requireNonNull(newStatus, "Status cannot be null");
+        return new Equipment(id, name, description, categoryId, manufacturer, supplier, attributes, newStatus);
     }
 
     @JsonIgnore

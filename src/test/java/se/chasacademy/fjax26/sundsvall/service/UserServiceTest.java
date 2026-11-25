@@ -1,6 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.model.ActivityType;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryUserRepository;
@@ -10,12 +11,49 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 public class UserServiceTest {
 
     UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
+
+    @Test
+    void leaderShouldNotBeAbleToCreateUser() {
+        // Arrange
+        ActivityService activityService = mock(ActivityService.class);
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), activityService);
+        User leader = new User(UUID.fromString("00000000-0000-0000-0000-000000000002"), "Leader", "leader@mail.com", UserRole.LEADER);
+
+        // Act & Assert
+        assertThrows(SecurityException.class,
+                () -> userService.createUser(leader, "Kalle", "kalle@mail.com", UserRole.MEMBER));
+
+        assertTrue(userService.getAll().isEmpty());
+        verify(activityService).logActivity(eq(leader.getId()), eq(ActivityType.UNAUTHORIZED_ACCESS), anyString());
+        verify(activityService, never()).logActivity(any(), eq(ActivityType.USER_CREATED), anyString());
+    }
+
+    @Test
+    void memberShouldNotBeAbleToCreateUser() {
+        // Arrange
+        ActivityService activityService = mock(ActivityService.class);
+        UserService userService = new UserService(new InMemoryUserRepository(), mock(EquipmentService.class), activityService);
+        User member = new User(UUID.fromString("00000000-0000-0000-0000-000000000003"), "Member", "member@mail.com", UserRole.MEMBER);
+
+        // Act & Assert
+        assertThrows(SecurityException.class,
+                () -> userService.createUser(member, "Kalle", "kalle@mail.com", UserRole.MEMBER));
+
+        assertTrue(userService.getAll().isEmpty());
+        verify(activityService).logActivity(eq(member.getId()), eq(ActivityType.UNAUTHORIZED_ACCESS), anyString());
+        verify(activityService, never()).logActivity(any(), eq(ActivityType.USER_CREATED), anyString());
+    }
 
     @Test
     void shouldGetUsersByName() {
