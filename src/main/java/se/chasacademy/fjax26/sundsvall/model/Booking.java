@@ -23,6 +23,10 @@ public record Booking(
         return new Booking(id, itemIds, customerId, bookingDate, dueDate, newStatus);
     }
 
+    public Booking withDueDate(LocalDateTime newDueDate) {
+        return new Booking(id, itemIds, customerId, bookingDate, newDueDate, status);
+    }
+
     public Booking {
         Objects.requireNonNull(id, "Booking id cannot be null");
         Objects.requireNonNull(itemIds, "Booking itemIds cannot be null");
