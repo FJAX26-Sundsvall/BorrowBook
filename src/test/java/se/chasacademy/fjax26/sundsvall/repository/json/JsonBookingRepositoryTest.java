@@ -1,4 +1,4 @@
-package se.chasacademy.fjax26.sundsvall.repository;
+package se.chasacademy.fjax26.sundsvall.repository.json;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
-import se.chasacademy.fjax26.sundsvall.repository.json.JsonBookingRepository;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
