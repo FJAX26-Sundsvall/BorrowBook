@@ -7,14 +7,12 @@ import se.chasacademy.fjax26.sundsvall.exceptions.*;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
-import java.awt.event.ItemEvent;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class BookingService {
 
@@ -40,60 +38,6 @@ public class BookingService {
         this.bookingEventPublisher = Objects.requireNonNull(bookingEventPublisher);
     }
 
-    private List<String> getItemNames(List<UUID> itemIds) {
-        return itemIds.stream()
-                .map(equipmentService::getEquipmentById)
-                .map(Equipment::getName)
-                .toList();
-    }
-
-    public List<Booking> checkOverdueBookings() {
-        Instant now = clock.instant();
-        LocalDateTime localNow = LocalDateTime.ofInstant(
-                now,
-                ZoneId.systemDefault()
-        );
-
-        List<Booking> overdueDate = repository.findAllActive().stream()
-                .filter(booking -> booking.dueDate().isBefore(localNow))
-                .filter(booking -> overdueDateBookings.add(booking.id()))
-                .toList();
-
-        for (Booking booking : overdueDate) {
-            bookingEventPublisher.notifyListeners(new BookingEvent(
-                    BookingEventType.OVERDUE,
-                    booking.id(),
-                    booking.itemIds(),
-                    booking.customerId(),
-                    getItemNames(booking.itemIds()),
-                    now
-            ));
-        }
-
-        return overdueDate;
-    }
-
-    private List<BookingRule> createBookingRules() {
-
-        return List.of(
-                new BookingRule(
-                        (equipment, _) -> equipment.isAvailable(),
-                        (equipment, _) ->
-                                new EquipmentUnavailableException(equipment.getId())
-                ),
-                new BookingRule(
-                        (_, user) ->
-                                repository.countActiveBookingsByCustomerId(user.getId())
-                                        < user.getRole().getMaxActiveBookings(),
-                        (_, user) ->
-                                new BookingLimitExceededException(
-                                        user.getId(),
-                                        user.getRole().getMaxActiveBookings()
-                                )
-                )
-        );
-    }
-
     public Booking createBooking(
             User performedBy,
             List<Equipment> equipments,
@@ -105,10 +49,7 @@ public class BookingService {
         Objects.requireNonNull(equipments, "Equipments cannot be null");
         Objects.requireNonNull(user, "User cannot be null");
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating booking");
-            throw new SecurityException("Unauthorized attempt at creating booking");
-        }
+        requireBookingPermission(performedBy, "Attempt at creating booking");
 
         equipments.forEach(item ->
                 bookingRules.forEach(rule -> rule.ruleCheck(equipmentService.getEquipmentById(item.getId()), user))
@@ -157,12 +98,7 @@ public class BookingService {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
-        boolean isOwner = booking.customerId().equals(performedBy.getId());
-        boolean isAuthorized = performedBy.getRole() == UserRole.LEADER || performedBy.getRole() == UserRole.ADMIN;
-        if (!isOwner && !isAuthorized) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at extending booking due date");
-            throw new SecurityException("Unauthorized attempt at extending booking due date");
-        }
+        requireOwnerOrBookingPermission(performedBy, booking, "Attempt at extending booking");
 
         if (!booking.status().isActive()) {
             throw new BookingConflictException("Cannot extend a booking that is not active");
@@ -209,10 +145,8 @@ public class BookingService {
     public Booking cancelBooking(User performedBy, UUID bookingId) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at canceling booking");
-            throw new SecurityException("Unauthorized attempt at canceling booking");
-        }
+        requireBookingPermission(performedBy, "Attempt at canceling booking");
+
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
@@ -227,6 +161,42 @@ public class BookingService {
         }
 
         return saveBookingWithNewStatus(performedBy, booking, BookingStatus.CANCELED);
+    }
+
+    public Booking returnBooking(User performedBy, UUID bookingId) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+
+        requireBookingPermission(performedBy, "Attempt at returning booking");
+
+        Booking booking = repository.findById(bookingId)
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
+
+        if (booking.status() == BookingStatus.RETURNED) {
+            throw new InvalidBookingStateException("Cant return a booking that is already returned, booking: " + bookingId);
+        }
+
+        if (booking.status() == BookingStatus.CANCELED) {
+            throw new InvalidBookingStateException("Cant return a booking that is canceled, booking: " + bookingId);
+        }
+
+        return saveBookingWithNewStatus(performedBy, booking, BookingStatus.RETURNED);
+    }
+
+    public void setBookingStatusBorrowed(User performedBy, Booking booking, User user) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+        Objects.requireNonNull(booking);
+        Objects.requireNonNull(user);
+
+        requireBookingPermission(performedBy, "Attempt at setting booking status to borrowed");
+
+        Booking currentBooking = repository.findById(booking.id())
+                .orElseThrow(() -> new BookingNotFoundException(booking.id()));
+
+        if (currentBooking.status() != BookingStatus.PENDING) {
+            throw new InvalidBookingStateException("Booking has wrong state before borrow, booking: " + booking.id());
+        }
+
+        repository.save(currentBooking.withStatus(BookingStatus.BORROWED));
     }
 
     private Booking saveBookingWithNewStatus(User performedBy, Booking booking, BookingStatus status) {
@@ -268,72 +238,37 @@ public class BookingService {
         return savedBooking;
     }
 
-    public Booking returnBooking(User performedBy, UUID bookingId) {
-        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+    public List<Booking> checkOverdueBookings() {
+        Instant now = clock.instant();
+        LocalDateTime localNow = LocalDateTime.ofInstant(
+                now,
+                ZoneId.systemDefault()
+        );
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at returning booking");
-            throw new SecurityException("Unauthorized attempt at returning booking");
+        List<Booking> overdueDate = repository.findAllActive().stream()
+                .filter(booking -> booking.dueDate().isBefore(localNow))
+                .filter(booking -> overdueDateBookings.add(booking.id()))
+                .toList();
+
+        for (Booking booking : overdueDate) {
+            bookingEventPublisher.notifyListeners(new BookingEvent(
+                    BookingEventType.OVERDUE,
+                    booking.id(),
+                    booking.itemIds(),
+                    booking.customerId(),
+                    getItemNames(booking.itemIds()),
+                    now
+            ));
         }
 
-        Booking booking = repository.findById(bookingId)
-                .orElseThrow(() -> new BookingNotFoundException(bookingId));
-
-        if (booking.status() == BookingStatus.RETURNED) {
-            throw new InvalidBookingStateException("Cant return a booking that is already returned, booking: " + bookingId);
-        }
-
-        if (booking.status() == BookingStatus.CANCELED) {
-            throw new InvalidBookingStateException("Cant return a booking that is canceled, booking: " + bookingId);
-        }
-
-        return saveBookingWithNewStatus(performedBy, booking, BookingStatus.RETURNED);
-    }
-
-    public void setBookingStatusBorrowed(User performedBy, Booking booking, User user) {
-        Objects.requireNonNull(performedBy, "Performed by cannot be null");
-        Objects.requireNonNull(booking);
-        Objects.requireNonNull(user);
-
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at changing booking status");
-            throw new SecurityException("Unauthorized attempt at changing booking status");
-        }
-
-        Booking currentBooking = repository.findById(booking.id())
-                .orElseThrow(() -> new BookingNotFoundException(booking.id()));
-
-        if (currentBooking.status() != BookingStatus.PENDING) {
-            throw new InvalidBookingStateException("Booking has wrong state before borrow, booking: " + booking.id());
-        }
-
-        repository.save(currentBooking.withStatus(BookingStatus.BORROWED));
+        return overdueDate;
     }
 
     public List<Booking> getAll() {
         return repository.findAll().stream().toList();
     }
-
-    public String getBookingDescription(UUID bookingId) {
-        return repository.findById(bookingId)
-                .map(booking -> String.format(
-                        "Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
-                        booking.id(),
-                        booking.bookingDate().truncatedTo(ChronoUnit.MINUTES),
-                        booking.dueDate().truncatedTo(ChronoUnit.MINUTES),
-                        booking.status()
-                ))
-                .orElseThrow(() -> new BookingNotFoundException(bookingId));
-    }
-
     public List<Booking> getAllActiveBookings() {
         return repository.findAllActive();
-    }
-
-    public List<Booking> getBookingHistory(UUID userId) {
-        return repository.findByCustomerId(userId).stream()
-                .sorted(Comparator.comparing(Booking::bookingDate).reversed())
-                .toList();
     }
 
     public List<Booking> getActiveBookings(UUID userId) {
@@ -357,4 +292,64 @@ public class BookingService {
         return repository.findActiveById(id).orElseThrow(() -> new BookingNotFoundException(id));
     }
 
+    public List<Booking> getBookingHistory(UUID userId) {
+        return repository.findByCustomerId(userId).stream()
+                .sorted(Comparator.comparing(Booking::bookingDate).reversed())
+                .toList();
+    }
+
+    public String getBookingDescription(UUID bookingId) {
+        return repository.findById(bookingId)
+                .map(booking -> String.format(
+                        "Booking{id=%s, bookingDate=%s, dueDate=%s, status=%s}",
+                        booking.id(),
+                        booking.bookingDate().truncatedTo(ChronoUnit.MINUTES),
+                        booking.dueDate().truncatedTo(ChronoUnit.MINUTES),
+                        booking.status()
+                ))
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
+    }
+
+    // PRIVATE HELPERS
+    private void requireBookingPermission(User performedBy, String actionDescription) {
+        if (!performedBy.getRole().hasPermission(Permission.MANAGE_BOOKINGS)) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, actionDescription);
+            throw new SecurityException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    private void requireOwnerOrBookingPermission(User performedBy, Booking booking, String actionDescription) {
+        if (booking.customerId().equals(performedBy.getId())) {
+            return;
+        }
+        requireBookingPermission(performedBy, actionDescription);
+    }
+
+    private List<String> getItemNames(List<UUID> itemIds) {
+        return itemIds.stream()
+                .map(equipmentService::getEquipmentById)
+                .map(Equipment::getName)
+                .toList();
+    }
+
+    private List<BookingRule> createBookingRules() {
+
+        return List.of(
+                new BookingRule(
+                        (equipment, _) -> equipment.isAvailable(),
+                        (equipment, _) ->
+                                new EquipmentUnavailableException(equipment.getId())
+                ),
+                new BookingRule(
+                        (_, user) ->
+                                repository.countActiveBookingsByCustomerId(user.getId())
+                                        < user.getRole().getMaxActiveBookings(),
+                        (_, user) ->
+                                new BookingLimitExceededException(
+                                        user.getId(),
+                                        user.getRole().getMaxActiveBookings()
+                                )
+                )
+        );
+    }
 }
