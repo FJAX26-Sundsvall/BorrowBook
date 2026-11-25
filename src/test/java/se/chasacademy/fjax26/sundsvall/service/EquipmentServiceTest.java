@@ -13,6 +13,7 @@ import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static se.chasacademy.fjax26.sundsvall.service.EquipmentPredicates.manufacturerContains;
 
 public class EquipmentServiceTest {
 
@@ -287,9 +288,9 @@ public class EquipmentServiceTest {
 
         // Assert
         assertEquals("Yamaha", yamaha.getManufacturer());
-        assertEquals("Unknown", yamaha.getSupplier());
-        assertEquals("Unknown", bmw.getManufacturer());
-        assertEquals("Unknown", bmw.getSupplier());
+        assertEquals(Equipment.UNKNOWN, yamaha.getSupplier());
+        assertEquals(Equipment.UNKNOWN, bmw.getManufacturer());
+        assertEquals(Equipment.UNKNOWN, bmw.getSupplier());
     }
 
     @Test
@@ -804,7 +805,7 @@ public class EquipmentServiceTest {
         assertEquals("Fender", result.get(1).getManufacturer());
         assertEquals("Nike", result.get(2).getManufacturer());
         assertEquals("Yamaha", result.get(3).getManufacturer());
-        assertEquals("Unknown", result.get(4).getManufacturer());
+        assertEquals(Equipment.UNKNOWN, result.get(4).getManufacturer());
     }
 
     @Test
@@ -828,8 +829,7 @@ public class EquipmentServiceTest {
                 new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        Predicate<Equipment> filter =
-                equipment -> equipment.getManufacturer().equals("Adidas");
+        Predicate<Equipment> filter = EquipmentPredicates.manufacturerContains("Adidas");
 
         List<Equipment> result = service.searchEquipment(filter);
 
@@ -858,11 +858,9 @@ public class EquipmentServiceTest {
                 new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        Predicate<Equipment> isAdidas =
-                equipment -> equipment.getManufacturer().equals("Adidas");
+        Predicate<Equipment> isAdidas = EquipmentPredicates.manufacturerContains("Adidas");
 
-        Predicate<Equipment> isSport =
-                equipment -> equipment.getCategory().equals("SPORT");
+        Predicate<Equipment> isSport = EquipmentPredicates.categoryContains("SPORT");
 
         List<Equipment> result =
                 service.searchEquipment(isAdidas.and(isSport));
@@ -897,11 +895,9 @@ public class EquipmentServiceTest {
                 new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        Predicate<Equipment> isAdidas =
-                equipment -> equipment.getManufacturer().equals("Adidas");
+        Predicate<Equipment> isAdidas = EquipmentPredicates.manufacturerContains("Adidas");
 
-        Predicate<Equipment> isMusic =
-                equipment -> equipment.getCategory().equals("MUSIC");
+        Predicate<Equipment> isMusic = EquipmentPredicates.categoryContains("MUSIC");
 
         List<Equipment> result =
                 service.searchEquipment(isAdidas.or(isMusic));

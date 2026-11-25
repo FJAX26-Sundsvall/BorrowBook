@@ -4,6 +4,7 @@ import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.CategoryRepository;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -19,15 +20,21 @@ public class CategoryService {
     public Category createCategory(User performedBy, String id, String displayName, UUID createdBy, List<AttributeDefinition> attributes) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating category");
-            throw new SecurityException("Unauthorized attempt at creating category");
-        }
+        requireCategoryPermission(performedBy, "Attempt at creating category");
 
         Category category = new Category(id, displayName, createdBy, attributes);
         categoryRepository.save(category);
         activityService.logActivity(performedBy.getId(),ActivityType.CATEGORY_CREATED, "Category successfully created");
         return category;
+    }
+
+    public void removeCategory(User performedBy, String id) {
+        Objects.requireNonNull(performedBy, "Performed by cannot be null");
+
+        requireCategoryPermission(performedBy, "Attempt at removing category");
+
+        categoryRepository.deleteById(id);
+        activityService.logActivity(performedBy.getId(), ActivityType.CATEGORY_REMOVED, "Category successfully removed");
     }
 
     public List<Category> getAll() {
@@ -41,19 +48,6 @@ public class CategoryService {
         }
 
         return categoryRepository.findById(id).get();
-    }
-
-    public void removeCategory(User performedBy, String id) {
-        Objects.requireNonNull(performedBy, "Performed by cannot be null");
-
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at removing category");
-            throw new SecurityException("Unauthorized attempt at removing category");
-        }
-
-
-        categoryRepository.deleteById(id);
-        activityService.logActivity(performedBy.getId(), ActivityType.CATEGORY_REMOVED, "Category successfully removed");
     }
 
     public List<Category> getCategoryByDisplayName(String displayName) {
@@ -78,5 +72,13 @@ public class CategoryService {
                 .flatMap(category -> category.allowedAttributes().stream())
                 .distinct()
                 .toList();
+    }
+
+    // PRIVATE HELPERS
+    private void requireCategoryPermission(User performedBy, String actionDescription) {
+        if (!performedBy.getRole().hasPermission(Permission.MANAGE_CATEGORIES)) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, actionDescription);
+            throw new SecurityException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
+        }
     }
 }

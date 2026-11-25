@@ -9,6 +9,8 @@ import java.util.UUID;
 public record Equipment(UUID id, String name, String description, String categoryId, String manufacturer,
                          String supplier, Map<String, Object> attributes, EquipmentStatus status) {
 
+    public static final String UNKNOWN = "Unknown";
+
     public Equipment(UUID id, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
         this(id, name, description, categoryId, manufacturer, supplier, attributes, EquipmentStatus.AVAILABLE);
     }
@@ -22,10 +24,10 @@ public record Equipment(UUID id, String name, String description, String categor
         status = status != null ? status : EquipmentStatus.AVAILABLE;
 
         manufacturer = (manufacturer == null || manufacturer.isBlank())
-                ? "Unknown" : manufacturer;
+                ? UNKNOWN : manufacturer;
 
         supplier = (supplier == null || supplier.isBlank())
-                ? "Unknown" : supplier;
+                ? UNKNOWN : supplier;
 
         attributes = attributes != null
                 ? Map.copyOf(attributes)

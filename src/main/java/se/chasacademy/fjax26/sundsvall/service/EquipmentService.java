@@ -41,10 +41,7 @@ public class EquipmentService {
     public Equipment createEquipment(User performedBy, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating equipment");
-            throw new SecurityException("Unauthorized attempt at creating equipment");
-        }
+        requireEquipmentPermission(performedBy, "Attempt at creating equipment");
 
         Category category = categoryService.getCategoryById(categoryId);
         Map<String, Object> inputAttributes = attributes != null ? attributes : Map.of();
@@ -83,14 +80,7 @@ public class EquipmentService {
         if (manufacturer == null || manufacturer.isBlank()) {
             throw new IllegalArgumentException("Manufacturer cannot be null or blank");
         }
-
-        List<Equipment> equipment = getAll();
-
-        return equipment.stream()
-                .filter(e -> e.getManufacturer() != null
-                        && e.getManufacturer().toLowerCase(Locale.ROOT)
-                        .contains(manufacturer.toLowerCase(Locale.ROOT)))
-                .toList();
+        return searchEquipment(EquipmentPredicates.manufacturerContains(manufacturer));
     }
 
     public Equipment getEquipmentById(UUID id) {
@@ -104,10 +94,7 @@ public class EquipmentService {
             throw new IllegalArgumentException("Name cannot be null or blank");
         }
 
-        return getAll().stream()
-                .filter(e -> e.getName().toLowerCase(Locale.ROOT)
-                        .contains(name.toLowerCase(Locale.ROOT)))
-                .toList();
+        return searchEquipment(EquipmentPredicates.nameContains(name));
     }
 
     /// Permanently removes a piece of equipment.
@@ -119,10 +106,7 @@ public class EquipmentService {
     public void removeEquipment(User performedBy, UUID id) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at removing equipment");
-            throw new SecurityException("Unauthorized attempt at removing equipment");
-        }
+        requireEquipmentPermission(performedBy, "Attempt at removing equipment");
 
         repository.deleteById(id);
         activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_REMOVED, "Equipment successfully removed");
@@ -161,10 +145,7 @@ public class EquipmentService {
     private Equipment updateStatus(User performedBy, UUID id, EquipmentStatus newStatus) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at changing status on equipment");
-            throw new SecurityException("Unauthorized attempt at changing status on equipment");
-        }
+        requireEquipmentPermission(performedBy, "Attempt at changing status on equipment");
 
         Objects.requireNonNull(newStatus, "New status cannot be null");
 
@@ -190,10 +171,7 @@ public class EquipmentService {
         if (categoryString == null || categoryString.isBlank()) {
             throw new IllegalArgumentException("Category string cannot be null or blank");
         }
-        return getAll().stream()
-                .filter(equipment -> equipment.getCategory().toLowerCase(Locale.ROOT)
-                        .contains(categoryString.toLowerCase(Locale.ROOT)))
-                .toList();
+        return searchEquipment(EquipmentPredicates.categoryContains(categoryString));
     }
 
     public List<Equipment> searchEquipment(Predicate<Equipment> filter) {
@@ -204,20 +182,9 @@ public class EquipmentService {
                 .toList();
     }
 
-    public List<Equipment> searchEquipmentWithSeveralFilters(String nameString, String categoryString) {
-        Predicate<Equipment> nameFilter =
-                equipment -> nameString == null
-                        || nameString.isBlank()
-                        || equipment.getName().toLowerCase(Locale.ROOT)
-                        .contains(nameString.toLowerCase(Locale.ROOT));
-
-        Predicate<Equipment> categoryFilter =
-                equipment -> categoryString == null
-                        || categoryString.isBlank()
-                        || equipment.getCategory().toLowerCase(Locale.ROOT)
-                        .contains(categoryString.toLowerCase(Locale.ROOT));
-
-        return searchEquipment(nameFilter.and(categoryFilter));
+    public List<Equipment> searchEquipmentWithSeveralFilters(String name, String category) {
+        return searchEquipment(EquipmentPredicates.nameFilter(name)
+                .and(EquipmentPredicates.categoryFilter(category)));
     }
 
     private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
@@ -227,21 +194,27 @@ public class EquipmentService {
     }
 
     public List<Equipment> getEquipmentSortedByName() {
-        return getSortedEquipment(Comparator.comparing(Equipment::getName));
+        return getSortedEquipment(EquipmentComparators.BY_NAME);
     }
 
     public List<Equipment> getEquipmentSortedByCategory() {
-        return getSortedEquipment(Comparator.comparing(Equipment::getCategory));
+        return getSortedEquipment(EquipmentComparators.BY_CATEGORY);
     }
 
     public List<Equipment> getEquipmentSortedByCategoryAndName() {
-        return getSortedEquipment(Comparator.comparing(Equipment::getCategory).thenComparing(Equipment::getName));
+        return getSortedEquipment(EquipmentComparators.BY_CATEGORY_THEN_NAME);
 
     }
 
     public List<Equipment> getEquipmentSortedByManufacturer() {
-        return getSortedEquipment(Comparator.comparing(
-                (Equipment e) -> e.getManufacturer().equals("Unknown")
-        ).thenComparing(Equipment::getManufacturer));
+        return getSortedEquipment(EquipmentComparators.BY_MANUFACTURER_UNKNOWN_LAST);
+    }
+
+    // PRIVATE HELPERS
+    private void requireEquipmentPermission(User performedBy, String actionDescription) {
+        if (!performedBy.getRole().hasPermission(Permission.MANAGE_EQUIPMENT)) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, actionDescription);
+            throw new SecurityException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
+        }
     }
 }

@@ -1,9 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.model.ActivityType;
-import se.chasacademy.fjax26.sundsvall.model.Equipment;
-import se.chasacademy.fjax26.sundsvall.model.User;
-import se.chasacademy.fjax26.sundsvall.model.UserRole;
+import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
 import java.util.*;
@@ -32,10 +29,7 @@ public class UserService {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
         UUID performedByID = performedBy.getId();
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedByID, ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating new user");
-            throw new SecurityException("Unauthorized attempt at creating user");
-        }
+        requireUserPermission(performedBy, "Attempt at creating new user");
 
         User createdUser = new User(repository.generateRandomId(), name, contactInfo, role);
         repository.save(createdUser);
@@ -115,5 +109,14 @@ public class UserService {
 
     public Optional<User> findUserByEmail(String email) {
         return repository.findUserByEmail(email);
+    }
+
+
+    // PRIVATE HELPERS
+    private void requireUserPermission(User performedBy, String actionDescription) {
+        if (!performedBy.getRole().hasPermission(Permission.MANAGE_USERS)) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, actionDescription);
+            throw new SecurityException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
+        }
     }
 }
