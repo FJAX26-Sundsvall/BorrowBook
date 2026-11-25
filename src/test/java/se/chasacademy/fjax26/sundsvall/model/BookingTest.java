@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -90,4 +91,65 @@ public class BookingTest {
                 exception.getMessage()
         );
     }
+
+    @Test
+    void bookingShouldNotBeAffectedByChangesToOriginalItemIdsList() {
+        //Arrange
+        List<UUID> itemIds = new ArrayList<>(List.of(itemId1, itemId2));
+        Booking booking = new Booking(
+                bookingId,
+                itemIds,
+                customerId,
+                bookingDate,
+                dueDate
+        );
+        //Act
+        itemIds.clear();
+        //Assert
+        assertEquals(List.of(itemId1, itemId2), booking.itemIds());
+    }
+
+    @Test
+    void bookingItemIdsShouldBeUnmodifiable() {
+        // Arrange
+        List<UUID> itemIds = new ArrayList<>(List.of(itemId1, itemId2));
+        Booking booking = new Booking(
+                bookingId,
+                itemIds,
+                customerId,
+                bookingDate,
+                dueDate
+        );
+        // Act
+        // Assert
+        assertThrows(UnsupportedOperationException.class,
+                () -> booking.itemIds().clear());
+    }
+
+    @Test
+    void withStatusShouldNotModifyOriginalBooking() {
+        // Arrange
+        List<UUID> itemIds = List.of(itemId1, itemId2);
+        Booking booking = new Booking(
+                bookingId,
+                itemIds,
+                customerId,
+                bookingDate,
+                dueDate
+        );
+        // Act
+        Booking result = booking.withStatus(BookingStatus.RETURNED);
+        // Assert
+        assertEquals(BookingStatus.PENDING, booking.status());
+        assertEquals(BookingStatus.RETURNED, result.status());
+        assertNotSame(booking, result);
+        assertEquals(booking.id(), result.id());
+        assertEquals(booking.itemIds(), result.itemIds());
+        assertEquals(booking.customerId(), result.customerId());
+        assertEquals(booking.bookingDate(), result.bookingDate());
+        assertEquals(booking.dueDate(), result.dueDate());
+
+    }
+
+
 }
