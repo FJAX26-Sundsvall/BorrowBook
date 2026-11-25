@@ -287,9 +287,9 @@ public class EquipmentServiceTest {
 
         // Assert
         assertEquals("Yamaha", yamaha.getManufacturer());
-        assertEquals("Unknown", yamaha.getSupplier());
-        assertEquals("Unknown", bmw.getManufacturer());
-        assertEquals("Unknown", bmw.getSupplier());
+        assertEquals(Equipment.UNKNOWN, yamaha.getSupplier());
+        assertEquals(Equipment.UNKNOWN, bmw.getManufacturer());
+        assertEquals(Equipment.UNKNOWN, bmw.getSupplier());
     }
 
     @Test
@@ -803,7 +803,7 @@ public class EquipmentServiceTest {
         assertEquals("Fender", result.get(1).getManufacturer());
         assertEquals("Nike", result.get(2).getManufacturer());
         assertEquals("Yamaha", result.get(3).getManufacturer());
-        assertEquals("Unknown", result.get(4).getManufacturer());
+        assertEquals(Equipment.UNKNOWN, result.get(4).getManufacturer());
     }
 
     @Test

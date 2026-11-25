@@ -6,8 +6,7 @@ import java.util.Comparator;
 
 public final class EquipmentComparators {
 
-    private EquipmentComparators() {
-    }
+    private EquipmentComparators() {}
 
     public static final Comparator<Equipment> BY_NAME =
             Comparator.comparing(Equipment::getName);
@@ -19,5 +18,5 @@ public final class EquipmentComparators {
             BY_CATEGORY.thenComparing(BY_NAME);
 
     public static final Comparator<Equipment> BY_MANUFACTURER_UNKNOWN_LAST =
-            Comparator.comparing((Equipment e) -> "Unknown".equals(e.getManufacturer())).thenComparing(Equipment::getManufacturer);
+            Comparator.comparing((Equipment e) -> Equipment.UNKNOWN.equals(e.getManufacturer())).thenComparing(Equipment::getManufacturer);
 }

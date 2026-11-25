@@ -18,6 +18,7 @@ public class Equipment {
     private final String supplier;
 
     private final Map<String, Object> attributes;
+    public static final String UNKNOWN = "Unknown";
 
     public Equipment(UUID id, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
         this(id, name, description, categoryId, manufacturer, supplier, attributes, EquipmentStatus.AVAILABLE);
@@ -46,10 +47,10 @@ public class Equipment {
         this.status = status != null ? status : EquipmentStatus.AVAILABLE;
 
         this.manufacturer = (manufacturer == null || manufacturer.isBlank())
-                ? "Unknown" : manufacturer;
+                ? UNKNOWN : manufacturer;
 
         this.supplier = (supplier == null || supplier.isBlank())
-                ? "Unknown" : supplier;
+                ? UNKNOWN : supplier;
 
         this.attributes = attributes != null
                 ? Map.copyOf(attributes)
