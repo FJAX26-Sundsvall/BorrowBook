@@ -104,10 +104,7 @@ public class EquipmentService {
             throw new IllegalArgumentException("Name cannot be null or blank");
         }
 
-        return getAll().stream()
-                .filter(e -> e.getName().toLowerCase(Locale.ROOT)
-                        .contains(name.toLowerCase(Locale.ROOT)))
-                .toList();
+        return searchEquipment(EquipmentPredicates.nameContains(name));
     }
 
     /// Permanently removes a piece of equipment.
@@ -188,10 +185,7 @@ public class EquipmentService {
         if (categoryString == null || categoryString.isBlank()) {
             throw new IllegalArgumentException("Category string cannot be null or blank");
         }
-        return getAll().stream()
-                .filter(equipment -> equipment.getCategory().toLowerCase(Locale.ROOT)
-                        .contains(categoryString.toLowerCase(Locale.ROOT)))
-                .toList();
+        return searchEquipment(EquipmentPredicates.categoryContains(categoryString));
     }
 
     public List<Equipment> searchEquipment(Predicate<Equipment> filter) {
