@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-public record Equipment (UUID id, String name, String description, String categoryId, String manufacturer,
+public record Equipment(UUID id, String name, String description, String categoryId, String manufacturer,
                          String supplier, Map<String, Object> attributes, EquipmentStatus status) {
 
     public Equipment(UUID id, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
@@ -65,7 +65,6 @@ public record Equipment (UUID id, String name, String description, String catego
 
     public Equipment withStatus(EquipmentStatus newStatus) {
         return new Equipment(id, name, description, categoryId, manufacturer, supplier, attributes, newStatus);
-
     }
 
     @JsonIgnore
