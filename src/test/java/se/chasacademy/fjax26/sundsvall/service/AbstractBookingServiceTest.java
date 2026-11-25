@@ -152,14 +152,14 @@ abstract class AbstractBookingServiceTest {
         void shouldThrowWhenEquipmentIsAlreadyBookedAndNotPublishEvent() {
             // Arrange
             Equipment equipment = createEquipment();
-            equipmentService.markAsBooked(adminUser, equipment.getId());
+            Equipment updatedEquipment = equipmentService.markAsBooked(adminUser, equipment.getId());
             User customer = createUser(UserRole.MEMBER);
             List<BookingEvent> events = new ArrayList<>();
             bookingEventPublisher.addListener(events::add);
 
             // Act & Assert
             assertThrows(EquipmentUnavailableException.class, () ->
-                    bookingService.createBooking(adminUser, List.of(equipment), customer, defaultStart(), defaultEnd())
+                    bookingService.createBooking(adminUser, List.of(updatedEquipment), customer, defaultStart(), defaultEnd())
             );
             assertTrue(bookingService.getAll().isEmpty());
             assertTrue(events.isEmpty());
@@ -172,8 +172,8 @@ abstract class AbstractBookingServiceTest {
             for (int i = 0; i < 3; i++) {
                 createStandardBooking(member);
             }
-            Equipment unavailable = createEquipment();
-            equipmentService.markAsBooked(adminUser, unavailable.getId());
+            Equipment equipment = createEquipment();
+            Equipment unavailable = equipmentService.markAsBooked(adminUser, equipment.getId());
 
             // Act & Assert
             assertThrows(EquipmentUnavailableException.class, () ->

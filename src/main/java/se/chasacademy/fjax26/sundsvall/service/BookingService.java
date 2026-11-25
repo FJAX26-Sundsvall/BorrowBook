@@ -111,7 +111,7 @@ public class BookingService {
         }
 
         equipments.forEach(item ->
-                bookingRules.forEach(rule -> rule.ruleCheck(item, user))
+                bookingRules.forEach(rule -> rule.ruleCheck(equipmentService.getEquipmentById(item.getId()), user))
         );
 
         List<UUID> itemIds = equipments.stream()
@@ -233,7 +233,7 @@ public class BookingService {
         Booking updatedBooking = booking.withStatus(status);
         Booking savedBooking = repository.save(updatedBooking);
 
-        savedBooking.itemIds().forEach(e -> equipmentService.markAsAvailable(performedBy, e));;
+        savedBooking.itemIds().forEach(e -> equipmentService.markAsAvailable(performedBy, e));
 
         BookingEventType eventType;
         ActivityType activityType;

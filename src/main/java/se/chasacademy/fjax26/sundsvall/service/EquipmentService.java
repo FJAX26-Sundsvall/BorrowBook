@@ -129,23 +129,23 @@ public class EquipmentService {
     }
 
     /// Marks the specified equipment as under maintenance (e.g. for inspection, repair, or cleaning).
-    public void markUnderMaintenance(User performedBy, UUID id) {
-        updateStatus(performedBy, id, EquipmentStatus.MAINTENANCE);
+    public Equipment markUnderMaintenance(User performedBy, UUID id) {
+        return updateStatus(performedBy, id, EquipmentStatus.MAINTENANCE);
     }
 
     /// Restores the specified equipment to available status, allowing it to be booked again.
-    public void markAsAvailable(User performedBy, UUID id) {
-        updateStatus(performedBy, id, EquipmentStatus.AVAILABLE);
+    public Equipment markAsAvailable(User performedBy, UUID id) {
+        return updateStatus(performedBy, id, EquipmentStatus.AVAILABLE);
     }
 
     /// Marks the specified equipment as booked.
-    public void markAsBooked(User performedBy, UUID id) {
-        updateStatus(performedBy, id, EquipmentStatus.BOOKED);
+    public Equipment markAsBooked(User performedBy, UUID id) {
+        return updateStatus(performedBy, id, EquipmentStatus.BOOKED);
     }
 
     /// Permanently retires the specified equipment from service.
-    public void retireEquipment(User performedBy, UUID id) {
-        updateStatus(performedBy, id, EquipmentStatus.RETIRED);
+    public Equipment retireEquipment(User performedBy, UUID id) {
+        return updateStatus(performedBy, id, EquipmentStatus.RETIRED);
     }
 
     /// Internal helper method handling status updates and state transition validations.
@@ -158,7 +158,7 @@ public class EquipmentService {
     /// @param newStatus The target status to apply.
     /// @throws IllegalArgumentException if id is invalid or newStatus is null.
     /// @throws IllegalStateException    if attempting an invalid state transition.
-    private void updateStatus(User performedBy, UUID id, EquipmentStatus newStatus) {
+    private Equipment updateStatus(User performedBy, UUID id, EquipmentStatus newStatus) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
         if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
@@ -179,9 +179,11 @@ public class EquipmentService {
             throw new IllegalStateException("Cannot only book equipment with available status");
         }
 
-        equipment.setStatus(newStatus);
-        repository.save(equipment);
+        Equipment updatedEquipment = equipment.setStatus(newStatus);
+        repository.save(updatedEquipment);
         activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_STATUS_CHANGED, "Equipment status changed to " + newStatus.name());
+
+        return updatedEquipment;
     }
 
     public List<Equipment> getEquipmentByCategory(String categoryString) {

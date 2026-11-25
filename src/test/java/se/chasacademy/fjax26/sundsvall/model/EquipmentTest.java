@@ -41,7 +41,8 @@ class EquipmentTest {
                 null,
                 null
         );
-        equipment.setStatus(EquipmentStatus.BOOKED);
+
+        equipment = equipment.setStatus(EquipmentStatus.BOOKED);
 
         // Act
         String result = equipment.toString();
