@@ -56,10 +56,10 @@ class ActivityLoggingTest {
 
     @Test
     void categoryService_shouldLogCreateAndRemoveForAuthorizedUsers() {
-        categoryService.createCategory(leader, "CAT-1", "Skis", leader.getId(), List.of());
+        categoryService.createCategory(admin, "CAT-1", "Skis", admin.getId(), List.of());
         Activity createdLog = lastActivity();
         assertEquals(ActivityType.CATEGORY_CREATED, createdLog.type());
-        assertEquals(leader.getId(), createdLog.userId());
+        assertEquals(admin.getId(), createdLog.userId());
 
         categoryService.removeCategory(admin, "CAT-1");
         Activity removedLog = lastActivity();
@@ -80,6 +80,27 @@ class ActivityLoggingTest {
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
         assertEquals(member.getId(), lastActivity().userId());
+    }
+
+    @Test
+    void categoryService_shouldLogUnauthorizedAccessWhenUnauthorizedUserModifiesCategories() {
+        assertThrows(SecurityException.class, () ->
+                categoryService.createCategory(member, "CAT-1", "Skis", member.getId(), List.of())
+        );
+        assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
+        assertEquals(member.getId(), lastActivity().userId());
+
+        assertThrows(SecurityException.class, () ->
+                categoryService.createCategory(leader, "CAT-1", "Skis", leader.getId(), List.of())
+        );
+        assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
+        assertEquals(leader.getId(), lastActivity().userId());
+
+        assertThrows(SecurityException.class, () ->
+                categoryService.removeCategory(leader, "CAT-1")
+        );
+        assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
+        assertEquals(leader.getId(), lastActivity().userId());
     }
 
     // --- EquipmentService ---
@@ -138,8 +159,14 @@ class ActivityLoggingTest {
 
     @Test
     void userService_shouldLogCreateUserForAuthorizedAndUnauthorizedUsers() {
-        userService.createUser(leader, "New Member", "new@example.com", UserRole.MEMBER);
+        userService.createUser(admin, "New Member", "new@example.com", UserRole.MEMBER);
         assertEquals(ActivityType.USER_CREATED, lastActivity().type());
+        assertEquals(admin.getId(), lastActivity().userId());
+
+        assertThrows(SecurityException.class, () ->
+                userService.createUser(leader, "Another Member", "another@example.com", UserRole.MEMBER)
+        );
+        assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
         assertEquals(leader.getId(), lastActivity().userId());
 
         assertThrows(SecurityException.class, () ->
