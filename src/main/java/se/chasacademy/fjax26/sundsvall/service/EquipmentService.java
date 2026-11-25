@@ -179,7 +179,7 @@ public class EquipmentService {
             throw new IllegalStateException("Cannot only book equipment with available status");
         }
 
-        Equipment updatedEquipment = equipment.setStatus(newStatus);
+        Equipment updatedEquipment = equipment.withStatus(newStatus);
         repository.save(updatedEquipment);
         activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_STATUS_CHANGED, "Equipment status changed to " + newStatus.name());
 

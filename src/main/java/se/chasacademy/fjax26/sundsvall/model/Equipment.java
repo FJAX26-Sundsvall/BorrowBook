@@ -11,27 +11,21 @@ public record Equipment (UUID id, String name, String description, String catego
         this(id, name, description, categoryId, manufacturer, supplier, attributes, EquipmentStatus.AVAILABLE);
     }
 
-    public Equipment(UUID id, String name, String description, String categoryId, String manufacturer,
-                     String supplier, Map<String, Object> attributes, EquipmentStatus status)
-    {
+    public Equipment {
         Objects.requireNonNull(id, "ID cannot be null");
         Objects.requireNonNull(categoryId, "Category cannot be null");
         Objects.requireNonNull(name, "Name cannot be null");
         Objects.requireNonNull(description, "Description cannot be null");
 
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.categoryId = categoryId;
-        this.status = status != null ? status : EquipmentStatus.AVAILABLE;
+        status = status != null ? status : EquipmentStatus.AVAILABLE;
 
-        this.manufacturer = (manufacturer == null || manufacturer.isBlank())
+        manufacturer = (manufacturer == null || manufacturer.isBlank())
                 ? "Unknown" : manufacturer;
 
-        this.supplier = (supplier == null || supplier.isBlank())
+        supplier = (supplier == null || supplier.isBlank())
                 ? "Unknown" : supplier;
 
-        this.attributes = attributes != null
+        attributes = attributes != null
                 ? Map.copyOf(attributes)
                 : Map.of();
     }
@@ -66,7 +60,7 @@ public record Equipment (UUID id, String name, String description, String catego
         return status;
     }
 
-    public Equipment setStatus(EquipmentStatus newStatus) {
+    public Equipment withStatus(EquipmentStatus newStatus) {
         return new Equipment(id, name, description, categoryId, manufacturer, supplier, attributes, newStatus);
 
     }

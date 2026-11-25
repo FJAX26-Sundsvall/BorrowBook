@@ -42,7 +42,7 @@ class EquipmentTest {
                 null
         );
 
-        equipment = equipment.setStatus(EquipmentStatus.BOOKED);
+        equipment = equipment.withStatus(EquipmentStatus.BOOKED);
 
         // Act
         String result = equipment.toString();
@@ -63,8 +63,8 @@ class EquipmentTest {
                 null,
                 null
         );
-        equipment.setStatus(EquipmentStatus.BOOKED);
-        equipment.setStatus(EquipmentStatus.AVAILABLE);
+        equipment.withStatus(EquipmentStatus.BOOKED);
+        equipment.withStatus(EquipmentStatus.AVAILABLE);
 
         // Act
         String result = equipment.toString();
