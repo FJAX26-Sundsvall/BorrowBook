@@ -80,14 +80,7 @@ public class EquipmentService {
         if (manufacturer == null || manufacturer.isBlank()) {
             throw new IllegalArgumentException("Manufacturer cannot be null or blank");
         }
-
-        List<Equipment> equipment = getAll();
-
-        return equipment.stream()
-                .filter(e -> e.getManufacturer() != null
-                        && e.getManufacturer().toLowerCase(Locale.ROOT)
-                        .contains(manufacturer.toLowerCase(Locale.ROOT)))
-                .toList();
+        return searchEquipment(EquipmentPredicates.manufacturerContains(manufacturer));
     }
 
     public Equipment getEquipmentById(UUID id) {
@@ -101,10 +94,7 @@ public class EquipmentService {
             throw new IllegalArgumentException("Name cannot be null or blank");
         }
 
-        return getAll().stream()
-                .filter(e -> e.getName().toLowerCase(Locale.ROOT)
-                        .contains(name.toLowerCase(Locale.ROOT)))
-                .toList();
+        return searchEquipment(EquipmentPredicates.nameContains(name));
     }
 
     /// Permanently removes a piece of equipment.
@@ -179,10 +169,7 @@ public class EquipmentService {
         if (categoryString == null || categoryString.isBlank()) {
             throw new IllegalArgumentException("Category string cannot be null or blank");
         }
-        return getAll().stream()
-                .filter(equipment -> equipment.getCategory().toLowerCase(Locale.ROOT)
-                        .contains(categoryString.toLowerCase(Locale.ROOT)))
-                .toList();
+        return searchEquipment(EquipmentPredicates.categoryContains(categoryString));
     }
 
     public List<Equipment> searchEquipment(Predicate<Equipment> filter) {
@@ -193,20 +180,9 @@ public class EquipmentService {
                 .toList();
     }
 
-    public List<Equipment> searchEquipmentWithSeveralFilters(String nameString, String categoryString) {
-        Predicate<Equipment> nameFilter =
-                equipment -> nameString == null
-                        || nameString.isBlank()
-                        || equipment.getName().toLowerCase(Locale.ROOT)
-                        .contains(nameString.toLowerCase(Locale.ROOT));
-
-        Predicate<Equipment> categoryFilter =
-                equipment -> categoryString == null
-                        || categoryString.isBlank()
-                        || equipment.getCategory().toLowerCase(Locale.ROOT)
-                        .contains(categoryString.toLowerCase(Locale.ROOT));
-
-        return searchEquipment(nameFilter.and(categoryFilter));
+    public List<Equipment> searchEquipmentWithSeveralFilters(String name, String category) {
+        return searchEquipment(EquipmentPredicates.nameFilter(name)
+                .and(EquipmentPredicates.categoryFilter(category)));
     }
 
     private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
@@ -216,22 +192,20 @@ public class EquipmentService {
     }
 
     public List<Equipment> getEquipmentSortedByName() {
-        return getSortedEquipment(Comparator.comparing(Equipment::getName));
+        return getSortedEquipment(EquipmentComparators.BY_NAME);
     }
 
     public List<Equipment> getEquipmentSortedByCategory() {
-        return getSortedEquipment(Comparator.comparing(Equipment::getCategory));
+        return getSortedEquipment(EquipmentComparators.BY_CATEGORY);
     }
 
     public List<Equipment> getEquipmentSortedByCategoryAndName() {
-        return getSortedEquipment(Comparator.comparing(Equipment::getCategory).thenComparing(Equipment::getName));
+        return getSortedEquipment(EquipmentComparators.BY_CATEGORY_THEN_NAME);
 
     }
 
     public List<Equipment> getEquipmentSortedByManufacturer() {
-        return getSortedEquipment(Comparator.comparing(
-                (Equipment e) -> e.getManufacturer().equals("Unknown")
-        ).thenComparing(Equipment::getManufacturer));
+        return getSortedEquipment(EquipmentComparators.BY_MANUFACTURER_UNKNOWN_LAST);
     }
 
     // PRIVATE HELPERS
