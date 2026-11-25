@@ -1,5 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -52,6 +54,7 @@ public record Equipment (UUID id, String name, String description, String catego
         return name;
     }
 
+    @JsonIgnore
     public String getCategory() {
         return categoryId;
     }
@@ -65,6 +68,7 @@ public record Equipment (UUID id, String name, String description, String catego
 
     }
 
+    @JsonIgnore
     public boolean isAvailable() {
         return status == EquipmentStatus.AVAILABLE;
     }
