@@ -87,15 +87,12 @@ class ActivityServiceTest {
     }
 
     @Test
-    void getFormattedActivities_shouldLogUnauthorizedAccessAndThrowWhenUserIsNotAdmin() {
+    void getFormattedActivities_shouldLogUnauthorizedAccessAndThrowWhenUserIsNotAdminOrLeader() {
         assertThrows(SecurityException.class, () -> activityService.getFormattedActivities(member));
-        assertThrows(SecurityException.class, () -> activityService.getFormattedActivities(leader));
 
         List<Activity> logged = repository.findAll();
-        assertEquals(2, logged.size());
+        assertEquals(1, logged.size());
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, logged.get(0).type());
         assertEquals(member.getId(), logged.get(0).userId());
-        assertEquals(ActivityType.UNAUTHORIZED_ACCESS, logged.get(1).type());
-        assertEquals(leader.getId(), logged.get(1).userId());
     }
 }

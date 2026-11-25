@@ -41,10 +41,7 @@ public class EquipmentService {
     public Equipment createEquipment(User performedBy, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at creating equipment");
-            throw new SecurityException("Unauthorized attempt at creating equipment");
-        }
+        requireEquipmentPermission(performedBy, "Attempt at creating equipment");
 
         Category category = categoryService.getCategoryById(categoryId);
         Map<String, Object> inputAttributes = attributes != null ? attributes : Map.of();
@@ -119,10 +116,7 @@ public class EquipmentService {
     public void removeEquipment(User performedBy, UUID id) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at removing equipment");
-            throw new SecurityException("Unauthorized attempt at removing equipment");
-        }
+        requireEquipmentPermission(performedBy, "Attempt at removing equipment");
 
         repository.deleteById(id);
         activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_REMOVED, "Equipment successfully removed");
@@ -161,10 +155,7 @@ public class EquipmentService {
     private void updateStatus(User performedBy, UUID id, EquipmentStatus newStatus) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
-        if (performedBy.getRole() != UserRole.LEADER && performedBy.getRole() != UserRole.ADMIN) {
-            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt at changing status on equipment");
-            throw new SecurityException("Unauthorized attempt at changing status on equipment");
-        }
+        requireEquipmentPermission(performedBy, "Attempt at changing status on equipment");
 
         Objects.requireNonNull(newStatus, "New status cannot be null");
 
@@ -241,5 +232,13 @@ public class EquipmentService {
         return getSortedEquipment(Comparator.comparing(
                 (Equipment e) -> e.getManufacturer().equals("Unknown")
         ).thenComparing(Equipment::getManufacturer));
+    }
+
+    // PRIVATE HELPERS
+    private void requireEquipmentPermission(User performedBy, String actionDescription) {
+        if (!performedBy.getRole().hasPermission(Permission.MANAGE_EQUIPMENT)) {
+            activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, actionDescription);
+            throw new SecurityException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
+        }
     }
 }

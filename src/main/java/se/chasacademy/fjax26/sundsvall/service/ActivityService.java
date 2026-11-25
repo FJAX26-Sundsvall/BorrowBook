@@ -1,17 +1,11 @@
 
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.model.Activity;
-import se.chasacademy.fjax26.sundsvall.model.ActivityType;
-import se.chasacademy.fjax26.sundsvall.model.User;
-import se.chasacademy.fjax26.sundsvall.model.UserRole;
+import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.ActivityRepository;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 
@@ -42,15 +36,10 @@ public class ActivityService {
                 .toList();
     }
 
-    public List<String> getFormattedActivities(User user) {
-        Objects.requireNonNull(user, "User cannot be null");
+    public List<String> getFormattedActivities(User performedBy) {
+        Objects.requireNonNull(performedBy, "User cannot be null");
 
-        if (user.getRole() != UserRole.ADMIN) {
-            logActivity(user.getId(), ActivityType.UNAUTHORIZED_ACCESS, "Attempt to view restricted activity history");
-            throw new SecurityException(
-                    "Only administrators can view the activity history."
-            );
-        }
+        requireViewLogPermission(performedBy, "Attempt at viewing restricted activity history");
 
         return getLatestActivities().stream()
                 .map(activity -> String.format(
@@ -63,5 +52,12 @@ public class ActivityService {
                 .toList();
     }
 
+
+    private void requireViewLogPermission(User performedBy, String actionDescription) {
+        if (!performedBy.getRole().hasPermission(Permission.VIEW_REPORTS_AND_LOGS)) {
+            logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, actionDescription);
+            throw new SecurityException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
+        }
+    }
 
 }
