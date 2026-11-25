@@ -416,6 +416,32 @@ abstract class AbstractBookingServiceTest {
         }
     }
 
+    @Test
+    void previouslyRetrievedBookingHistoryShouldNotChangeAfterStatusUpdate() {
+        // Arrange
+        User customer = createUser(UserRole.MEMBER);
+        Booking booking = createStandardBooking(customer);
+
+        List<Booking> originalHistory =
+                bookingService.getBookingHistory(customer.getId());
+
+        // Act
+        bookingService.returnBooking(adminUser, booking.id());
+
+        List<Booking> updatedHistory =
+                bookingService.getBookingHistory(customer.getId());
+
+        // Assert
+        assertEquals(1, originalHistory.size());
+        assertEquals(1, updatedHistory.size());
+
+        assertEquals(BookingStatus.PENDING, originalHistory.getFirst().status());
+        assertEquals(BookingStatus.RETURNED, updatedHistory.getFirst().status());
+
+        assertEquals(booking.id(), originalHistory.getFirst().id());
+        assertEquals(booking.id(), updatedHistory.getFirst().id());
+    }
+
     // =========================================================================
     // 4. FÖRSENADE BOKNINGAR (checkOverdueBookings)
     // =========================================================================
