@@ -23,6 +23,25 @@ public final class EquipmentPredicates {
         return contains(Equipment::getName, query);
     }
 
+    public static Predicate<Equipment> manufacturerContains(String query) {
+        return contains(Equipment::getManufacturer, query);
+    }
+
+    public static Predicate<Equipment> nameFilter(String name){
+        return matchAllIfBlank(name, nameContains(name));
+    }
+
+    public static Predicate<Equipment> categoryFilter(String category){
+        return matchAllIfBlank(category, categoryContains(category));
+    }
+
+    private static Predicate<Equipment> matchAllIfBlank(String query, Predicate<Equipment> predicate) {
+        if (query == null || query.isBlank()) {
+            return e -> true;
+        }
+        return predicate;
+    }
+
     private static boolean containsIgnoreCase(String text, String query) {
         if (text == null || query == null) {
             return false;

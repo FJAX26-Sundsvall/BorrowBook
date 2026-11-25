@@ -83,14 +83,7 @@ public class EquipmentService {
         if (manufacturer == null || manufacturer.isBlank()) {
             throw new IllegalArgumentException("Manufacturer cannot be null or blank");
         }
-
-        List<Equipment> equipment = getAll();
-
-        return equipment.stream()
-                .filter(e -> e.getManufacturer() != null
-                        && e.getManufacturer().toLowerCase(Locale.ROOT)
-                        .contains(manufacturer.toLowerCase(Locale.ROOT)))
-                .toList();
+        return searchEquipment(EquipmentPredicates.manufacturerContains(manufacturer));
     }
 
     public Equipment getEquipmentById(UUID id) {
@@ -196,20 +189,9 @@ public class EquipmentService {
                 .toList();
     }
 
-    public List<Equipment> searchEquipmentWithSeveralFilters(String nameString, String categoryString) {
-        Predicate<Equipment> nameFilter =
-                equipment -> nameString == null
-                        || nameString.isBlank()
-                        || equipment.getName().toLowerCase(Locale.ROOT)
-                        .contains(nameString.toLowerCase(Locale.ROOT));
-
-        Predicate<Equipment> categoryFilter =
-                equipment -> categoryString == null
-                        || categoryString.isBlank()
-                        || equipment.getCategory().toLowerCase(Locale.ROOT)
-                        .contains(categoryString.toLowerCase(Locale.ROOT));
-
-        return searchEquipment(nameFilter.and(categoryFilter));
+    public List<Equipment> searchEquipmentWithSeveralFilters(String name, String category) {
+        return searchEquipment(EquipmentPredicates.nameFilter(name)
+                .and(EquipmentPredicates.categoryFilter(category)));
     }
 
     private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
