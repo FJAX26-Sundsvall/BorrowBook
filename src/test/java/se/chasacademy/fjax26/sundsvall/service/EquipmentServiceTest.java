@@ -313,10 +313,10 @@ public class EquipmentServiceTest {
         assertEquals(EquipmentStatus.AVAILABLE, yamaha.getStatus());
 
         // Act
-        Equipment updatedBooking = equipmentService.markAsBooked(defaultUser, yamaha.getId());
+        Equipment updatedEquipment = equipmentService.markAsBooked(defaultUser, yamaha.getId());
 
         // Assert
-        assertEquals(EquipmentStatus.BOOKED, updatedBooking.getStatus());
+        assertEquals(EquipmentStatus.BOOKED, updatedEquipment.getStatus());
     }
 
     @Test
