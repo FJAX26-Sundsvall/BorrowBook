@@ -201,21 +201,19 @@ public class EquipmentService {
     }
 
     public List<Equipment> getEquipmentSortedByName() {
-        return getSortedEquipment(Comparator.comparing(Equipment::getName));
+        return getSortedEquipment(EquipmentComparators.BY_NAME);
     }
 
     public List<Equipment> getEquipmentSortedByCategory() {
-        return getSortedEquipment(Comparator.comparing(Equipment::getCategory));
+        return getSortedEquipment(EquipmentComparators.BY_CATEGORY);
     }
 
     public List<Equipment> getEquipmentSortedByCategoryAndName() {
-        return getSortedEquipment(Comparator.comparing(Equipment::getCategory).thenComparing(Equipment::getName));
+        return getSortedEquipment(EquipmentComparators.BY_CATEGORY_THEN_NAME);
 
     }
 
     public List<Equipment> getEquipmentSortedByManufacturer() {
-        return getSortedEquipment(Comparator.comparing(
-                (Equipment e) -> e.getManufacturer().equals("Unknown")
-        ).thenComparing(Equipment::getManufacturer));
+        return getSortedEquipment(EquipmentComparators.BY_MANUFACTURER_UNKNOWN_LAST);
     }
 }
