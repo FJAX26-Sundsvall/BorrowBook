@@ -43,6 +43,9 @@ public record User (UUID id, String name, String contactInfo, UserRole role, Set
     }
 
     @Override
+    public Set<UUID> equipmentFavorites() { return Set.copyOf(equipmentFavorites); }
+
+    @Override
     public String toString() {
         return String.format("User: %s%n\tContact info: %s%n\tRole: %s", name, contactInfo, role);
     }
