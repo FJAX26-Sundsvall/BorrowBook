@@ -1,0 +1,120 @@
+package se.chasacademy.fjax26.sundsvall.service;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
+import se.chasacademy.fjax26.sundsvall.model.User;
+import se.chasacademy.fjax26.sundsvall.model.UserRole;
+import se.chasacademy.fjax26.sundsvall.model.Booking;
+import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
+import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.ExportFormat;
+import se.chasacademy.fjax26.sundsvall.model.ReportType;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import se.chasacademy.fjax26.sundsvall.repository.*;
+
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
+import java.util.UUID;
+
+public class ReportExportServiceTest {
+    BookingRepository bookingRepository;
+    EquipmentService equipmentService;
+    CategoryService categoryService;
+    ActivityService activityService;
+    BookingEventPublisher bookingEventPublisher;
+    BookingService bookingService;
+    EquipmentStatisticsService statisticsService;
+    ReportExportService reportExportService;
+    UUID createdBy = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    UUID createdBy2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
+    UUID createdBy3 = UUID.fromString("00000000-0000-0000-0000-000000000003");
+
+    UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
+
+
+    @BeforeEach
+    void setup() {
+        bookingRepository = new InMemoryBookingRepository();
+        bookingEventPublisher = new BookingEventPublisher();
+        activityService = new ActivityService(new InMemoryActivityRepository());
+        categoryService = new CategoryService(new InMemoryCategoryRepository(), activityService);
+        equipmentService = new EquipmentService(new InMemoryEquipmentRepository(), categoryService, activityService);
+        bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher);
+        statisticsService = new EquipmentStatisticsService(bookingService, equipmentService);
+        reportExportService = new ReportExportService(statisticsService, equipmentService);
+        categoryService.createCategory(defaultUser, "SPORT", "Sport", createdBy, null);
+        categoryService.createCategory(defaultUser, "TOOL", "Tool", createdBy2, null);
+        categoryService.createCategory(defaultUser, "VEHICLE", "Vehicle", createdBy3, null);
+    }
+
+    @TempDir
+    Path tempDir;
+
+    private Equipment createEquipment(String name) {
+        return equipmentService.createEquipment(
+                defaultUser, name, "Test equipment",
+                "SPORT", null, null, null
+        );
+    }
+
+    private Booking saveBookingWithStatus(
+            BookingStatus status, UUID... itemIds
+    ) {
+        LocalDateTime bookingDate = LocalDateTime.now();
+
+        return bookingRepository.save(new Booking(
+                UUID.randomUUID(),
+                List.of(itemIds),
+                UUID.randomUUID(),
+                bookingDate,
+                bookingDate.plusDays(7),
+                status
+        ));
+    }
+
+    @Test
+    void shouldExportEquipmentUsageReportAsCsv() throws IOException {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        Equipment basketball = createEquipment("Basketball");
+        saveBookingWithStatus(
+                BookingStatus.BORROWED,
+                football.getId()
+        );
+
+        saveBookingWithStatus(
+                BookingStatus.RETURNED,
+                football.getId()
+        );
+
+        saveBookingWithStatus(
+                BookingStatus.BORROWED,
+                basketball.getId()
+        );
+
+        Path destination = tempDir.resolve("equipment-usage.csv");
+        // Act
+        reportExportService.exportReport(
+                destination,
+                ReportType.EQUIPMENT_USAGE,
+                ExportFormat.CSV
+        );
+        // Assert
+        assertTrue(Files.exists(destination));
+        List<String> actual = Files.readAllLines(destination);
+        List<String> expected = List.of(
+                "Equipment,Category,UsageCount",
+                "Football,SPORT,2",
+                "Basketball,SPORT,1"
+        );
+        assertEquals(expected, actual);
+    }
+}
