@@ -13,6 +13,7 @@ import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static se.chasacademy.fjax26.sundsvall.service.EquipmentPredicates.manufacturerContains;
 
 public class EquipmentServiceTest {
 
@@ -827,8 +828,7 @@ public class EquipmentServiceTest {
                 new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        Predicate<Equipment> filter =
-                equipment -> equipment.getManufacturer().equals("Adidas");
+        Predicate<Equipment> filter = EquipmentPredicates.manufacturerContains("Adidas");
 
         List<Equipment> result = service.searchEquipment(filter);
 
@@ -857,11 +857,9 @@ public class EquipmentServiceTest {
                 new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        Predicate<Equipment> isAdidas =
-                equipment -> equipment.getManufacturer().equals("Adidas");
+        Predicate<Equipment> isAdidas = EquipmentPredicates.manufacturerContains("Adidas");
 
-        Predicate<Equipment> isSport =
-                equipment -> equipment.getCategory().equals("SPORT");
+        Predicate<Equipment> isSport = EquipmentPredicates.categoryContains("SPORT");
 
         List<Equipment> result =
                 service.searchEquipment(isAdidas.and(isSport));
@@ -896,11 +894,9 @@ public class EquipmentServiceTest {
                 new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        Predicate<Equipment> isAdidas =
-                equipment -> equipment.getManufacturer().equals("Adidas");
+        Predicate<Equipment> isAdidas = EquipmentPredicates.manufacturerContains("Adidas");
 
-        Predicate<Equipment> isMusic =
-                equipment -> equipment.getCategory().equals("MUSIC");
+        Predicate<Equipment> isMusic = EquipmentPredicates.categoryContains("MUSIC");
 
         List<Equipment> result =
                 service.searchEquipment(isAdidas.or(isMusic));
