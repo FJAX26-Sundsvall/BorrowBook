@@ -11,12 +11,8 @@ public record User (UUID id, String name, String contactInfo, UserRole role, Set
         this(id, name, contactInfo, role, Set.of());
     }
 
-    public User(UUID id, String name, String contactInfo, UserRole role, Set<UUID> equipmentFavorites) {
-        this.id = id;
-        this.name = name;
-        this.contactInfo = contactInfo;
-        this.role = role;
-        this.equipmentFavorites = (equipmentFavorites != null)
+    public User {
+        equipmentFavorites = (equipmentFavorites != null)
                 ? new HashSet<>(equipmentFavorites)
                 : new HashSet<>();
     }
