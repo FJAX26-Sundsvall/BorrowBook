@@ -4,13 +4,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
+import se.chasacademy.fjax26.sundsvall.exceptions.StorageException;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.ExportFormat;
-import se.chasacademy.fjax26.sundsvall.model.ReportType;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,8 +33,6 @@ public class ReportExportServiceTest {
     EquipmentStatisticsService statisticsService;
     ReportExportService reportExportService;
     UUID createdBy = UUID.fromString("00000000-0000-0000-0000-000000000001");
-    UUID createdBy2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
-    UUID createdBy3 = UUID.fromString("00000000-0000-0000-0000-000000000003");
 
     UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
@@ -51,8 +49,6 @@ public class ReportExportServiceTest {
         statisticsService = new EquipmentStatisticsService(bookingService, equipmentService);
         reportExportService = new ReportExportService(statisticsService, equipmentService);
         categoryService.createCategory(defaultUser, "SPORT", "Sport", createdBy, null);
-        categoryService.createCategory(defaultUser, "TOOL", "Tool", createdBy2, null);
-        categoryService.createCategory(defaultUser, "VEHICLE", "Vehicle", createdBy3, null);
     }
 
     @TempDir
@@ -104,7 +100,6 @@ public class ReportExportServiceTest {
         // Act
         reportExportService.exportReport(
                 destination,
-                ReportType.EQUIPMENT_USAGE,
                 ExportFormat.CSV
         );
         // Assert
@@ -116,5 +111,73 @@ public class ReportExportServiceTest {
                 "Basketball,SPORT,1"
         );
         assertEquals(expected, actual);
+    }
+
+    @Test
+    void shouldExportEquipmentUsageReportAsTxt() throws IOException {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        Equipment basketball = createEquipment("Basketball");
+
+        saveBookingWithStatus(BookingStatus.BORROWED, football.getId());
+        saveBookingWithStatus(BookingStatus.RETURNED, football.getId());
+        saveBookingWithStatus(BookingStatus.BORROWED, basketball.getId());
+
+        Path destination = tempDir.resolve("equipment-usage.txt");
+
+        // Act
+        reportExportService.exportReport(
+                destination,
+                ExportFormat.TXT
+        );
+
+        // Assert
+        assertTrue(Files.exists(destination));
+
+        List<String> expected = List.of(
+                "EQUIPMENT USAGE REPORT",
+                "==============================",
+                "Football (SPORT) - 2 loans",
+                "Basketball (SPORT) - 1 loans"
+        );
+
+        List<String> actual = Files.readAllLines(destination);
+
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    void shouldFormatSpecialCharactersInCsv() throws IOException {
+        // Arrange
+        Equipment football = createEquipment("Football, \"Pro\"");
+
+        saveBookingWithStatus(
+                BookingStatus.BORROWED, football.getId());
+
+        Path destination = tempDir.resolve("equipment-usage.csv");
+
+        // Act
+        reportExportService.exportReport(destination, ExportFormat.CSV);
+
+        // Assert
+        List<String> expected = List.of(
+                "Equipment,Category,UsageCount",
+                "\"Football, \"\"Pro\"\"\",SPORT,1"
+        );
+
+        List<String> actual = Files.readAllLines(destination);
+
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    void shouldThrowStorageExceptionWhenExportFails() {
+        // Arrange
+        Path destination = tempDir.resolve("missing-directory/report.csv");
+
+        // Act & Assert
+        assertThrows(StorageException.class, () ->
+                reportExportService.exportReport(
+                        destination, ExportFormat.CSV));
     }
 }
