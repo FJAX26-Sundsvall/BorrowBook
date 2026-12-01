@@ -72,8 +72,15 @@ public class EquipmentService {
         return equipment;
     }
 
-    public List<Equipment> getAll() {
+    public List<Equipment> getAll() { // TODO: MAYBE PRIVATE AND WAHEVER
         return repository.findAll();
+    }
+
+    public List<Equipment> getAvailableEquipment(User performedBy) {
+        requireEquipmentPermission(performedBy, "Attempt at listing available equipment");
+        return getAll().stream()
+                .filter(Equipment::isAvailable)
+                .toList();
     }
 
     public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
@@ -162,7 +169,7 @@ public class EquipmentService {
 
         Equipment updatedEquipment = equipment.withStatus(newStatus);
         repository.save(updatedEquipment);
-        activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_STATUS_CHANGED, "Equipment status changed to " + newStatus.name());
+        activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_STATUS_CHANGED, "Equipment status changed to " + updatedEquipment.status().name());
 
         return updatedEquipment;
     }
@@ -182,7 +189,7 @@ public class EquipmentService {
                 .toList();
     }
 
-    public List<Equipment> searchEquipmentWithSeveralFilters(String name, String category) {
+    public List<Equipment> searchEquipmentByNameAndCategory(String name, String category) {
         return searchEquipment(EquipmentPredicates.nameFilter(name)
                 .and(EquipmentPredicates.categoryFilter(category)));
     }

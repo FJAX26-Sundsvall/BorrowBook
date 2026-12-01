@@ -823,7 +823,7 @@ class BookingEventsPublisherTest {
         void aBorrowedBookingCanBeOverdue() {
             // Arrange
             Booking late = createBookingDue(localNow().minusDays(1));
-            bookingService.setBookingStatusBorrowed(defaultUser, late, createUser(UserRole.ADMIN));
+            bookingService.setBookingStatusBorrowed(defaultUser, late);
 
             // Act
             List<Booking> overdue = bookingService.checkOverdueBookings();

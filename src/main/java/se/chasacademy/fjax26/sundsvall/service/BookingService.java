@@ -49,6 +49,8 @@ public class BookingService {
         Objects.requireNonNull(equipments, "Equipments cannot be null");
         Objects.requireNonNull(user, "User cannot be null");
 
+        // TODO: MISSING GUARD FOR EMPTY EQUIPMENT LIST
+
         requireBookingPermission(performedBy, "Attempt at creating booking");
 
         equipments.forEach(item ->
@@ -182,10 +184,9 @@ public class BookingService {
         return saveBookingWithNewStatus(performedBy, booking, BookingStatus.RETURNED);
     }
 
-    public void setBookingStatusBorrowed(User performedBy, Booking booking, User user) {
+    public Booking setBookingStatusBorrowed(User performedBy, Booking booking) { // TODO: Booking ID as arg instead of full booking?
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
         Objects.requireNonNull(booking);
-        Objects.requireNonNull(user);
 
         requireBookingPermission(performedBy, "Attempt at setting booking status to borrowed");
 
@@ -196,7 +197,7 @@ public class BookingService {
             throw new InvalidBookingStateException("Booking has wrong state before borrow, booking: " + booking.id());
         }
 
-        repository.save(currentBooking.withStatus(BookingStatus.BORROWED));
+        return repository.save(currentBooking.withStatus(BookingStatus.BORROWED));
     }
 
     private Booking saveBookingWithNewStatus(User performedBy, Booking booking, BookingStatus status) {

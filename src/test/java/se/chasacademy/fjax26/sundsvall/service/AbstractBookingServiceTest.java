@@ -224,8 +224,8 @@ abstract class AbstractBookingServiceTest {
             Booking b2 = createStandardBooking(customer);
 
             // Act
-            bookingService.setBookingStatusBorrowed(leader, b1, customer);
-            bookingService.setBookingStatusBorrowed(adminUser, b2, customer);
+            bookingService.setBookingStatusBorrowed(leader, b1);
+            bookingService.setBookingStatusBorrowed(adminUser, b2);
 
             // Assert
             assertEquals(BookingStatus.BORROWED, bookingRepository.findById(b1.id()).orElseThrow().status());
@@ -244,11 +244,11 @@ abstract class AbstractBookingServiceTest {
 
             // Assert
             assertThrows(SecurityException.class, () ->
-                    bookingService.setBookingStatusBorrowed(member, booking, member));
+                    bookingService.setBookingStatusBorrowed(member, booking));
             assertThrows(BookingNotFoundException.class, () ->
-                    bookingService.setBookingStatusBorrowed(adminUser, unknown, member));
+                    bookingService.setBookingStatusBorrowed(adminUser, unknown));
             assertThrows(InvalidBookingStateException.class, () ->
-                    bookingService.setBookingStatusBorrowed(adminUser, booking, member));
+                    bookingService.setBookingStatusBorrowed(adminUser, booking));
         }
 
         @Test
@@ -276,7 +276,7 @@ abstract class AbstractBookingServiceTest {
             // Arrange
             User member = createUser(UserRole.MEMBER);
             Booking borrowed = createStandardBooking(member);
-            bookingService.setBookingStatusBorrowed(adminUser, borrowed, member);
+            bookingService.setBookingStatusBorrowed(adminUser, borrowed);
 
             Booking returned = createStandardBooking(member);
             bookingService.returnBooking(adminUser, returned.id());
@@ -347,7 +347,7 @@ abstract class AbstractBookingServiceTest {
             Booking jannesReturned = createStandardBooking(janne);
 
             // Act
-            bookingService.setBookingStatusBorrowed(adminUser, activeBorrowed, bengt);
+            bookingService.setBookingStatusBorrowed(adminUser, activeBorrowed);
             bookingService.cancelBooking(adminUser, canceled.id());
             bookingService.returnBooking(adminUser, jannesReturned.id());
 
@@ -496,7 +496,7 @@ abstract class AbstractBookingServiceTest {
             Booking booking = bookingService.createBooking(
                     adminUser, List.of(item), member, defaultStart(), defaultEnd()
             );
-            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+            bookingService.setBookingStatusBorrowed(adminUser, booking);
             LocalDateTime extendedDueDate = defaultEnd().plusDays(3);
 
             // Act
@@ -530,10 +530,10 @@ abstract class AbstractBookingServiceTest {
             User leader = createUser(UserRole.LEADER);
 
             Booking b1 = createStandardBooking(member);
-            bookingService.setBookingStatusBorrowed(adminUser, b1, member);
+            bookingService.setBookingStatusBorrowed(adminUser, b1);
 
             Booking b2 = createStandardBooking(member);
-            bookingService.setBookingStatusBorrowed(adminUser, b2, member);
+            bookingService.setBookingStatusBorrowed(adminUser, b2);
 
             // Act
             Booking extendedByLeader = bookingService.extendBooking(leader, b1.id(), defaultEnd().plusDays(1));
@@ -554,7 +554,7 @@ abstract class AbstractBookingServiceTest {
             Booking booking = bookingService.createBooking(
                     adminUser, List.of(sharedItem), member, defaultStart(), defaultEnd()
             );
-            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+            bookingService.setBookingStatusBorrowed(adminUser, booking);
 
             LocalDateTime extendedDueDate = defaultEnd().plusDays(2);
             // Framtida bokning börjar EFTER förlängningsperioden (ingen överlappning)
@@ -585,7 +585,7 @@ abstract class AbstractBookingServiceTest {
             Booking booking = bookingService.createBooking(
                     adminUser, List.of(sharedItem), member, defaultStart(), defaultEnd()
             );
-            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+            bookingService.setBookingStatusBorrowed(adminUser, booking);
 
             Booking canceledBooking = new Booking(
                     UUID.randomUUID(),
@@ -617,7 +617,7 @@ abstract class AbstractBookingServiceTest {
             Booking booking = bookingService.createBooking(
                     adminUser, List.of(sharedItem, separateItem), member, defaultStart(), defaultEnd()
             );
-            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+            bookingService.setBookingStatusBorrowed(adminUser, booking);
 
             // Konflikt på ett av de bokade föremålen (sharedItem) under tilläggsperioden
             Booking conflictingBooking = new Booking(
@@ -666,7 +666,7 @@ abstract class AbstractBookingServiceTest {
             // Arrange
             User member = createUser(UserRole.MEMBER);
             Booking booking = createStandardBooking(member);
-            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+            bookingService.setBookingStatusBorrowed(adminUser, booking);
 
             // Act & Assert (samma datum eller tidigare datum är inte en giltig förlängning)
             assertThrows(BookingConflictException.class, () ->
@@ -683,7 +683,7 @@ abstract class AbstractBookingServiceTest {
             User owner = createUser(UserRole.MEMBER);
             User unauthorizedMember = createUser(UserRole.MEMBER);
             Booking booking = createStandardBooking(owner);
-            bookingService.setBookingStatusBorrowed(adminUser, booking, owner);
+            bookingService.setBookingStatusBorrowed(adminUser, booking);
 
             // Act & Assert
             assertThrows(SecurityException.class, () ->

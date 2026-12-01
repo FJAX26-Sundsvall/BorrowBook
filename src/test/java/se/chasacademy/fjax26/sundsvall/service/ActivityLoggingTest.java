@@ -239,7 +239,7 @@ class ActivityLoggingTest {
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
 
         assertThrows(SecurityException.class, () ->
-                bookingService.setBookingStatusBorrowed(member, existingBooking, member)
+                bookingService.setBookingStatusBorrowed(member, existingBooking)
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
     }

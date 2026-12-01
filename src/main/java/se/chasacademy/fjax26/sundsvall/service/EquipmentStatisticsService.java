@@ -84,6 +84,21 @@ public class EquipmentStatisticsService {
                 .toList();
     }
 
+    public String getFormattedMostUsedEquipment(List<Equipment> eqList, int limit) {
+        Objects.requireNonNull(eqList, "Equipment list cannot be null");
+
+        if (eqList.isEmpty()) {
+            return "No equipment available for listing";
+        }
+
+        Map<UUID, Long> usageCounts = getUsageCountByEquipment();
+
+        return groupEquipmentByUsage(eqList).stream()
+                .map(eq -> String.format("%s (%d st)", eq.getName(), usageCountOf(eq, usageCounts)))
+                .limit(limit)
+                .collect(Collectors.joining("\n"));
+    }
+
 
     //-----------------Hjälpmetoder-----------------
     List<Booking> getBorrowedOrReturnedBookings() {

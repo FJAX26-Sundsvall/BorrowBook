@@ -7,13 +7,11 @@ import se.chasacademy.fjax26.sundsvall.repository.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static se.chasacademy.fjax26.sundsvall.service.EquipmentPredicates.manufacturerContains;
 
 public class EquipmentServiceTest {
 
@@ -391,7 +389,7 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters(null, null);
+        List<Equipment> searchResult = equipmentService.searchEquipmentByNameAndCategory(null, null);
 
         // Assert
         assertEquals(List.of(football, guitar), searchResult);
@@ -409,7 +407,7 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("", "   ");
+        List<Equipment> searchResult = equipmentService.searchEquipmentByNameAndCategory("", "   ");
 
         // Assert
         assertEquals(List.of(football, guitar), searchResult);
@@ -428,7 +426,7 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("foot", null);
+        List<Equipment> searchResult = equipmentService.searchEquipmentByNameAndCategory("foot", null);
 
         // Assert
         assertEquals(List.of(football, footballGoal), searchResult);
@@ -446,7 +444,7 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("FOOTBALL", null);
+        List<Equipment> searchResult = equipmentService.searchEquipmentByNameAndCategory("FOOTBALL", null);
 
         // Assert
         assertEquals(List.of(football), searchResult);
@@ -465,7 +463,7 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters(null, "music");
+        List<Equipment> searchResult = equipmentService.searchEquipmentByNameAndCategory(null, "music");
 
         // Assert
         assertEquals(List.of(guitar), searchResult);
@@ -484,7 +482,7 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("tennis", "sport");
+        List<Equipment> searchResult = equipmentService.searchEquipmentByNameAndCategory("tennis", "sport");
 
         // Assert
         assertEquals(List.of(tennisRacket), searchResult);
@@ -501,7 +499,7 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("xyz", null);
+        List<Equipment> searchResult = equipmentService.searchEquipmentByNameAndCategory("xyz", null);
 
         // Assert
         assertTrue(searchResult.isEmpty());
@@ -518,7 +516,7 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, mock(CategoryService.class), new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        List<Equipment> searchResult = equipmentService.searchEquipmentWithSeveralFilters("football", "vehicle");
+        List<Equipment> searchResult = equipmentService.searchEquipmentByNameAndCategory("football", "vehicle");
 
         // Assert
         assertTrue(searchResult.isEmpty());

@@ -41,6 +41,7 @@ public class DemoItems {
         UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
         User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
 
+
         equipmentService.createEquipment(defaultUser,"OverDueItem", "DelayedItem", "SPORT", "Sleepy", "Alert AB", null);
         equipmentService.createEquipment(defaultUser, "Football", "Round ball", "SPORT", "Adidas", "Unisport", Map.of("size", "M"));
         equipmentService.createEquipment(defaultUser, "Baseball", "Small and hard ball", "SPORT", "Nike", "Sports Wholesaler", Map.of("size", "M"));
@@ -51,16 +52,18 @@ public class DemoItems {
         equipmentService.createEquipment(defaultUser, "Baseball", "Round ball", "SPORT", null, null, null);
         equipmentService.createEquipment(defaultUser, "Mazda", "Reliable car", "VEHICLE_CAR", "Mazda", null, Map.of("color", "White", "doors", 5));
         equipmentService.createEquipment(defaultUser, "Yamaha Drums", "Drum kit", "MUSIC_INSTRUMENTS", null, null, null);
-
+/*
         equipmentService.markUnderMaintenance(
                 defaultUser, equipmentService.getEquipmentByName("Mazda").getFirst().getId()
         );
+
+ */
 
         userService.createUser(defaultUser, "Kalle", "email@example.com, 0701234567", UserRole.MEMBER);
         userService.createUser(defaultUser, "Mr Admin", "email@example.com, 0701234567", UserRole.ADMIN);
         userService.createUser(defaultUser, "Mr Leader", "email@example.com, 0701234567", UserRole.LEADER);
         userService.createUser(defaultUser, "Mr Sleepy", "info@www.com", UserRole.MEMBER);
-
+/*
         Equipment overDueItem = equipmentService.getEquipmentByName("overDueItem").getFirst();
         Equipment football = equipmentService.getEquipmentByName("Football").getFirst();
         User user = userService.getUsersByName("Kalle").getFirst();
@@ -139,5 +142,7 @@ public class DemoItems {
 
         userService.addEquipmentUUIDToFavorite(volvo.getId(), leader);
         userService.addEquipmentUUIDToFavorite(guitar.getId(), leader);
+
+ */
     }
 }
