@@ -81,41 +81,46 @@ public class Main {
                         Feature M1.5 – Flexibel sortering av resurser (v.3) (Task M1.5.1, Task M1.5.2, Task M1.5.3)
                         Feature M1.6 – Funktionell filtrering och sökmotor (v.3) (Task M1.6.1, Task M1.6.2)
                     """);
-            IO.readln("Enter to continue..\n");
 
             // Viktor
             List<Equipment> allEquipment = equipmentService.getAll();
             IO.println("\nSort by Category: ");
+            IO.readln("Enter to continue..\n");
+
             allEquipment = allEquipment.stream()
                     .sorted(EquipmentComparators.BY_CATEGORY)
                     .toList();
             allEquipment.forEach(e -> IO.println("-> " + e));
 
+            IO.println("\nSort by Manufacturer (Unknown last)");
             IO.readln("Enter to continue..\n");
 
-            IO.println("\nSort by Manufacturer (Unknown last)");
             allEquipment = allEquipment.stream()
                     .sorted(EquipmentComparators.BY_MANUFACTURER_UNKNOWN_LAST)
                     .toList();
             allEquipment.forEach(e -> IO.println("-> " + e));
 
+            IO.println("\nFind equipment by name, term: `Foot`");
             IO.readln("Enter to continue..\n");
 
-            IO.println("Find equipment by name, term: `Foot`");
             List<Equipment> equipmentByName = equipmentService.getEquipmentByName("Foot");
             equipmentByName.forEach(IO::println);
-            IO.readln("Enter to continue..\n");
 
             IO.println("\nFind equipment by name and category, term: `Yamaha` and `MUSIc_InStrument` (case insensitive)");
+            IO.readln("Enter to continue..\n");
+
             List<Equipment> equipmentByNameAndCategory = equipmentService.searchEquipmentByNameAndCategory("Yamaha", "MUSIc_InStrument");
             equipmentByNameAndCategory.forEach(IO::println);
+
+            IO.println("""
+                    
+                    Combined filter search with predicates: Category filter and manufacturer filter (partial terms)
+                    Terms: "VEHICL", "Vol"
+                    """);
             IO.readln("Enter to continue..\n");
 
-            IO.println("\nCombined filter search with predicates: Category filter and manufacturer filter (partial terms)");
-            List<Equipment> searchByPredicate = equipmentService.searchEquipment(EquipmentPredicates.categoryFilter("VEHICLE_CAR").and(EquipmentPredicates.manufacturerContains("Vol")));
+            List<Equipment> searchByPredicate = equipmentService.searchEquipment(EquipmentPredicates.categoryFilter("VEHICL").and(EquipmentPredicates.manufacturerContains("Vol")));
             searchByPredicate.forEach(IO::println);
-            IO.readln("Enter to continue..\n");
-
 
             // Hallis
             IO.println("\nFeature M1.4 – Favoriter (Task M1.4.1, Task M1.4.2, Task M1.4.3");
@@ -125,21 +130,20 @@ public class Main {
             List<Equipment> adminsFavorites = userService.getUserFavorites(admin);
             IO.println("Admins favorite items: \n");
             adminsFavorites.forEach(IO::println);
-            IO.readln("Enter to continue..\n");
 
             IO.println("\nRemoving Gibson Guitar from favorites:\n");
+            IO.readln("Enter to continue..\n");
             userService.removeEquipmentFavorite(equipmentService.getEquipmentByName("Gibson").getFirst().id(), admin);
             adminsFavorites = userService.getUserFavorites(admin);
             adminsFavorites.forEach(IO::println);
-            IO.readln("Enter to continue..\n");
 
+            IO.readln("Enter to continue to next Story..\n");
 
             IO.println("""
             Story A4: Som administratör vill jag kunna styra bokningsregler...
             
             Feature A4.1 – Begränsa antal aktiva bokningar (Task A4.1.1, Task A4.1.2, Task A4.1.3)
             Feature A4.4 – Funktionell regelvalidering för bokningar (v.3) (Task A4.4.1, Task A4.4.2)""");
-            IO.readln("Enter to continue..\n");
 
             // Ahmet
             Equipment baseball = equipmentService.getEquipmentByName("Baseball").getFirst();
@@ -149,6 +153,12 @@ public class Main {
             Booking baseballBooking = bookingService.createBooking(admin, List.of(baseball), member, LocalDateTime.now(), LocalDateTime.now().plusDays(2));
             Booking footballBooking = bookingService.createBooking(admin, List.of(football), member, LocalDateTime.now(), LocalDateTime.now().plusDays(2));
             bookingService.createBooking(admin, List.of(mazda), member, LocalDateTime.now(), LocalDateTime.now().plusDays(2));
+
+            IO.println("\nCreate booking for Volvo, should fail due to booking limit, member has "
+                    + bookingRepository.countActiveBookingsByCustomerId(member.getId()) +" bookings and max is "
+            + member.role().getMaxActiveBookings() + " bookings");
+            IO.readln("Enter to continue..\n");
+
             try {
                 bookingService.createBooking(admin, List.of(volvo), member, LocalDateTime.now(), LocalDateTime.now().plusDays(2));
             } catch (BookingLimitExceededException e) {
@@ -165,18 +175,20 @@ public class Main {
             // André
             mazda = equipmentService.getEquipmentById(mazda.id());
             IO.println("Equipment status: " + mazda.status() + " | ID: " + mazda.id());
+            IO.println("\nCreate booking for Mazda, should fail due to equipment status: " + mazda.status());
             try {
                 bookingService.createBooking(admin, List.of(mazda), leader, LocalDateTime.now(), LocalDateTime.now().plusDays(2));
             } catch (EquipmentUnavailableException e) {
                 IO.println(e.getClass().getSimpleName()+ ": " + e.getMessage());
             }
 
-            IO.readln("Enter to continue..\n");
 
 
             IO.println("\nFeature A4.5 – Anpassad domänfelhantering och valideringsinfrastruktur (v.4) (Task A4.5.1, Task A4.5.2");
 
             IO.readln("Enter to continue..\n");
+
+            IO.println("\nCreate booking as member, should fail due to role: " + member.role());
             try {
                 bookingService.createBooking(member, List.of(volvo), member, LocalDateTime.now(), LocalDateTime.now().plusDays(2));
             } catch (SecurityException e) {
@@ -185,6 +197,7 @@ public class Main {
 
             IO.readln("Enter to continue..\n");
 
+            IO.println("\nCanceling booking as not 'owner' should fail");
             try {
                 bookingService.cancelBooking(member2, baseballBooking.id());
             } catch (SecurityException e) {
@@ -193,6 +206,7 @@ public class Main {
 
             IO.readln("Enter to continue..\n");
 
+            IO.println("\nCreating user as member should fail because of role: " + member.role() + " not authorized");
             try {
                 userService.createUser(member, "Member2", "member2@example.com", UserRole.MEMBER);
             } catch (SecurityException e) {
@@ -201,13 +215,14 @@ public class Main {
 
             IO.readln("Enter to continue..\n");
 
+            IO.println("\nMarking equipment as booked as member should fail because of role: " + member.role() + " not authorized");
             try {
                 equipmentService.markAsBooked(member, mazda.id());
             } catch (SecurityException e) {
                 IO.println(e.getClass().getSimpleName()+ ": " + "Unauthorized attempt at changing status on equipment.");
             }
 
-            IO.readln("Enter to continue..\n");
+            IO.readln("Enter to continue to next Story..\n");
 
             IO.println("""
                     
@@ -218,7 +233,12 @@ public class Main {
 
             List<Equipment> availableEquipment = equipmentService.getAvailableEquipment(leader);
             availableEquipment.forEach(IO::println);
-            IO.println("\nFootball is booked:\n " + equipmentService.getEquipmentByName("Football").getFirst());
+
+            IO.println("\nFootball is booked and not shown above:\n " + equipmentService.getEquipmentByName("Football").getFirst());
+
+            IO.readln("Enter to continue..\n");
+
+            IO.println("\nTrying to list available equipment as member should fail because of role: " + member.role() + " not authorized");
             try {
                 equipmentService.getAvailableEquipment(member);
             } catch (SecurityException e) {
