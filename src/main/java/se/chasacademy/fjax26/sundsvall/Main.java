@@ -252,6 +252,11 @@ public class Main {
             IO.println("\nFeature L1.6 – Expansionsfeature: Interaktiv Exporthantering & CSV-rapporter (v.5) (Task L1.6.1)");
             IO.readln("Enter to continue..\n");
             Path reportPath = Path.of("story-demo");
+            try {
+                Files.createDirectory(reportPath);
+            } catch (IOException e) {
+                IO.println("Failed to create directory");
+            }
             Path reportCSVFile = reportPath.resolve("report.csv");
             Path reportTXTFile = reportPath.resolve("report.txt");
 
