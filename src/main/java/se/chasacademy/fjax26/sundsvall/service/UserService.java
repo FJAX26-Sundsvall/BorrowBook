@@ -1,5 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.exceptions.UnauthorizedAccessException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
@@ -116,7 +117,7 @@ public class UserService {
     private void requireUserPermission(User performedBy, String actionDescription) {
         if (!performedBy.getRole().hasPermission(Permission.MANAGE_USERS)) {
             activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, actionDescription);
-            throw new SecurityException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
+            throw new UnauthorizedAccessException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
         }
     }
 }

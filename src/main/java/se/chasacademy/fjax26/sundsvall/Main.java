@@ -193,7 +193,7 @@ public class Main {
             IO.println("\nCreate booking as member, should fail due to role: " + member.role());
             try {
                 bookingService.createBooking(member, List.of(volvo), member, LocalDateTime.now(), LocalDateTime.now().plusDays(2));
-            } catch (SecurityException e) {
+            } catch (UnauthorizedAccessException e) {
                 IO.println(e.getClass().getSimpleName()+ ": " + "Unauthorized attempt at creating booking.");
             }
 
@@ -202,7 +202,7 @@ public class Main {
             IO.println("\nCanceling booking as not 'owner' should fail");
             try {
                 bookingService.cancelBooking(member2, baseballBooking.id());
-            } catch (SecurityException e) {
+            } catch (UnauthorizedAccessException e) {
                 IO.println(e.getClass().getSimpleName()+ ": " + "Unauthorized attempt at canceling booking.");
             }
 
@@ -211,7 +211,7 @@ public class Main {
             IO.println("\nCreating user as member should fail because of role: " + member.role() + " not authorized");
             try {
                 userService.createUser(member, "Member2", "member2@example.com", UserRole.MEMBER);
-            } catch (SecurityException e) {
+            } catch (UnauthorizedAccessException e) {
                 IO.println(e.getClass().getSimpleName()+ ": " + "Unauthorized attempt at creating user.");
             }
 
@@ -220,7 +220,7 @@ public class Main {
             IO.println("\nMarking equipment as booked as member should fail because of role: " + member.role() + " not authorized");
             try {
                 equipmentService.markAsBooked(member, mazda.id());
-            } catch (SecurityException e) {
+            } catch (UnauthorizedAccessException e) {
                 IO.println(e.getClass().getSimpleName()+ ": " + "Unauthorized attempt at changing status on equipment.");
             }
 
@@ -246,7 +246,7 @@ public class Main {
             IO.println("\n" + member.role() + " not authorized");
             try {
                 equipmentService.getAvailableEquipment(member);
-            } catch (SecurityException e) {
+            } catch (UnauthorizedAccessException e) {
                 IO.println(e.getClass().getSimpleName()+ ": " + "Unauthorized attempt at listing available equipment");
             }
 

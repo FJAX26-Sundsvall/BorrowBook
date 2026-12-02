@@ -1,6 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
+import se.chasacademy.fjax26.sundsvall.exceptions.UnauthorizedAccessException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
@@ -221,7 +222,7 @@ public class EquipmentService {
     private void requireEquipmentPermission(User performedBy, String actionDescription) {
         if (!performedBy.getRole().hasPermission(Permission.MANAGE_EQUIPMENT)) {
             activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, actionDescription);
-            throw new SecurityException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
+            throw new UnauthorizedAccessException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
         }
     }
 }
