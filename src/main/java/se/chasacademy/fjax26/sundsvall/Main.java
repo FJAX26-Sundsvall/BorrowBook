@@ -83,22 +83,6 @@ public class Main {
                     """);
 
             // Viktor
-            List<Equipment> allEquipment = equipmentService.getAll();
-            IO.println("\nSort by Category: ");
-            IO.readln("Enter to continue..\n");
-
-            allEquipment = allEquipment.stream()
-                    .sorted(EquipmentComparators.BY_CATEGORY)
-                    .toList();
-            allEquipment.forEach(e -> IO.println("-> " + e));
-
-            IO.println("\nSort by Manufacturer (Unknown last)");
-            IO.readln("Enter to continue..\n");
-
-            allEquipment = allEquipment.stream()
-                    .sorted(EquipmentComparators.BY_MANUFACTURER_UNKNOWN_LAST)
-                    .toList();
-            allEquipment.forEach(e -> IO.println("-> " + e));
 
             IO.println("\nFind equipment by name, term: `Foot`");
             IO.readln("Enter to continue..\n");
@@ -123,6 +107,23 @@ public class Main {
             searchByPredicate.forEach(IO::println);
 
             // Hallis
+            List<Equipment> allEquipment = equipmentService.getAll();
+            IO.println("\nSort by Category: ");
+            IO.readln("Enter to continue..\n");
+
+            allEquipment = allEquipment.stream()
+                    .sorted(EquipmentComparators.BY_CATEGORY)
+                    .toList();
+            allEquipment.forEach(e -> IO.println("-> " + e));
+
+            IO.println("\nSort by Manufacturer (Unknown last)");
+            IO.readln("Enter to continue..\n");
+
+            allEquipment = allEquipment.stream()
+                    .sorted(EquipmentComparators.BY_MANUFACTURER_UNKNOWN_LAST)
+                    .toList();
+            allEquipment.forEach(e -> IO.println("-> " + e));
+
             IO.println("\nFeature M1.4 – Favoriter (Task M1.4.1, Task M1.4.2, Task M1.4.3");
             IO.readln("Enter to continue..\n");
 
