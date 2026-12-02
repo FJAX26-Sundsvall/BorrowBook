@@ -30,21 +30,21 @@ public class Main {
             UserRepository userRepository;
             ActivityRepository activityRepository;
 
-            if (args.length > 0 && args[0].equals("JSON")) {
+//            if (args.length > 0 && args[0].equals("JSON")) {
                 IO.println("\nUsing JSON repositories...\n");
                 equipmentRepository = new JsonEquipmentRepository(Path.of("data", "equipment.json"));
                 bookingRepository = new JsonBookingRepository(Path.of("data", "bookings.json"));
                 categoryRepository = new JsonCategoryRepository(Path.of("data", "categories.json"));
                 userRepository = new JsonUserRepository(Path.of("data", "users.json"));
                 activityRepository = new JsonActivityRepository(Path.of("data", "activity_log.json"));
-            } else {
-                IO.println("\nUsing InMemory repositories...\n");
-                equipmentRepository = new InMemoryEquipmentRepository();
-                categoryRepository = new InMemoryCategoryRepository();
-                bookingRepository = new InMemoryBookingRepository();
-                userRepository = new InMemoryUserRepository();
-                activityRepository = new InMemoryActivityRepository();
-            }
+//            } else {
+//                IO.println("\nUsing InMemory repositories...\n");
+//                equipmentRepository = new InMemoryEquipmentRepository();
+//                categoryRepository = new InMemoryCategoryRepository();
+//                bookingRepository = new InMemoryBookingRepository();
+//                userRepository = new InMemoryUserRepository();
+//                activityRepository = new InMemoryActivityRepository();
+//            }
 
             ActivityService activityService = new ActivityService(activityRepository);
             CategoryService categoryService = new CategoryService(categoryRepository, activityService);
