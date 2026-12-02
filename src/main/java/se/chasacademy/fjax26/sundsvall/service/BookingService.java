@@ -49,6 +49,8 @@ public class BookingService {
         Objects.requireNonNull(equipments, "Equipments cannot be null");
         Objects.requireNonNull(user, "User cannot be null");
 
+        // TODO: MISSING GUARD FOR EMPTY EQUIPMENT LIST
+
         requireBookingPermission(performedBy, "Attempt at creating booking");
 
         equipments.forEach(item ->
@@ -183,6 +185,7 @@ public class BookingService {
     }
 
     public void setBookingStatusBorrowed(User performedBy, Booking booking, User user) {
+        // TODO: Booking ID as arg instead of full booking?
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
         Objects.requireNonNull(booking);
         Objects.requireNonNull(user);

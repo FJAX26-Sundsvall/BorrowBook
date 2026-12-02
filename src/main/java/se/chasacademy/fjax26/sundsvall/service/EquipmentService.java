@@ -72,7 +72,7 @@ public class EquipmentService {
         return equipment;
     }
 
-    public List<Equipment> getAll() {
+    public List<Equipment> getAll() { // TODO: MAYBE PRIVATE AND WAHEVER
         return repository.findAll();
     }
 
