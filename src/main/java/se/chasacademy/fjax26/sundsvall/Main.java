@@ -239,7 +239,10 @@ public class Main {
 
             IO.readln("Enter to continue..\n");
 
-            IO.println("\nTrying to list available equipment as member should fail because of role: " + member.role() + " not authorized");
+            IO.println("\nTrying to list available equipment as member should fail because of role");
+            IO.readln("Enter to continue..\n");
+
+            IO.println("\n" + member.role() + " not authorized");
             try {
                 equipmentService.getAvailableEquipment(member);
             } catch (SecurityException e) {
