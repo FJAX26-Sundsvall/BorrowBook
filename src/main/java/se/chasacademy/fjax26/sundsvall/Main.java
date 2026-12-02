@@ -65,11 +65,11 @@ public class Main {
 
             // STORIES: M1, A4, L1
             /*
-                Viktor: M1.1 - 1.3
+                Viktor: M1.1 - 1.3, L1.1-1.2
                 Hallis: M1.4 - 1.6
                 Snyggis: L1.3 - 1.6
                 Ahmet: A4.1 & A4.4
-                André: A4.2 - 4.4
+                André: A4.2 - 4.5
 
             */
 
