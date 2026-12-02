@@ -317,7 +317,7 @@ public class BookingService {
     private void requireBookingPermission(User performedBy, String actionDescription) {
         if (!performedBy.getRole().hasPermission(Permission.MANAGE_BOOKINGS)) {
             activityService.logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, actionDescription);
-            throw new SecurityException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
+            throw new UnauthorizedAccessException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
         }
     }
 

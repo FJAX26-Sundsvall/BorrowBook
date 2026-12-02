@@ -182,13 +182,13 @@ abstract class AbstractBookingServiceTest {
         }
 
         @Test
-        void shouldThrowSecurityExceptionWhenPerformedByMember() {
+        void shouldThrowUnauthorizedAccessExceptionWhenPerformedByMember() {
             // Arrange
             User member = createUser(UserRole.MEMBER);
             List<Equipment> items = List.of(createEquipment());
 
             // Act & Assert
-            assertThrows(SecurityException.class, () ->
+            assertThrows(UnauthorizedAccessException.class, () ->
                     bookingService.createBooking(member, items, member, defaultStart(), defaultEnd())
             );
         }
@@ -243,7 +243,7 @@ abstract class AbstractBookingServiceTest {
             bookingService.cancelBooking(adminUser, booking.id());
 
             // Assert
-            assertThrows(SecurityException.class, () ->
+            assertThrows(UnauthorizedAccessException.class, () ->
                     bookingService.setBookingStatusBorrowed(member, booking, member));
             assertThrows(BookingNotFoundException.class, () ->
                     bookingService.setBookingStatusBorrowed(adminUser, unknown, member));
@@ -282,7 +282,7 @@ abstract class AbstractBookingServiceTest {
             bookingService.returnBooking(adminUser, returned.id());
 
             // Act & Assert
-            assertThrows(SecurityException.class, () -> bookingService.cancelBooking(member, borrowed.id()));
+            assertThrows(UnauthorizedAccessException.class, () -> bookingService.cancelBooking(member, borrowed.id()));
             assertThrows(BookingNotFoundException.class, () -> bookingService.cancelBooking(adminUser, UUID.randomUUID()));
             assertThrows(InvalidBookingStateException.class, () -> bookingService.cancelBooking(adminUser, borrowed.id()));
             assertThrows(InvalidBookingStateException.class, () -> bookingService.cancelBooking(adminUser, returned.id()));
@@ -322,7 +322,7 @@ abstract class AbstractBookingServiceTest {
             bookingService.cancelBooking(adminUser, canceled.id());
 
             // Act & Assert
-            assertThrows(SecurityException.class, () -> bookingService.returnBooking(member, returned.id()));
+            assertThrows(UnauthorizedAccessException.class, () -> bookingService.returnBooking(member, returned.id()));
             assertThrows(BookingNotFoundException.class, () -> bookingService.returnBooking(adminUser, UUID.randomUUID()));
             assertThrows(InvalidBookingStateException.class, () -> bookingService.returnBooking(adminUser, returned.id()));
             assertThrows(InvalidBookingStateException.class, () -> bookingService.returnBooking(adminUser, canceled.id()));
@@ -678,7 +678,7 @@ abstract class AbstractBookingServiceTest {
         }
 
         @Test
-        void shouldThrowSecurityExceptionWhenOtherMemberAttemptsExtension() {
+        void shouldThrowUnauthorizedAccessExceptionWhenOtherMemberAttemptsExtension() {
             // Arrange
             User owner = createUser(UserRole.MEMBER);
             User unauthorizedMember = createUser(UserRole.MEMBER);
@@ -686,7 +686,7 @@ abstract class AbstractBookingServiceTest {
             bookingService.setBookingStatusBorrowed(adminUser, booking, owner);
 
             // Act & Assert
-            assertThrows(SecurityException.class, () ->
+            assertThrows(UnauthorizedAccessException.class, () ->
                     bookingService.extendBooking(unauthorizedMember, booking.id(), defaultEnd().plusDays(2))
             );
             assertEquals(defaultEnd(), bookingRepository.findById(booking.id()).orElseThrow().dueDate());

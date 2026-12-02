@@ -1,6 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.exceptions.UnauthorizedAccessException;
 import se.chasacademy.fjax26.sundsvall.model.ActivityType;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
@@ -31,7 +32,7 @@ public class UserServiceTest {
         User leader = new User(UUID.fromString("00000000-0000-0000-0000-000000000002"), "Leader", "leader@mail.com", UserRole.LEADER);
 
         // Act & Assert
-        assertThrows(SecurityException.class,
+        assertThrows(UnauthorizedAccessException.class,
                 () -> userService.createUser(leader, "Kalle", "kalle@mail.com", UserRole.MEMBER));
 
         assertTrue(userService.getAll().isEmpty());
@@ -47,7 +48,7 @@ public class UserServiceTest {
         User member = new User(UUID.fromString("00000000-0000-0000-0000-000000000003"), "Member", "member@mail.com", UserRole.MEMBER);
 
         // Act & Assert
-        assertThrows(SecurityException.class,
+        assertThrows(UnauthorizedAccessException.class,
                 () -> userService.createUser(member, "Kalle", "kalle@mail.com", UserRole.MEMBER));
 
         assertTrue(userService.getAll().isEmpty());
