@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
+import se.chasacademy.fjax26.sundsvall.exceptions.UnauthorizedAccessException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
@@ -69,13 +70,13 @@ class ActivityLoggingTest {
 
     @Test
     void categoryService_shouldLogUnauthorizedAccessWhenMemberModifiesCategories() {
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 categoryService.createCategory(member, "CAT-1", "Skis", member.getId(), List.of())
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
         assertEquals(member.getId(), lastActivity().userId());
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 categoryService.removeCategory(member, "CAT-1")
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
@@ -84,19 +85,19 @@ class ActivityLoggingTest {
 
     @Test
     void categoryService_shouldLogUnauthorizedAccessWhenUnauthorizedUserModifiesCategories() {
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 categoryService.createCategory(member, "CAT-1", "Skis", member.getId(), List.of())
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
         assertEquals(member.getId(), lastActivity().userId());
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 categoryService.createCategory(leader, "CAT-1", "Skis", leader.getId(), List.of())
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
         assertEquals(leader.getId(), lastActivity().userId());
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 categoryService.removeCategory(leader, "CAT-1")
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
@@ -139,17 +140,17 @@ class ActivityLoggingTest {
                 admin, "Drill", "Cordless drill", "CAT-1", "Makita", "Ahlsell", Map.of()
         );
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 equipmentService.createEquipment(member, "Saw", "Hand saw", "CAT-1", "Bosch", "Biltema", Map.of())
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 equipmentService.markUnderMaintenance(member, eq.getId())
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 equipmentService.removeEquipment(member, eq.getId())
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
@@ -163,13 +164,13 @@ class ActivityLoggingTest {
         assertEquals(ActivityType.USER_CREATED, lastActivity().type());
         assertEquals(admin.getId(), lastActivity().userId());
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 userService.createUser(leader, "Another Member", "another@example.com", UserRole.MEMBER)
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
         assertEquals(leader.getId(), lastActivity().userId());
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 userService.createUser(member, "Hacker", "hacker@example.com", UserRole.ADMIN)
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
@@ -222,23 +223,23 @@ class ActivityLoggingTest {
                 admin, List.of(eq), member, now, now.plusDays(3)
         );
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 bookingService.createBooking(member, List.of(eq), member, now, now.plusDays(1))
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
         assertEquals(member.getId(), lastActivity().userId());
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 bookingService.cancelBooking(member, existingBooking.id())
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 bookingService.returnBooking(member, existingBooking.id())
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 bookingService.setBookingStatusBorrowed(member, existingBooking, member)
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
@@ -291,7 +292,7 @@ class ActivityLoggingTest {
 
         User otherMember = new User(UUID.randomUUID(), "Other Member", "other@example.com", UserRole.MEMBER);
 
-        assertThrows(SecurityException.class, () ->
+        assertThrows(UnauthorizedAccessException.class, () ->
                 bookingService.extendBooking(otherMember, booking.id(), now.plusDays(5))
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());

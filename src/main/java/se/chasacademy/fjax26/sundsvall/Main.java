@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall;
 
 import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.exceptions.StorageException;
+import se.chasacademy.fjax26.sundsvall.exceptions.UnauthorizedAccessException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 import se.chasacademy.fjax26.sundsvall.repository.json.*;
@@ -115,7 +116,7 @@ public class Main {
 
                 currentUser = member;
                 activityService.getFormattedActivities(currentUser);
-            } catch (SecurityException e) {}
+            } catch (UnauthorizedAccessException e) {}
 
             IO.println("=".repeat(90));
             IO.println("Activities updated after unauthorized attempt:");
@@ -135,7 +136,7 @@ public class Main {
             currentUser = member;
             try {
                 bookingService.cancelBooking(currentUser, demoBooking.id());
-            } catch (SecurityException e) {}
+            } catch (UnauthorizedAccessException e) {}
 
             activityService.getFormattedActivities(admin)
                     .forEach(IO::println);

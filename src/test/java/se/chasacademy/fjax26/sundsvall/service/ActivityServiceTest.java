@@ -2,6 +2,7 @@ package se.chasacademy.fjax26.sundsvall.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import se.chasacademy.fjax26.sundsvall.exceptions.UnauthorizedAccessException;
 import se.chasacademy.fjax26.sundsvall.model.Activity;
 import se.chasacademy.fjax26.sundsvall.model.ActivityType;
 import se.chasacademy.fjax26.sundsvall.model.User;
@@ -88,7 +89,7 @@ class ActivityServiceTest {
 
     @Test
     void getFormattedActivities_shouldLogUnauthorizedAccessAndThrowWhenUserIsNotAdminOrLeader() {
-        assertThrows(SecurityException.class, () -> activityService.getFormattedActivities(member));
+        assertThrows(UnauthorizedAccessException.class, () -> activityService.getFormattedActivities(member));
 
         List<Activity> logged = repository.findAll();
         assertEquals(1, logged.size());

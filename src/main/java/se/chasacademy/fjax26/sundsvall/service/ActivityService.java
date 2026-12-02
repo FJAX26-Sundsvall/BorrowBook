@@ -1,13 +1,13 @@
 
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.exceptions.UnauthorizedAccessException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.ActivityRepository;
 
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Function;
 
 public class ActivityService {
 
@@ -56,7 +56,7 @@ public class ActivityService {
     private void requireViewLogPermission(User performedBy, String actionDescription) {
         if (!performedBy.getRole().hasPermission(Permission.VIEW_REPORTS_AND_LOGS)) {
             logActivity(performedBy.getId(), ActivityType.UNAUTHORIZED_ACCESS, actionDescription);
-            throw new SecurityException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
+            throw new UnauthorizedAccessException("Unauthorized " + actionDescription.toLowerCase(Locale.ROOT));
         }
     }
 
