@@ -272,14 +272,21 @@ public class Main {
             IO.println("\nFeature L1.6 – Expansionsfeature: Interaktiv Exporthantering & CSV-rapporter (v.5) (Task L1.6.1)");
             IO.readln("Enter to continue..\n");
             Path reportPath = Path.of("story-demo");
+            Path reportCSVFile = reportPath.resolve("report.csv");
+            Path reportTXTFile = reportPath.resolve("report.txt");
             try {
-                Files.createDirectory(reportPath);
+                if (Files.exists(reportPath)) {
+                    IO.println("Deleting existing report files");
+                    Files.delete(reportCSVFile);
+                    Files.delete(reportTXTFile);
+                } else {
+                    Files.createDirectory(reportPath);
+                }
             } catch (IOException e) {
                 IO.println("Failed to create directory");
             }
-            Path reportCSVFile = reportPath.resolve("report.csv");
-            Path reportTXTFile = reportPath.resolve("report.txt");
 
+            IO.print("\nCreating report files:");
             exportService.exportReport(reportCSVFile, ExportFormat.CSV);
             List<String> readCSV = new ArrayList<>();
             try {
