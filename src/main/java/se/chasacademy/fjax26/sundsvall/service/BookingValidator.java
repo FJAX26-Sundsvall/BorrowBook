@@ -1,9 +1,6 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingConflictException;
-import se.chasacademy.fjax26.sundsvall.exceptions.BookingLimitExceededException;
-import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentUnavailableException;
-import se.chasacademy.fjax26.sundsvall.exceptions.InvalidBookingStateException;
+import se.chasacademy.fjax26.sundsvall.exceptions.*;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
@@ -25,8 +22,14 @@ public class BookingValidator {
 
 
 
-    public void validateCreate(List<Equipment> equipments, User user) {
-        equipments.forEach(equipment -> createRules().forEach(rule -> rule.ruleCheck(equipment, user)));
+    public void validateCreate(List<Equipment> equipments, User user, LocalDateTime bookingDate, LocalDateTime dueDate) {
+        if (bookingDate.isAfter(dueDate)) {
+            throw new InvalidBookingRequestException("Booking date cannot be after due date");
+        }
+        if (equipments.isEmpty()) {
+            throw new InvalidBookingRequestException("Booking must include at least one equipment");
+        }
+        equipments.forEach(equipment -> rules.forEach(rule -> rule.ruleCheck(equipment, user)));
     }
 
     public void validateExtend(Booking booking, LocalDateTime extendedDueDate) {
@@ -36,7 +39,7 @@ public class BookingValidator {
 
         LocalDateTime oldDueDate = booking.dueDate();
         if (!extendedDueDate.isAfter(oldDueDate)) {
-            throw new BookingConflictException("Extended due date is not after current due date");
+            throw new InvalidBookingRequestException("Extended due date is not after current due date");
         }
 
         if (overlapsOtherActiveBooking(booking, oldDueDate, extendedDueDate)) {

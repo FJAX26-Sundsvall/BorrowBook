@@ -21,7 +21,6 @@ public class BookingService {
     private final EquipmentService equipmentService;
     private final BookingEventPublisher bookingEventPublisher;
     private final Clock clock;
-    private final List<BookingRule> bookingRules;
     private final Set<UUID> overdueDateBookings;
     private final BookingValidator validator;
 
@@ -33,7 +32,6 @@ public class BookingService {
         this.repository = Objects.requireNonNull(repository);
         this.activityService = Objects.requireNonNull(activityService);
         this.equipmentService = Objects.requireNonNull(equipmentService);
-        this.bookingRules = createBookingRules();
         this.clock = Objects.requireNonNull(clock);
         this.overdueDateBookings = new HashSet<>();
         this.bookingEventPublisher = Objects.requireNonNull(bookingEventPublisher);
@@ -50,8 +48,8 @@ public class BookingService {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
         Objects.requireNonNull(equipments, "Equipments cannot be null");
         Objects.requireNonNull(user, "User cannot be null");
-
-        // TODO: MISSING GUARD FOR EMPTY EQUIPMENT LIST
+        Objects.requireNonNull(bookingDate, "Booking date cannot be null");
+        Objects.requireNonNull(dueDate, "Due date cannot be null");
 
         requireBookingPermission(performedBy, "Attempt at creating booking");
 
@@ -59,7 +57,7 @@ public class BookingService {
                 .map(item -> equipmentService.getEquipmentById(item.getId()))  // hämta färsk status
                 .toList();
 
-        validator.validateCreate(currentEquipments, user);
+        validator.validateCreate(currentEquipments, user, bookingDate, dueDate);
 
         List<UUID> itemIds = equipments.stream()
                 .map(Equipment::getId)
@@ -305,26 +303,5 @@ public class BookingService {
                 .map(equipmentService::getEquipmentById)
                 .map(Equipment::getName)
                 .toList();
-    }
-
-    private List<BookingRule> createBookingRules() {
-
-        return List.of(
-                new BookingRule(
-                        (equipment, _) -> equipment.isAvailable(),
-                        (equipment, _) ->
-                                new EquipmentUnavailableException(equipment.getId())
-                ),
-                new BookingRule(
-                        (_, user) ->
-                                repository.countActiveBookingsByCustomerId(user.getId())
-                                        < user.getRole().getMaxActiveBookings(),
-                        (_, user) ->
-                                new BookingLimitExceededException(
-                                        user.getId(),
-                                        user.getRole().getMaxActiveBookings()
-                                )
-                )
-        );
     }
 }

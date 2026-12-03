@@ -669,10 +669,10 @@ abstract class AbstractBookingServiceTest {
             bookingService.setBookingStatusBorrowed(adminUser, booking, member);
 
             // Act & Assert (samma datum eller tidigare datum är inte en giltig förlängning)
-            assertThrows(BookingConflictException.class, () ->
+            assertThrows(InvalidBookingRequestException.class, () ->
                     bookingService.extendBooking(member, booking.id(), defaultEnd())
             );
-            assertThrows(BookingConflictException.class, () ->
+            assertThrows(InvalidBookingRequestException.class, () ->
                     bookingService.extendBooking(member, booking.id(), defaultEnd().minusHours(1))
             );
         }
