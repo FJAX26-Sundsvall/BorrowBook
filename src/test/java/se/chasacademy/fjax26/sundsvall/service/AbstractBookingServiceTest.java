@@ -662,7 +662,7 @@ abstract class AbstractBookingServiceTest {
         }
 
         @Test
-        void shouldThrowBookingConflictExceptionWhenExtendedDueDateIsNotAfterCurrentDueDate() {
+        void shouldThrowInvalidBookingRequestExceptionWhenExtendedDueDateIsNotAfterCurrentDueDate() {
             // Arrange
             User member = createUser(UserRole.MEMBER);
             Booking booking = createStandardBooking(member);
