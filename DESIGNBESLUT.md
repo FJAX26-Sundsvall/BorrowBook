@@ -21,6 +21,7 @@ Decisions are added as the project evolves throughout Course 2.
 | D009 | Booking availability and overlapping periods | Under review |
 | D010 | Booking events as an immutable record with a functional listener | Accepted |
 | D011 | Booking events through an injected publisher | Accepted |
+| D012 | Equipment recommendations in the statistics service | Accepted |
 
 ---
 
@@ -214,6 +215,31 @@ private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
 - Overdue events are only produced when `checkOverdueBookings()` is called; nothing runs it on a schedule.
 
 **Related code:** `event.BookingEventPublisher`, `service.BookingService`, `Main`, `BookingEventsPublisherTest`.
+
+## D012 – Equipment Recommendations in the Statistics Service
+
+**Status:** Accepted
+
+**Context:** Members should get equipment suggestions based on their booking history (M1.8.1). The issue describes a recommendation service, but the data needed is the same booking history and equipment lookup that `EquipmentStatisticsService` already works with.
+
+**Alternatives considered:**
+- A separate `RecommendationService`. Rejected for now because it would need the same two dependencies and the same `getBorrowedOrReturnedBookings()` helper, adding a class without adding separation.
+- Ranking recommendations by popularity using `getUsageCountByEquipment()`. Deferred to keep the first version simple; the current filter returns the first three matches in repository order.
+
+**Decision:** Add `getUserEquipmentRecommendations(UUID userId, Integer notBorrowedInDays)` to `EquipmentStatisticsService`. It combines two filters: unborrowed equipment in categories the member has borrowed from, and previously borrowed equipment not borrowed again within the given number of days. The second filter is opt-in via `null`. Each filter is capped at three results. RETIRED and MAINTENANCE equipment is never recommended but still counts as history.
+
+**Rationale:**
+- Reuses the existing booking-history filtering and dependencies.
+- `flatMap()`, `distinct()` and `limit()` express the pipeline directly.
+- Keeping history and output filtering separate means a retired item still tells us what categories the member is interested in.
+
+**Trade-offs:**
+- "Related categories" means the same category only; the model has no category hierarchy.
+- No popularity ranking yet.
+- A booking that references deleted equipment throws `EquipmentNotFoundException`.
+- The statistics service grows; if more recommendation logic is added, extracting a dedicated service should be reconsidered.
+
+**Related code:** `service.EquipmentStatisticsService#getUserEquipmentRecommendations`, `EquipmentStatisticsServiceTest`.
 
 ---
 
