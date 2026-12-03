@@ -80,12 +80,12 @@ public class BookingService {
         );
 
         bookingEventPublisher.notifyListeners(new BookingEvent(
-                        BookingEventType.CREATED,
-                        savedBooking.id(),
-                        savedBooking.itemIds(),
-                        savedBooking.customerId(),
-                        getItemNames(savedBooking.itemIds()),
-                        clock.instant()
+                BookingEventType.CREATED,
+                savedBooking.id(),
+                savedBooking.itemIds(),
+                savedBooking.customerId(),
+                getItemNames(savedBooking.itemIds()),
+                clock.instant()
         ));
 
 
@@ -141,7 +141,7 @@ public class BookingService {
     ///
     /// @param bookingId unique identifier of the booking to cancel
     /// @return the updated booking instance with status CANCELED
-    /// @throws BookingNotFoundException if no booking matches the given ID
+    /// @throws BookingNotFoundException     if no booking matches the given ID
     /// @throws InvalidBookingStateException if the booking is already returned or borrowed
 
     public Booking cancelBooking(User performedBy, UUID bookingId) {
@@ -270,6 +270,7 @@ public class BookingService {
     public List<Booking> getAll() {
         return repository.findAll().stream().toList();
     }
+
     public List<Booking> getAllActiveBookings() {
         return repository.findAllActive();
     }
@@ -312,6 +313,7 @@ public class BookingService {
                 ))
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
     }
+
 
     // PRIVATE HELPERS
     private void requireBookingPermission(User performedBy, String actionDescription) {
