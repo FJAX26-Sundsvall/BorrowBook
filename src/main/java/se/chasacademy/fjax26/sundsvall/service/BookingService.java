@@ -23,6 +23,7 @@ public class BookingService {
     private final Clock clock;
     private final List<BookingRule> bookingRules;
     private final Set<UUID> overdueDateBookings;
+    private final BookingValidator validator;
 
     public BookingService(BookingRepository repository, ActivityService activityService, EquipmentService equipmentService, BookingEventPublisher bookingEventPublisher) {
         this(repository, activityService, equipmentService, bookingEventPublisher, Clock.systemUTC());
@@ -36,6 +37,7 @@ public class BookingService {
         this.clock = Objects.requireNonNull(clock);
         this.overdueDateBookings = new HashSet<>();
         this.bookingEventPublisher = Objects.requireNonNull(bookingEventPublisher);
+        this.validator = new BookingValidator(repository);
     }
 
     public Booking createBooking(
