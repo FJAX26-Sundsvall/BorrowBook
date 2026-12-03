@@ -3,7 +3,9 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingConflictException;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingLimitExceededException;
 import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentUnavailableException;
+import se.chasacademy.fjax26.sundsvall.exceptions.InvalidBookingStateException;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
+import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
@@ -20,6 +22,8 @@ public class BookingValidator {
         this.repository = Objects.requireNonNull(repository, "repository cannot be null");
         this.rules = createRules();
     }
+
+
 
     public void validateCreate(List<Equipment> equipments, User user) {
         equipments.forEach(equipment -> createRules().forEach(rule -> rule.ruleCheck(equipment, user)));
@@ -40,6 +44,30 @@ public class BookingValidator {
         }
     }
 
+    public void validateCancel(Booking booking) {
+        requireStatusNotIn(booking, EnumSet.of(BookingStatus.RETURNED, BookingStatus.BORROWED), "cancel");
+    }
+
+    public void validateReturn(Booking booking) {
+        requireStatusNotIn(booking, EnumSet.of(BookingStatus.RETURNED, BookingStatus.CANCELED), "return");
+    }
+
+    public void validateBorrow(Booking booking) {
+        if (booking.status() != BookingStatus.PENDING) {
+            throw new InvalidBookingStateException(
+                    "Cannot borrow a booking with status " + booking.status() + ", booking: " + booking.id());
+        }
+    }
+
+
+    // ---------- HELPERS ----------
+
+    private void requireStatusNotIn(Booking booking, Set<BookingStatus> forbidden, String action) {
+        if (forbidden.contains(booking.status())) {
+            throw new InvalidBookingStateException(
+                    "Cannot " + action + " a booking with status " + booking.status() + ", booking: " + booking.id());
+        }
+    }
 
     private boolean overlapsOtherActiveBooking(Booking booking, LocalDateTime from, LocalDateTime to) {
         Set<UUID> itemIds = new HashSet<>(booking.itemIds());

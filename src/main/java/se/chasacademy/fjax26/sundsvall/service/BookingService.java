@@ -55,9 +55,11 @@ public class BookingService {
 
         requireBookingPermission(performedBy, "Attempt at creating booking");
 
-        equipments.forEach(item ->
-                bookingRules.forEach(rule -> rule.ruleCheck(equipmentService.getEquipmentById(item.getId()), user))
-        );
+        List<Equipment> currentEquipments = equipments.stream()
+                .map(item -> equipmentService.getEquipmentById(item.getId()))  // hämta färsk status
+                .toList();
+
+        validator.validateCreate(currentEquipments, user);
 
         List<UUID> itemIds = equipments.stream()
                 .map(Equipment::getId)
@@ -104,24 +106,8 @@ public class BookingService {
 
         requireOwnerOrBookingPermission(performedBy, booking, "Attempt at extending booking");
 
-        if (!booking.status().isActive()) {
-            throw new BookingConflictException("Cannot extend a booking that is not active");
-        }
-
+        validator.validateExtend(booking, extendedDueDate);
         LocalDateTime oldDueDate = booking.dueDate();
-        if (!extendedDueDate.isAfter(oldDueDate)) {
-            throw new BookingConflictException("Extended due date is not after current due date");
-        }
-
-        Set<UUID> itemIds = new HashSet<>(booking.itemIds());
-        boolean hasConflict = repository.findAllActive().stream()
-                .filter(b -> !b.id().equals(bookingId))
-                .filter(b -> b.status().isActive())
-                .filter(b -> b.itemIds().stream().anyMatch(itemIds::contains))
-                .anyMatch(b -> b.bookingDate().isBefore(extendedDueDate) && b.dueDate().isAfter(oldDueDate));
-        if (hasConflict) {
-            throw new BookingConflictException("Extended due date overlaps with an existing booking");
-        }
 
         Booking updatedBooking = booking.withDueDate(extendedDueDate);
         repository.save(updatedBooking);
@@ -154,15 +140,7 @@ public class BookingService {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
-        if (booking.status() == BookingStatus.RETURNED) {
-            throw new InvalidBookingStateException(
-                    "Cannot cancel an already returned order: " + bookingId
-            );
-        }
-
-        if (booking.status() == BookingStatus.BORROWED) {
-            throw new InvalidBookingStateException("Cannot cancel an already borrowed order: " + bookingId);
-        }
+        validator.validateCancel(booking);
 
         return saveBookingWithNewStatus(performedBy, booking, BookingStatus.CANCELED);
     }
@@ -175,13 +153,7 @@ public class BookingService {
         Booking booking = repository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
-        if (booking.status() == BookingStatus.RETURNED) {
-            throw new InvalidBookingStateException("Cant return a booking that is already returned, booking: " + bookingId);
-        }
-
-        if (booking.status() == BookingStatus.CANCELED) {
-            throw new InvalidBookingStateException("Cant return a booking that is canceled, booking: " + bookingId);
-        }
+        validator.validateReturn(booking);
 
         return saveBookingWithNewStatus(performedBy, booking, BookingStatus.RETURNED);
     }
@@ -197,9 +169,7 @@ public class BookingService {
         Booking currentBooking = repository.findById(booking.id())
                 .orElseThrow(() -> new BookingNotFoundException(booking.id()));
 
-        if (currentBooking.status() != BookingStatus.PENDING) {
-            throw new InvalidBookingStateException("Booking has wrong state before borrow, booking: " + booking.id());
-        }
+        validator.validateBorrow(currentBooking);
 
         repository.save(currentBooking.withStatus(BookingStatus.BORROWED));
     }
