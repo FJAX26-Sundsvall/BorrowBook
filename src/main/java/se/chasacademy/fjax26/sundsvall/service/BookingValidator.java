@@ -1,13 +1,15 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
+import se.chasacademy.fjax26.sundsvall.exceptions.BookingConflictException;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingLimitExceededException;
 import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentUnavailableException;
+import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
-import java.util.List;
-import java.util.Objects;
+import java.time.LocalDateTime;
+import java.util.*;
 
 public class BookingValidator {
 
@@ -23,7 +25,29 @@ public class BookingValidator {
         equipments.forEach(equipment -> createRules().forEach(rule -> rule.ruleCheck(equipment, user)));
     }
 
+    public void validateExtend(Booking booking, LocalDateTime extendedDueDate) {
+        if (!booking.status().isActive()) {
+            throw new BookingConflictException("Cannot extend a booking that is not active");
+        }
 
+        LocalDateTime oldDueDate = booking.dueDate();
+        if (!extendedDueDate.isAfter(oldDueDate)) {
+            throw new BookingConflictException("Extended due date is not after current due date");
+        }
+
+        if (overlapsOtherActiveBooking(booking, oldDueDate, extendedDueDate)) {
+            throw new BookingConflictException("Extended due date overlaps with an existing booking");
+        }
+    }
+
+
+    private boolean overlapsOtherActiveBooking(Booking booking, LocalDateTime from, LocalDateTime to) {
+        Set<UUID> itemIds = new HashSet<>(booking.itemIds());
+        return repository.findAllActive().stream()
+                .filter(b -> !b.id().equals(booking.id()))
+                .filter(b -> b.itemIds().stream().anyMatch(itemIds::contains))
+                .anyMatch(b -> b.bookingDate().isBefore(to) && b.dueDate().isAfter(from));
+    }
 
     private List<BookingRule> createRules() {
         return List.of(
@@ -38,6 +62,5 @@ public class BookingValidator {
                                 user.getId(), user.getRole().getMaxActiveBookings())
                 )
         );
-
     }
 }
