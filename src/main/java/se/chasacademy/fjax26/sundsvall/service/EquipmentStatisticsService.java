@@ -3,9 +3,12 @@ package se.chasacademy.fjax26.sundsvall.service;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
 import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public class EquipmentStatisticsService {
@@ -84,6 +87,64 @@ public class EquipmentStatisticsService {
                 .toList();
     }
 
+    public List<Equipment> getUserEquipmentRecommendations(UUID userId, Integer notBorrowedInDays) {
+        Objects.requireNonNull(userId, "userId cannot be null");
+        if (notBorrowedInDays != null && notBorrowedInDays < 0) {
+            throw new IllegalArgumentException("Value of days cannot be negative");
+        }
+
+        int maxRecommendationsPerFilter = 3;
+        Predicate<Equipment> notRetiredOrInMaintenance = e -> !(e.status().equals(EquipmentStatus.RETIRED)
+                || e.status().equals(EquipmentStatus.MAINTENANCE));
+
+        List<Equipment> equipments = List.copyOf(equipmentService.getAll());
+
+        // Alla bokningar som user gjort
+        List<Booking> bookingsByUserId = getBorrowedOrReturnedBookings().stream()
+                .filter(b -> b.customerId().equals(userId))
+                .toList();
+
+        // Alla Equipment som lånats av user
+        List<Equipment> allEquipmentsBorrowedByUser = bookingsByUserId.stream()
+                .flatMap(b -> b.itemIds().stream())
+                .map(equipmentService::getEquipmentById)
+                .toList();
+
+
+        // == Olika filtrering == //
+
+        // Lista med equipment i samma kategori som inte lånats
+        List<Equipment> equipmentNotBorrowedInSameCategory = equipments.stream()
+                .filter(e -> allEquipmentsBorrowedByUser.stream().anyMatch(e2 -> e.categoryId().equals(e2.categoryId())))
+                .filter(e -> allEquipmentsBorrowedByUser.stream().noneMatch(e::equals))
+                .filter(notRetiredOrInMaintenance)
+                .distinct()
+                .limit(maxRecommendationsPerFilter)
+                .toList();
+
+        List<Equipment> userEquipmentRecommendations = new ArrayList<>(equipmentNotBorrowedInSameCategory);
+
+
+        if (notBorrowedInDays != null) {
+            LocalDateTime notBorrowedSince = LocalDate.now().minusDays(notBorrowedInDays).atStartOfDay();
+
+            // Lista av equipment som lånats tidigare men inte lånats igen inom range
+            List<Equipment> equipmentsNotBorrowedAgainInRange = allEquipmentsBorrowedByUser.stream()
+                    .filter(e -> bookingsByUserId.stream()
+                            .filter(b -> b.itemIds().contains(e.id()))
+                            .noneMatch(b -> b.dueDate()
+                                    .isAfter(notBorrowedSince)))
+                    .filter(notRetiredOrInMaintenance)
+                    .distinct()
+                    .limit(maxRecommendationsPerFilter)
+                    .toList();
+
+
+            userEquipmentRecommendations.addAll(equipmentsNotBorrowedAgainInRange);
+        }
+
+        return userEquipmentRecommendations;
+    }
 
     //-----------------Hjälpmetoder-----------------
     List<Booking> getBorrowedOrReturnedBookings() {
