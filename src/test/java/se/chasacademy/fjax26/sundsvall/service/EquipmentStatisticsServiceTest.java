@@ -6,6 +6,7 @@ import se.chasacademy.fjax26.sundsvall.event.BookingEventPublisher;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -26,6 +27,8 @@ public class EquipmentStatisticsServiceTest {
     UUID createdBy = UUID.fromString("00000000-0000-0000-0000-000000000001");
     UUID createdBy2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
     UUID createdBy3 = UUID.fromString("00000000-0000-0000-0000-000000000003");
+    UUID userId = UUID.fromString("00000000-0000-0000-0000-00000000000A");
+    UUID otherUserId = UUID.fromString("00000000-0000-0000-0000-00000000000B");
 
     UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
@@ -45,7 +48,27 @@ public class EquipmentStatisticsServiceTest {
     }
 
     private Equipment createEquipment(String name) {
-        return equipmentService.createEquipment(defaultUser, name, "Test equipment", "SPORT", null, null, null);
+        return createEquipment(name, "SPORT");
+    }
+
+    private Equipment createEquipment(String name, String categoryId) {
+        return equipmentService.createEquipment(defaultUser, name, "Test equipment", categoryId, null, null, null);
+    }
+
+    private Booking saveReturnedBookingForUser(UUID customerId, LocalDateTime dueDate, Equipment... items) {
+        List<UUID> itemIds = Arrays.stream(items).map(Equipment::getId).toList();
+        return bookingRepository.save(new Booking(
+                UUID.randomUUID(),
+                itemIds,
+                customerId,
+                dueDate.minusDays(1),
+                dueDate,
+                BookingStatus.RETURNED
+        ));
+    }
+
+    private List<String> namesOf(List<Equipment> equipment) {
+        return equipment.stream().map(Equipment::getName).toList();
     }
 
     private Booking saveBookingWithStatus(BookingStatus status, UUID... itemIds) {
@@ -509,6 +532,215 @@ public class EquipmentStatisticsServiceTest {
     void getBorrowedOrReturnedBookingsShouldReturnEmptyListWhenNoBookingsExist() {
         // Act
         List<Booking> result = statisticsService.getBorrowedOrReturnedBookings();
+
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    // ---- getUserEquipmentRecommendations ----
+
+    @Test
+    void getUserEquipmentRecommendationsShouldRecommendUnborrowedEquipmentInSameCategory() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        createEquipment("Basketball");
+        createEquipment("Hammer", "TOOL");
+        saveReturnedBookingForUser(userId, LocalDateTime.now().minusDays(1), football);
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, null);
+
+        // Assert
+        assertEquals(List.of("Basketball"), namesOf(result));
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldRecommendEquipmentNotBorrowedAgainWithinDays() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        Equipment basketball = createEquipment("Basketball");
+        Equipment tennis = createEquipment("Tennis");
+        LocalDateTime longAgo = LocalDateTime.now().minusDays(100);
+        LocalDateTime recently = LocalDateTime.now().minusDays(1);
+        saveReturnedBookingForUser(userId, longAgo, football);
+        saveReturnedBookingForUser(userId, recently, basketball);
+        saveReturnedBookingForUser(userId, longAgo, tennis);
+        saveReturnedBookingForUser(userId, recently, tennis);
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, 30);
+
+        // Assert
+        assertEquals(List.of("Football"), namesOf(result));
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldIncludeEquipmentWithDueDateExactlyAtCutoff() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        Equipment basketball = createEquipment("Basketball");
+        LocalDateTime cutoff = LocalDate.now().minusDays(30).atStartOfDay();
+        saveReturnedBookingForUser(userId, cutoff, football);
+        saveReturnedBookingForUser(userId, cutoff.plusMinutes(1), basketball);
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, 30);
+
+        // Assert
+        assertEquals(List.of("Football"), namesOf(result));
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldLimitSameCategoryRecommendationsToThree() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        createEquipment("Basketball");
+        createEquipment("Tennis");
+        createEquipment("Golf");
+        createEquipment("Hockey");
+        saveReturnedBookingForUser(userId, LocalDateTime.now().minusDays(1), football);
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, null);
+
+        // Assert
+        assertEquals(3, result.size());
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldThrowWhenUserIdIsNull() {
+        // Act & Assert
+        assertThrows(NullPointerException.class,
+                () -> statisticsService.getUserEquipmentRecommendations(null, null));
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldThrowWhenNotBorrowedInDaysIsNegative() {
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> statisticsService.getUserEquipmentRecommendations(userId, -1));
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldIgnoreOtherUsersBookings() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        Equipment hammer = createEquipment("Hammer", "TOOL");
+        createEquipment("Saw", "TOOL");
+        saveReturnedBookingForUser(userId, LocalDateTime.now().minusDays(1), football);
+        saveReturnedBookingForUser(otherUserId, LocalDateTime.now().minusDays(1), hammer);
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, null);
+
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldIgnorePendingAndCanceledBookings() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        createEquipment("Basketball");
+        LocalDateTime bookingDate = LocalDateTime.now().minusDays(2);
+        bookingRepository.save(new Booking(UUID.randomUUID(), List.of(football.getId()), userId,
+                bookingDate, bookingDate.plusDays(1), BookingStatus.PENDING));
+        bookingRepository.save(new Booking(UUID.randomUUID(), List.of(football.getId()), userId,
+                bookingDate, bookingDate.plusDays(1), BookingStatus.CANCELED));
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, null);
+
+        // Assert
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldNotRecommendRetiredOrMaintenanceEquipment() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        Equipment basketball = createEquipment("Basketball");
+        Equipment tennis = createEquipment("Tennis");
+        createEquipment("Golf");
+        equipmentService.retireEquipment(defaultUser, basketball.getId());
+        equipmentService.markUnderMaintenance(defaultUser, tennis.getId());
+        saveReturnedBookingForUser(userId, LocalDateTime.now().minusDays(1), football);
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, null);
+
+        // Assert
+        assertEquals(List.of("Golf"), namesOf(result));
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldUseRetiredBorrowedEquipmentAsHistory() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        createEquipment("Basketball");
+        saveReturnedBookingForUser(userId, LocalDateTime.now().minusDays(1), football);
+        equipmentService.retireEquipment(defaultUser, football.getId());
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, null);
+
+        // Assert
+        assertEquals(List.of("Basketball"), namesOf(result));
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldNotDuplicateEquipmentBorrowedSeveralTimesLongAgo() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        LocalDateTime longAgo = LocalDateTime.now().minusDays(100);
+        saveReturnedBookingForUser(userId, longAgo, football);
+        saveReturnedBookingForUser(userId, longAgo, football);
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, 30);
+
+        // Assert
+        assertEquals(List.of("Football"), namesOf(result));
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldLimitNotBorrowedAgainRecommendationsToThree() {
+        // Arrange
+        LocalDateTime longAgo = LocalDateTime.now().minusDays(100);
+        saveReturnedBookingForUser(userId, longAgo, createEquipment("Football"));
+        saveReturnedBookingForUser(userId, longAgo, createEquipment("Basketball"));
+        saveReturnedBookingForUser(userId, longAgo, createEquipment("Tennis"));
+        saveReturnedBookingForUser(userId, longAgo, createEquipment("Golf"));
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, 30);
+
+        // Assert
+        assertEquals(3, result.size());
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldCombineBothFilters() {
+        // Arrange
+        Equipment football = createEquipment("Football");
+        createEquipment("Basketball");
+        saveReturnedBookingForUser(userId, LocalDateTime.now().minusDays(100), football);
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, 30);
+
+        // Assert
+        assertEquals(Set.of("Basketball", "Football"), new HashSet<>(namesOf(result)));
+        assertEquals(2, result.size());
+    }
+
+    @Test
+    void getUserEquipmentRecommendationsShouldReturnEmptyListWhenUserHasNoBookings() {
+        // Arrange
+        createEquipment("Football");
+
+        // Act
+        List<Equipment> result = statisticsService.getUserEquipmentRecommendations(userId, 30);
 
         // Assert
         assertTrue(result.isEmpty());
