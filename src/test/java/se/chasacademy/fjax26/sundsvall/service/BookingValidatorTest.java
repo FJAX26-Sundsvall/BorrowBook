@@ -1,6 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import net.bytebuddy.build.ToStringPlugin;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,7 @@ import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 import se.chasacademy.fjax26.sundsvall.repository.InMemoryBookingRepository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -122,27 +124,160 @@ class BookingValidatorTest {
     // =========================================================================
     @Nested
     class ValidateExtend {
-        // TODO: aktiv bokning + senare datum     → inget undantag
-        // TODO: booking(RETURNED)                → BookingConflictException
-        // TODO: samma/tidigare datum             → InvalidBookingRequestException
-        // TODO: krock med annan bokning på samma item → BookingConflictException
-        //       (spara bokning A, spara bokning B direkt efter på samma itemId,
-        //        förläng A in i B)
+
+        @Test
+        void shouldPassForValidExtension() {
+            // Arrange
+            Booking booking = saveActiveBooking(member().getId(), UUID.randomUUID(), start(), end());
+            LocalDateTime extendedDueDate = end().plusDays(1);
+
+            // Act + Assert
+            assertDoesNotThrow(() -> validator.validateExtend(booking, extendedDueDate));
+        }
+
+        @Test
+        void shouldThrownForNonActiveBooking(){
+            //Arrange
+            Booking booking = booking(BookingStatus.CANCELED);
+            LocalDateTime extendedDueDate = end().plusDays(1);
+
+            //Act + Assert
+            assertThrows(BookingConflictException.class, () -> validator.validateExtend(booking, extendedDueDate));
+        }
+
+        @Test
+        void shouldThrowforReturnedBooking(){
+            //Arrange
+            Booking booking = booking(BookingStatus.RETURNED);
+            LocalDateTime extendedDueDate = end().plusDays(1);
+
+            //Act + Assert
+            assertThrows(BookingConflictException.class, () -> validator.validateExtend(booking, extendedDueDate));
+        }
+
+        @Test
+        void shouldThrowForExtendedDueDateNotAfterCurrentDueDate(){
+            //Arrange
+            Booking booking = saveActiveBooking(member().getId(), UUID.randomUUID(), start(), end());
+            LocalDateTime extendedDueDate = end().minusDays(1);
+
+            //Act + Assert
+            assertThrows(InvalidBookingRequestException.class, () -> validator.validateExtend(booking, extendedDueDate));
+        }
+
+        @Test
+        void shouldThrowForExtendingIntoAnotherActiveBooking(){
+            //Arrange
+            UUID itemId = UUID.randomUUID();
+            Booking bookingA = saveActiveBooking(member().getId(), itemId, start(), end());
+            Booking bookingB = saveActiveBooking(member().getId(), itemId, end().plusDays(1), end().plusDays(3));
+            LocalDateTime extendedDueDate = end().plusDays(2);
+
+            //Act + Assert
+            assertThrows(BookingConflictException.class, () -> validator.validateExtend(bookingA, extendedDueDate));
+        }
     }
 
     // =========================================================================
     @Nested
     class ValidateCancel {
-        // TODO: PENDING ok | RETURNED, BORROWED  → InvalidBookingStateException
+
+        @Test
+        void shouldPassForPendingBooking() {
+            // Arrange
+            Booking booking = booking(BookingStatus.PENDING);
+
+            // Act + Assert
+            assertDoesNotThrow(() -> validator.validateCancel(booking));
+        }
+
+        @Test
+        void shouldFailForBorrowedBooking() {
+            // Arrange
+            Booking booking = booking(BookingStatus.BORROWED);
+
+            // Act + Assert
+            assertThrows(InvalidBookingStateException.class, () -> validator.validateCancel(booking));
+        }
+
+        @Test
+        void shouldFailForReturnedBooking() {
+            // Arrange
+            Booking booking = booking(BookingStatus.RETURNED);
+
+            //Act + Assert
+            assertThrows(InvalidBookingStateException.class, () -> validator.validateCancel(booking));
+        }
     }
 
     @Nested
     class ValidateReturn {
-        // TODO: BORROWED ok | RETURNED, CANCELED → InvalidBookingStateException
+
+        @Test
+        void shouldPassForBorrowedBooking() {
+            // Arrange
+            Booking booking = booking(BookingStatus.BORROWED);
+
+            // Act + Assert
+            assertDoesNotThrow(() -> validator.validateReturn(booking));
+        }
+
+        @Test
+        void shouldFailForReturnedBooking() {
+            // Arrange
+            Booking booking = booking(BookingStatus.RETURNED);
+
+            // Act + Assert
+            assertThrows(InvalidBookingStateException.class, () -> validator.validateReturn(booking));
+        }
+
+        @Test
+        void shouldFailForCanceledBooking() {
+            // Arrange
+            Booking booking = booking(BookingStatus.CANCELED);
+
+            // Act + Assert
+            assertThrows(InvalidBookingStateException.class, () -> validator.validateReturn(booking));
+        }
     }
 
     @Nested
     class ValidateBorrow {
-        // TODO: PENDING ok | allt annat          → InvalidBookingStateException
+
+        @Test
+        void shouldPassForPendingBooking() {
+            // Arrange
+            Booking booking = booking(BookingStatus.PENDING);
+
+            // Act + Assert
+            assertDoesNotThrow(() -> validator.validateBorrow(booking));
+        }
+
+        @Test
+        void shouldFailForBorrowedBooking() {
+            // Arrange
+            Booking booking = booking(BookingStatus.BORROWED);
+
+            // Act + Assert
+            assertThrows(InvalidBookingStateException.class, () -> validator.validateBorrow(booking));
+        }
+
+        @Test
+        void shouldFailForReturnedBooking() {
+            // Arrange
+            Booking booking = booking(BookingStatus.RETURNED);
+
+            // Act + Assert
+            assertThrows(InvalidBookingStateException.class, () -> validator.validateBorrow(booking));
+        }
+
+        @Test
+        void shouldFailForCanceledBooking() {
+            // Arrange
+            Booking booking = booking(BookingStatus.CANCELED);
+
+            // Act + Assert
+            assertThrows(InvalidBookingStateException.class, () -> validator.validateBorrow(booking));
+        }
     }
 }
