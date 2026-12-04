@@ -662,17 +662,17 @@ abstract class AbstractBookingServiceTest {
         }
 
         @Test
-        void shouldThrowBookingConflictExceptionWhenExtendedDueDateIsNotAfterCurrentDueDate() {
+        void shouldThrowInvalidBookingRequestExceptionWhenExtendedDueDateIsNotAfterCurrentDueDate() {
             // Arrange
             User member = createUser(UserRole.MEMBER);
             Booking booking = createStandardBooking(member);
             bookingService.setBookingStatusBorrowed(adminUser, booking, member);
 
             // Act & Assert (samma datum eller tidigare datum är inte en giltig förlängning)
-            assertThrows(BookingConflictException.class, () ->
+            assertThrows(InvalidBookingRequestException.class, () ->
                     bookingService.extendBooking(member, booking.id(), defaultEnd())
             );
-            assertThrows(BookingConflictException.class, () ->
+            assertThrows(InvalidBookingRequestException.class, () ->
                     bookingService.extendBooking(member, booking.id(), defaultEnd().minusHours(1))
             );
         }
