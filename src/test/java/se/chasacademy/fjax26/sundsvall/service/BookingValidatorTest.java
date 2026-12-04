@@ -42,18 +42,14 @@ class BookingValidatorTest {
         return new User(UUID.randomUUID(), "johndoe", "johndoe@example.com", UserRole.MEMBER);
     }
 
-    private LocalDateTime start() {
-        return LocalDateTime.of(2026, 10, 20, 10, 0);
-    }
+    private static final LocalDateTime START = LocalDateTime.of(2026, 10, 20, 10, 0);
+    private static final LocalDateTime END = LocalDateTime.of(2026, 10, 22, 10, 0);
 
-    private LocalDateTime end() {
-        return LocalDateTime.of(2026, 10, 22, 10, 0);
-    }
-
+    
     // Bygger en bokning i valfri status (sparas INTE)
     private Booking booking(BookingStatus status) {
         return new Booking(UUID.randomUUID(), List.of(UUID.randomUUID()), UUID.randomUUID(),
-                start(), end(), status);
+                START, END, status);
     }
 
     // Sparar en aktiv bokning i repot – för krock- och gränstester
@@ -72,7 +68,7 @@ class BookingValidatorTest {
             List<Equipment> equipments = List.of(availableEquipment());
 
             // Act + Assert
-            assertDoesNotThrow(() -> validator.validateCreate(equipments, member(), start(), end()));
+            assertDoesNotThrow(() -> validator.validateCreate(equipments, member(), START, END));
         }
         @Test
         void shouldThrowForEmptyEquipmentList() {
@@ -81,7 +77,7 @@ class BookingValidatorTest {
 
             // Act + Assert
             assertThrows(InvalidBookingRequestException.class,
-                    () -> validator.validateCreate(equipments, member(), start(), end()));
+                    () -> validator.validateCreate(equipments, member(), START, END));
         }
 
         @Test
@@ -91,7 +87,7 @@ class BookingValidatorTest {
 
             // Act + Assert
             assertThrows(InvalidBookingRequestException.class,
-                    () -> validator.validateCreate(equipments, member(), end(), start()));
+                    () -> validator.validateCreate(equipments, member(), END, START));
         }
 
         @Test
@@ -101,7 +97,7 @@ class BookingValidatorTest {
 
             // Act + Assert
             assertThrows(EquipmentUnavailableException.class,
-                    () -> validator.validateCreate(equipments, member(), start(), end()));
+                    () -> validator.validateCreate(equipments, member(), START, END));
         }
 
         @Test
@@ -109,15 +105,15 @@ class BookingValidatorTest {
             // Arrange
             User user = member();
             UUID itemId = UUID.randomUUID();
-            saveActiveBooking(user.getId(), itemId, start(), end());
-            saveActiveBooking(user.getId(), UUID.randomUUID(), start().plusDays(1), end().plusDays(1));
-            saveActiveBooking(user.getId(), UUID.randomUUID(), start().plusDays(2), end().plusDays(2));
+            saveActiveBooking(user.getId(), itemId, START, END);
+            saveActiveBooking(user.getId(), UUID.randomUUID(), START.plusDays(1), END.plusDays(1));
+            saveActiveBooking(user.getId(), UUID.randomUUID(), START.plusDays(2), END.plusDays(2));
 
             List<Equipment> equipments = List.of(availableEquipment());
 
             // Act + Assert
             assertThrows(BookingLimitExceededException.class,
-                    () -> validator.validateCreate(equipments, user, start(), end()));
+                    () -> validator.validateCreate(equipments, user, START, END));
         }
     }
 
@@ -128,8 +124,8 @@ class BookingValidatorTest {
         @Test
         void shouldPassForValidExtension() {
             // Arrange
-            Booking booking = saveActiveBooking(member().getId(), UUID.randomUUID(), start(), end());
-            LocalDateTime extendedDueDate = end().plusDays(1);
+            Booking booking = saveActiveBooking(member().getId(), UUID.randomUUID(), START, END);
+            LocalDateTime extendedDueDate = END.plusDays(1);
 
             // Act + Assert
             assertDoesNotThrow(() -> validator.validateExtend(booking, extendedDueDate));
@@ -139,7 +135,7 @@ class BookingValidatorTest {
         void shouldThrownForNonActiveBooking(){
             //Arrange
             Booking booking = booking(BookingStatus.CANCELED);
-            LocalDateTime extendedDueDate = end().plusDays(1);
+            LocalDateTime extendedDueDate = END.plusDays(1);
 
             //Act + Assert
             assertThrows(BookingConflictException.class, () -> validator.validateExtend(booking, extendedDueDate));
@@ -149,7 +145,7 @@ class BookingValidatorTest {
         void shouldThrowforReturnedBooking(){
             //Arrange
             Booking booking = booking(BookingStatus.RETURNED);
-            LocalDateTime extendedDueDate = end().plusDays(1);
+            LocalDateTime extendedDueDate = END.plusDays(1);
 
             //Act + Assert
             assertThrows(BookingConflictException.class, () -> validator.validateExtend(booking, extendedDueDate));
@@ -158,8 +154,8 @@ class BookingValidatorTest {
         @Test
         void shouldThrowForExtendedDueDateNotAfterCurrentDueDate(){
             //Arrange
-            Booking booking = saveActiveBooking(member().getId(), UUID.randomUUID(), start(), end());
-            LocalDateTime extendedDueDate = end().minusDays(1);
+            Booking booking = saveActiveBooking(member().getId(), UUID.randomUUID(), START, END);
+            LocalDateTime extendedDueDate = END.minusDays(1);
 
             //Act + Assert
             assertThrows(InvalidBookingRequestException.class, () -> validator.validateExtend(booking, extendedDueDate));
@@ -169,9 +165,9 @@ class BookingValidatorTest {
         void shouldThrowForExtendingIntoAnotherActiveBooking(){
             //Arrange
             UUID itemId = UUID.randomUUID();
-            Booking bookingA = saveActiveBooking(member().getId(), itemId, start(), end());
-            Booking bookingB = saveActiveBooking(member().getId(), itemId, end().plusDays(1), end().plusDays(3));
-            LocalDateTime extendedDueDate = end().plusDays(2);
+            Booking bookingA = saveActiveBooking(member().getId(), itemId, START, END);
+            Booking bookingB = saveActiveBooking(member().getId(), itemId, END.plusDays(1), END.plusDays(3));
+            LocalDateTime extendedDueDate = END.plusDays(2);
 
             //Act + Assert
             assertThrows(BookingConflictException.class, () -> validator.validateExtend(bookingA, extendedDueDate));
