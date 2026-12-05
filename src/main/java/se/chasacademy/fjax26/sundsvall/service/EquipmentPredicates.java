@@ -1,7 +1,9 @@
 package se.chasacademy.fjax26.sundsvall.service;
 
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
+import se.chasacademy.fjax26.sundsvall.model.EquipmentStatus;
 
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -9,6 +11,14 @@ import java.util.function.Predicate;
 public final class EquipmentPredicates {
 
     private EquipmentPredicates() {
+    }
+
+    public static Predicate<Equipment> warrantyExpired(LocalDate referenceDate) {
+        return e -> e.isWarrantyExpired(referenceDate);
+    }
+
+    public static Predicate<Equipment> isActiveInService() {
+        return e -> e.status()!= EquipmentStatus.DECOMMISSIONED && e.status() != EquipmentStatus.RETIRED;
     }
 
     public static Predicate<Equipment> categoryContains(String query) {

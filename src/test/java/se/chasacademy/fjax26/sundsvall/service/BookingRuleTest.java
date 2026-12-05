@@ -7,15 +7,17 @@ import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class BookingRuleTest {
+    LocalDate defaultDate = LocalDate.of(1970, 1, 1);
 
     private Equipment createEquipment() {
         return new Equipment(
-                UUID.randomUUID(), "Football", "A regular football", "SPORT", null, null, null
+                UUID.randomUUID(), "Football", "A regular football", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12
         );
     }
 

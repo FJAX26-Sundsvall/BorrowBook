@@ -5,20 +5,20 @@ import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static se.chasacademy.fjax26.sundsvall.service.EquipmentPredicates.manufacturerContains;
 
 public class EquipmentServiceTest {
 
     UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
+    LocalDate defaultDate = LocalDate.of(1970, 1, 1);
     
     @Test
     void shouldCreateEquipment() {
@@ -28,7 +28,7 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        Equipment actual = equipmentService.createEquipment(defaultUser,"Fotboll", "Round", "SPORT", null, null, null);
+        Equipment actual = equipmentService.createEquipment(defaultUser,"Fotboll", "Round", "SPORT", null, null, null, defaultDate, 12);
 
         // Assert
         assertNotNull(actual.getId());
@@ -45,7 +45,7 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> equipmentService.createEquipment(defaultUser,"Fotboll", "Round", null, null, null, null));
+        assertThrows(IllegalArgumentException.class, () -> equipmentService.createEquipment(defaultUser,"Fotboll", "Round", null, null, null, null, LocalDate.of(1970, 1, 1), 12));
     }
 
     @Test
@@ -56,8 +56,8 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         // Act
-        Equipment equipment1 = equipmentService.createEquipment(defaultUser,"Fotboll", "Round", "SPORT", null, null, null);
-        Equipment equipment2 = equipmentService.createEquipment(defaultUser,"Basketball", "Round", "SPORT", null, null, null);
+        Equipment equipment1 = equipmentService.createEquipment(defaultUser,"Fotboll", "Round", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
+        Equipment equipment2 = equipmentService.createEquipment(defaultUser,"Basketball", "Round", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
 
         // Assert
         assertNotEquals(equipment1.getId(), equipment2.getId());
@@ -69,7 +69,7 @@ public class EquipmentServiceTest {
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository(), new ActivityService(new InMemoryActivityRepository()));
         EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-        Equipment expected = equipmentService.createEquipment(defaultUser,"Fotboll", "Round", "SPORT", null, null, null);
+        Equipment expected = equipmentService.createEquipment(defaultUser,"Fotboll", "Round", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
 
         // Act
         Equipment actual = equipmentService.getEquipmentById(expected.getId());
@@ -88,10 +88,10 @@ public class EquipmentServiceTest {
                 new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         Equipment expectedRemoved = equipmentService.createEquipment(
-                defaultUser,"Fotball", "Round", "SPORT", null, null, null);
+                defaultUser,"Fotball", "Round", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
 
         Equipment expectedRemaining = equipmentService.createEquipment(
-                defaultUser,"Volvo", "Bil", "VEHICLE_CAR", null, null, null);
+                defaultUser,"Volvo", "Bil", "VEHICLE_CAR", null, null, null, LocalDate.of(1970, 1, 1), 12);
 
         // Act
         equipmentService.removeEquipment(defaultUser, expectedRemoved.getId());
@@ -109,7 +109,7 @@ public class EquipmentServiceTest {
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository(), new ActivityService(new InMemoryActivityRepository()));
         EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null);
+        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
 
         // Act
         String actual = equipmentService.getEquipmentByName("Fotball").getFirst().getName();
@@ -124,8 +124,8 @@ public class EquipmentServiceTest {
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository(), new ActivityService(new InMemoryActivityRepository()));
         EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null);
-        equipmentService.createEquipment(defaultUser,"Volvo", "Bil", "VEHICLE_CAR", null, null, null);
+        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser,"Volvo", "Bil", "VEHICLE_CAR", null, null, null, LocalDate.of(1970, 1, 1), 12);
 
         // Act
         List<Equipment> actual = equipmentService.getEquipmentByCategory("VEHICLE_CAR");
@@ -143,8 +143,8 @@ public class EquipmentServiceTest {
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository(), new ActivityService(new InMemoryActivityRepository()));
         EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null);
-        equipmentService.createEquipment(defaultUser,"Basketball", "Round", "SPORT", null, null, null);
+        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser,"Basketball", "Round", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
 
         // Act
         List<Equipment> actual = equipmentService.getAll();
@@ -174,8 +174,8 @@ public class EquipmentServiceTest {
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository(), new ActivityService(new InMemoryActivityRepository()));
         EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null);
-        equipmentService.createEquipment(defaultUser,"Fotball", "Rounder", "SPORT", null, null, null);
+        equipmentService.createEquipment(defaultUser,"Fotball", "Round", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser,"Fotball", "Rounder", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
 
         // Act
         List<Equipment> actual = equipmentService.getEquipmentByName("Fotball");
@@ -202,7 +202,7 @@ public class EquipmentServiceTest {
         Equipment equipment = equipmentService.createEquipment(
                 defaultUser,"Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "Yamaha Center",
-                Map.of("engine_cc", 599, "transmission", "6-speed manual"));
+                Map.of("engine_cc", 599, "transmission", "6-speed manual"), LocalDate.of(1970, 1, 1), 12);
 
         // Assert
         assertEquals("engine_cc", motoCategory.allowedAttributes().getFirst().name());
@@ -230,7 +230,7 @@ public class EquipmentServiceTest {
                         defaultUser,"Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                         "Yamaha", "Yamaha Center",
                         Map.of("engine_cc", 599
-                        )));
+                        ), LocalDate.of(1970, 1, 1), 12));
     }
 
     @Test
@@ -251,13 +251,13 @@ public class EquipmentServiceTest {
         assertDoesNotThrow(() -> equipmentService.createEquipment(
                 defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "Yamaha Center",
-                Map.of()
-        ));
+                Map.of(),
+                LocalDate.of(1970, 1, 1), 12));
         assertDoesNotThrow(() -> equipmentService.createEquipment(
                 defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "Yamaha Center",
-                null
-        ));
+                null,
+                LocalDate.of(1970, 1, 1), 12));
     }
 
     @Test
@@ -278,13 +278,13 @@ public class EquipmentServiceTest {
         Equipment yamaha = equipmentService.createEquipment(
                 defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "",
-                Map.of()
-        );
+                Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
         Equipment bmw = equipmentService.createEquipment(
                 defaultUser, "BMW S1000RR", "BMW bajk", "MOTO",
                 "", null,
-                Map.of()
-        );
+                Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
 
         // Assert
         assertEquals("Yamaha", yamaha.getManufacturer());
@@ -309,8 +309,8 @@ public class EquipmentServiceTest {
         Equipment yamaha = equipmentService.createEquipment(
                 defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "",
-                Map.of()
-        );
+                Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
         assertEquals(EquipmentStatus.AVAILABLE, yamaha.getStatus());
 
         // Act
@@ -336,8 +336,8 @@ public class EquipmentServiceTest {
         Equipment yamaha = equipmentService.createEquipment(
                 defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "",
-                Map.of()
-        );
+                Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
 
         Equipment equipmentMaintenance = equipmentService.markUnderMaintenance(defaultUser, yamaha.getId());
         assertEquals(EquipmentStatus.MAINTENANCE, equipmentMaintenance.getStatus());
@@ -364,8 +364,8 @@ public class EquipmentServiceTest {
         Equipment yamaha = equipmentService.createEquipment(
                 defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
                 "Yamaha", "",
-                Map.of()
-        );
+                Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
         Equipment retiredEquipment = equipmentService.retireEquipment(defaultUser, yamaha.getId());
         assertEquals(EquipmentStatus.RETIRED, retiredEquipment.getStatus());
 
@@ -383,8 +383,8 @@ public class EquipmentServiceTest {
     void searchShouldReturnAllWhenNameAndCategoryAreNull() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
-        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, guitar));
 
@@ -401,8 +401,8 @@ public class EquipmentServiceTest {
     void searchShouldReturnAllWhenNameAndCategoryAreBlank() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
-        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, guitar));
 
@@ -419,9 +419,9 @@ public class EquipmentServiceTest {
     void searchShouldFilterOnPartOfName() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
-        Equipment footballGoal = new Equipment(UUID.randomUUID(), "Football goal", "Large", "SPORT", null, null, null);
-        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment footballGoal = new Equipment(UUID.randomUUID(), "Football goal", "Large", "SPORT", null, null, null, defaultDate, 12);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, footballGoal, guitar));
 
@@ -438,8 +438,8 @@ public class EquipmentServiceTest {
     void searchShouldIgnoreCaseOnName() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
-        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, guitar));
 
@@ -456,9 +456,9 @@ public class EquipmentServiceTest {
     void searchShouldFilterOnCategoryIgnoringCase() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
-        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
-        Equipment volvo = new Equipment(UUID.randomUUID(), "Volvo", "Car", "VEHICLE_CAR", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null, defaultDate, 12);
+        Equipment volvo = new Equipment(UUID.randomUUID(), "Volvo", "Car", "VEHICLE_CAR", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, guitar, volvo));
 
@@ -475,9 +475,9 @@ public class EquipmentServiceTest {
     void searchShouldOnlyReturnItemsMatchingBothNameAndCategory() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
-        Equipment tennisRacket = new Equipment(UUID.randomUUID(), "Tennis racket", "Light", "SPORT", null, null, null);
-        Equipment tennisGame = new Equipment(UUID.randomUUID(), "Tennis game", "Board game", "GAMES", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment tennisRacket = new Equipment(UUID.randomUUID(), "Tennis racket", "Light", "SPORT", null, null, null, defaultDate, 12);
+        Equipment tennisGame = new Equipment(UUID.randomUUID(), "Tennis game", "Board game", "GAMES", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, tennisRacket, tennisGame));
 
@@ -494,7 +494,7 @@ public class EquipmentServiceTest {
     void searchShouldReturnEmptyListWhenNoMatch() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football));
 
@@ -511,7 +511,7 @@ public class EquipmentServiceTest {
     void searchShouldReturnEmptyListWhenNameMatchesButCategoryDoesNot() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football));
 
@@ -528,9 +528,9 @@ public class EquipmentServiceTest {
     void getEquipmentByNameShouldMatchPartOfNameIgnoringCase() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
-        Equipment footballGoal = new Equipment(UUID.randomUUID(), "Football goal", "Large", "SPORT", null, null, null);
-        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment footballGoal = new Equipment(UUID.randomUUID(), "Football goal", "Large", "SPORT", null, null, null, defaultDate, 12);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, footballGoal, guitar));
 
@@ -558,9 +558,9 @@ public class EquipmentServiceTest {
     void getEquipmentByCategoryShouldMatchPartOfCategoryIgnoringCase() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null);
-        Equipment volvo = new Equipment(UUID.randomUUID(), "Volvo", "Car", "VEHICLE_CAR", null, null, null);
-        Equipment bike = new Equipment(UUID.randomUUID(), "Bike", "Two wheels", "VEHICLE_BIKE", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment volvo = new Equipment(UUID.randomUUID(), "Volvo", "Car", "VEHICLE_CAR", null, null, null, defaultDate, 12);
+        Equipment bike = new Equipment(UUID.randomUUID(), "Bike", "Two wheels", "VEHICLE_BIKE", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, volvo, bike));
 
@@ -597,8 +597,8 @@ public class EquipmentServiceTest {
     void getEquipmentByManufacturerShouldIgnoreCase() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
-        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null, defaultDate, 12);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, baseball));
 
@@ -615,8 +615,8 @@ public class EquipmentServiceTest {
     void getEquipmentByManufacturerShouldSkipEquipmentWithoutManufacturer() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
-        Equipment hammer = new Equipment(UUID.randomUUID(), "Hammer", "Heavy", "TOOLS", null, null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null, defaultDate, 12);
+        Equipment hammer = new Equipment(UUID.randomUUID(), "Hammer", "Heavy", "TOOLS", null, null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, hammer));
 
@@ -633,7 +633,7 @@ public class EquipmentServiceTest {
     void getEquipmentByManufacturerShouldReturnEmptyListWhenNoMatch() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football));
 
@@ -650,8 +650,8 @@ public class EquipmentServiceTest {
     void getEquipmentByManufacturerShouldMatchPartOfManufacturer() {
         // Arrange
         EquipmentRepository repository = mock(EquipmentRepository.class);
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
-        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null, defaultDate, 12);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null, defaultDate, 12);
 
         when(repository.findAll()).thenReturn(List.of(football, baseball));
 
@@ -683,9 +683,9 @@ public class EquipmentServiceTest {
 
         CategoryService categoryService = new CategoryService(categoryRepository, new ActivityService(new InMemoryActivityRepository()));
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
-        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
-        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null, defaultDate, 12);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null, defaultDate, 12);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null, defaultDate, 12);
 
         equipmentRepository.save(football);
         equipmentRepository.save(baseball);
@@ -707,9 +707,9 @@ public class EquipmentServiceTest {
 
         CategoryService categoryService = new CategoryService(categoryRepository, new ActivityService(new InMemoryActivityRepository()));
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
-        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
-        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null, defaultDate, 12);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null, defaultDate, 12);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null, defaultDate, 12);
 
         equipmentRepository.save(football);
         equipmentRepository.save(baseball);
@@ -734,9 +734,9 @@ public class EquipmentServiceTest {
 
         CategoryService categoryService = new CategoryService(categoryRepository, new ActivityService(new InMemoryActivityRepository()));
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
-        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
-        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null, defaultDate, 12);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null, defaultDate, 12);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null, defaultDate, 12);
 
         equipmentRepository.save(football);
         equipmentRepository.save(baseball);
@@ -758,9 +758,9 @@ public class EquipmentServiceTest {
 
         CategoryService categoryService = new CategoryService(categoryRepository, new ActivityService(new InMemoryActivityRepository()));
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
-        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
-        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null, defaultDate, 12);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null, defaultDate, 12);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", "Volvo", "Berners", null, defaultDate, 12);
 
         equipmentRepository.save(football);
         equipmentRepository.save(baseball);
@@ -786,11 +786,11 @@ public class EquipmentServiceTest {
         CategoryService categoryService = new CategoryService(categoryRepository, new ActivityService(new InMemoryActivityRepository()));
         EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
-        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null);
-        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null);
-        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", null, "Berners", null);
-        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Electric guitar", "MUSIC_INSTRUMENTS", "Fender", null, null);
-        Equipment bike = new Equipment(UUID.randomUUID(), "Mountain Bike", "Bicycle", "SPORT", "Yamaha", null, null);
+        Equipment football = new Equipment(UUID.randomUUID(), "Football", "Round", "SPORT", "Adidas", null, null, defaultDate, 12);
+        Equipment baseball = new Equipment(UUID.randomUUID(), "Baseball", "Small", "SPORT", "Nike", null, null, defaultDate, 12);
+        Equipment car = new Equipment(UUID.randomUUID(), "Volvo", "Red Volvo V70", "CAR", null, "Berners", null, defaultDate, 12);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "Guitar", "Electric guitar", "MUSIC_INSTRUMENTS", "Fender", null, null, defaultDate, 12);
+        Equipment bike = new Equipment(UUID.randomUUID(), "Mountain Bike", "Bicycle", "SPORT", "Yamaha", null, null, defaultDate, 12);
 
         equipmentRepository.save(bike);
         equipmentRepository.save(football);
@@ -815,12 +815,12 @@ public class EquipmentServiceTest {
 
         Equipment football = new Equipment(
                 UUID.randomUUID(), "Football", "Round",
-                "SPORT", "Adidas", null, null
+                "SPORT", "Adidas", null, null, defaultDate, 12
         );
 
         Equipment guitar = new Equipment(
                 UUID.randomUUID(), "Guitar", "Acoustic",
-                "MUSIC", "Fender", null, null
+                "MUSIC", "Fender", null, null, defaultDate, 12
         );
 
         when(repository.findAll()).thenReturn(List.of(football, guitar));
@@ -844,12 +844,12 @@ public class EquipmentServiceTest {
 
         Equipment football = new Equipment(
                 UUID.randomUUID(), "Football", "Round",
-                "SPORT", "Adidas", null, null
+                "SPORT", "Adidas", null, null, defaultDate, 12
         );
 
         Equipment guitar = new Equipment(
                 UUID.randomUUID(), "Guitar", "Acoustic",
-                "MUSIC", "Adidas", null, null
+                "MUSIC", "Adidas", null, null, defaultDate, 12
         );
 
         when(repository.findAll()).thenReturn(List.of(football, guitar));
@@ -876,17 +876,17 @@ public class EquipmentServiceTest {
 
         Equipment football = new Equipment(
                 UUID.randomUUID(), "Football", "Round",
-                "SPORT", "Adidas", null, null
+                "SPORT", "Adidas", null, null, defaultDate, 12
         );
 
         Equipment guitar = new Equipment(
                 UUID.randomUUID(), "Guitar", "Acoustic",
-                "MUSIC", "Fender", null, null
+                "MUSIC", "Fender", null, null, defaultDate, 12
         );
 
         Equipment car = new Equipment(
                 UUID.randomUUID(), "Volvo", "Car",
-                "VEHICLE_CAR", "Volvo", null, null
+                "VEHICLE_CAR", "Volvo", null, null, defaultDate, 12
         );
 
         when(repository.findAll()).thenReturn(List.of(football, guitar, car));
@@ -914,8 +914,8 @@ public class EquipmentServiceTest {
         EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
 
         Equipment expected = equipmentService.createEquipment(
-                defaultUser, "Fotboll", "Round", "SPORT", null, null, null
-        );
+                defaultUser, "Fotboll", "Round", "SPORT", null, null, null,
+                LocalDate.of(1970, 1, 1), 12);
 
         // Act
         Equipment result = equipmentService.getEquipmentById(expected.getId());
@@ -948,6 +948,121 @@ public class EquipmentServiceTest {
         // Act & Assert
         assertThrows(NullPointerException.class,
                 () -> equipmentService.getEquipmentById(null));
+    }
+
+    @Test
+    void decommissionEquipmentShouldChangeStatusToDecommissionedAndPreventFurtherChanges() {
+        // Arrange
+        InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository();
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository(), new ActivityService(new InMemoryActivityRepository()));
+        EquipmentService equipmentService = new EquipmentService(repository, categoryService, new ActivityService(new InMemoryActivityRepository()));
+
+        Equipment equipment = equipmentService.createEquipment(
+                defaultUser, "Drill", "Cordless", "SPORT",
+                "Makita", null, null, LocalDate.of(2020, 1, 1), 12
+        );
+
+        // Act
+        Equipment decommissioned = equipmentService.decommissionEquipment(defaultUser, equipment.getId());
+
+        // Assert
+        assertEquals(EquipmentStatus.DECOMMISSIONED, decommissioned.getStatus());
+        assertThrows(IllegalStateException.class, () ->
+                equipmentService.markAsAvailable(defaultUser, equipment.getId()));
+        assertThrows(IllegalStateException.class, () ->
+                equipmentService.markAsBooked(defaultUser, equipment.getId()));
+        assertThrows(IllegalStateException.class, () ->
+                equipmentService.markUnderMaintenance(defaultUser, equipment.getId()));
+    }
+
+    @Test
+    void getEquipmentWithExpiredWarrantyShouldReturnOnlyExpiredItems() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        LocalDate referenceDate = LocalDate.of(2026, 6, 1);
+
+        // Expired warranty (purchased 2024-01-01 + 12 months -> expires 2025-01-01)
+        Equipment expiredEquipment = new Equipment(
+                UUID.randomUUID(), "Old Drill", "Desc", "TOOLS",
+                "Makita", null, null, EquipmentStatus.AVAILABLE,
+                LocalDate.of(2024, 1, 1), 12
+        );
+        // Active warranty (purchased 2026-01-01 + 12 months -> expires 2027-01-01)
+        Equipment validEquipment = new Equipment(
+                UUID.randomUUID(), "New Drill", "Desc", "TOOLS",
+                "Makita", null, null, EquipmentStatus.AVAILABLE,
+                LocalDate.of(2026, 1, 1), 12
+        );
+        // Unknown purchase date (should not be treated as expired)
+        Equipment unknownPurchaseDate = new Equipment(
+                UUID.randomUUID(), "Mystery Drill", "Desc", "TOOLS",
+                "Makita", null, null, EquipmentStatus.AVAILABLE,
+                null, 12
+        );
+
+        when(repository.findAll()).thenReturn(List.of(expiredEquipment, validEquipment, unknownPurchaseDate));
+        EquipmentService service = new EquipmentService(repository, mock(CategoryService.class), mock(ActivityService.class));
+
+        // Act
+        List<Equipment> result = service.getEquipmentWithExpiredWarranty(referenceDate);
+
+        // Assert
+        assertEquals(List.of(expiredEquipment), result);
+    }
+
+    @Test
+    void getEquipmentRequiringDecommissioningShouldExcludeAlreadyDecommissionedOrRetired() {
+        // Arrange
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+        LocalDate referenceDate = LocalDate.of(2026, 6, 1);
+        LocalDate expiredPurchaseDate = LocalDate.of(2024, 1, 1);
+
+        Equipment availableExpired = new Equipment(
+                UUID.randomUUID(), "Drill 1", "Desc", "TOOLS",
+                "Makita", null, null, EquipmentStatus.AVAILABLE,
+                expiredPurchaseDate, 12
+        );
+        Equipment maintenanceExpired = new Equipment(
+                UUID.randomUUID(), "Drill 2", "Desc", "TOOLS",
+                "Makita", null, null, EquipmentStatus.MAINTENANCE,
+                expiredPurchaseDate, 12
+        );
+        Equipment alreadyDecommissioned = new Equipment(
+                UUID.randomUUID(), "Drill 3", "Desc", "TOOLS",
+                "Makita", null, null, EquipmentStatus.DECOMMISSIONED,
+                expiredPurchaseDate, 12
+        );
+        Equipment alreadyRetired = new Equipment(
+                UUID.randomUUID(), "Drill 4", "Desc", "TOOLS",
+                "Makita", null, null, EquipmentStatus.RETIRED,
+                expiredPurchaseDate, 12
+        );
+        Equipment activeWarranty = new Equipment(
+                UUID.randomUUID(), "Drill 5", "Desc", "TOOLS",
+                "Makita", null, null, EquipmentStatus.AVAILABLE,
+                LocalDate.of(2026, 1, 1), 12
+        );
+
+        when(repository.findAll()).thenReturn(List.of(
+                availableExpired, maintenanceExpired, alreadyDecommissioned, alreadyRetired, activeWarranty
+        ));
+        EquipmentService service = new EquipmentService(repository, mock(CategoryService.class), mock(ActivityService.class));
+
+        // Act
+        List<Equipment> result = service.getEquipmentRequiringDecommissioning(referenceDate);
+
+        // Assert
+        assertEquals(List.of(availableExpired, maintenanceExpired), result);
+    }
+
+    @Test
+    void warrantyAnalysisMethodsShouldThrowWhenReferenceDateIsNull() {
+        // Arrange
+        EquipmentService service = new EquipmentService(mock(EquipmentRepository.class), mock(CategoryService.class), mock(ActivityService.class));
+
+        // Act & Assert
+        assertThrows(NullPointerException.class, () -> service.getEquipmentWithExpiredWarranty(null));
+        assertThrows(NullPointerException.class, () -> service.getEquipmentRequiringDecommissioning(null));
     }
 
 }

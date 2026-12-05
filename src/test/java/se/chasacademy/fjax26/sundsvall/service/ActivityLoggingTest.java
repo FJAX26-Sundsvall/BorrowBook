@@ -7,6 +7,7 @@ import se.chasacademy.fjax26.sundsvall.exceptions.UnauthorizedAccessException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -111,8 +112,8 @@ class ActivityLoggingTest {
         categoryService.createCategory(admin, "CAT-1", "Tools", admin.getId(), List.of());
 
         Equipment eq = equipmentService.createEquipment(
-                leader, "Drill", "Cordless drill", "CAT-1", "Makita", "Ahlsell", Map.of()
-        );
+                leader, "Drill", "Cordless drill", "CAT-1", "Makita", "Ahlsell", Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
         assertEquals(ActivityType.EQUIPMENT_CREATED, lastActivity().type());
         assertEquals(leader.getId(), lastActivity().userId());
 
@@ -137,11 +138,11 @@ class ActivityLoggingTest {
     void equipmentService_shouldLogUnauthorizedAccessWhenMemberModifiesEquipment() {
         categoryService.createCategory(admin, "CAT-1", "Tools", admin.getId(), List.of());
         Equipment eq = equipmentService.createEquipment(
-                admin, "Drill", "Cordless drill", "CAT-1", "Makita", "Ahlsell", Map.of()
-        );
+                admin, "Drill", "Cordless drill", "CAT-1", "Makita", "Ahlsell", Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
 
         assertThrows(UnauthorizedAccessException.class, () ->
-                equipmentService.createEquipment(member, "Saw", "Hand saw", "CAT-1", "Bosch", "Biltema", Map.of())
+                equipmentService.createEquipment(member, "Saw", "Hand saw", "CAT-1", "Bosch", "Biltema", Map.of(), LocalDate.of(1970, 1, 1), 12)
         );
         assertEquals(ActivityType.UNAUTHORIZED_ACCESS, lastActivity().type());
 
@@ -183,11 +184,11 @@ class ActivityLoggingTest {
     void bookingService_shouldLogCreateCancelAndReturnForAuthorizedUsers() {
         categoryService.createCategory(admin, "CAT-1", "Sports", admin.getId(), List.of());
         Equipment eq1 = equipmentService.createEquipment(
-                admin, "Ball 1", "Football", "CAT-1", "Adidas", "Stadium", Map.of()
-        );
+                admin, "Ball 1", "Football", "CAT-1", "Adidas", "Stadium", Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
         Equipment eq2 = equipmentService.createEquipment(
-                admin, "Ball 2", "Football", "CAT-1", "Nike", "Stadium", Map.of()
-        );
+                admin, "Ball 2", "Football", "CAT-1", "Nike", "Stadium", Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
 
         LocalDateTime now = LocalDateTime.now();
 
@@ -216,8 +217,8 @@ class ActivityLoggingTest {
     void bookingService_shouldLogUnauthorizedAccessWhenMemberCallsProtectedMethods() {
         categoryService.createCategory(admin, "CAT-1", "Sports", admin.getId(), List.of());
         Equipment eq = equipmentService.createEquipment(
-                admin, "Ball", "Football", "CAT-1", "Adidas", "Stadium", Map.of()
-        );
+                admin, "Ball", "Football", "CAT-1", "Adidas", "Stadium", Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
         LocalDateTime now = LocalDateTime.now();
         Booking existingBooking = bookingService.createBooking(
                 admin, List.of(eq), member, now, now.plusDays(3)
@@ -249,8 +250,8 @@ class ActivityLoggingTest {
     void bookingService_shouldLogExtendBookingForOwnerAndAuthorizedUsers() {
         categoryService.createCategory(admin, "CAT-1", "Sports", admin.getId(), List.of());
         Equipment eq = equipmentService.createEquipment(
-                admin, "Ball", "Football", "CAT-1", "Adidas", "Stadium", Map.of()
-        );
+                admin, "Ball", "Football", "CAT-1", "Adidas", "Stadium", Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
 
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime originalDueDate = now.plusDays(3);
@@ -282,8 +283,8 @@ class ActivityLoggingTest {
     void bookingService_shouldLogUnauthorizedAccessWhenOtherMemberExtendsBooking() {
         categoryService.createCategory(admin, "CAT-1", "Sports", admin.getId(), List.of());
         Equipment eq = equipmentService.createEquipment(
-                admin, "Ball", "Football", "CAT-1", "Adidas", "Stadium", Map.of()
-        );
+                admin, "Ball", "Football", "CAT-1", "Adidas", "Stadium", Map.of(),
+                LocalDate.of(1970, 1, 1), 12);
 
         LocalDateTime now = LocalDateTime.now();
         Booking booking = bookingService.createBooking(

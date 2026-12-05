@@ -10,6 +10,7 @@ import se.chasacademy.fjax26.sundsvall.repository.json.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -127,7 +128,7 @@ public class Main {
 
 
             Category demoCategory = categoryService.createCategory(demoUser, "DEMO", "DemoCategory", currentUser.getId(), null);
-            Equipment activityDemoEquipment = equipmentService.createEquipment(demoUser, "Activity Demo Equipment", "DemoDesc", demoCategory.id(), "DemoManu", "DemoSupplier", null);
+            Equipment activityDemoEquipment = equipmentService.createEquipment(demoUser, "Activity Demo Equipment", "DemoDesc", demoCategory.id(), "DemoManu", "DemoSupplier", null, LocalDate.of(1970, 1, 1), 12);
 
 
             currentUser = admin;

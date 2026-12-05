@@ -8,6 +8,7 @@ import se.chasacademy.fjax26.sundsvall.service.ActivityService;
 import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,7 +18,8 @@ public class InMemoryEquipmentRepositoryTest {
 
     UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
-
+    LocalDate defaultDate = LocalDate.of(1970, 1, 1);
+    
     @Test
     void getAllShouldReturnAllSavedEquipment() {
         //Arrange
@@ -25,8 +27,8 @@ public class InMemoryEquipmentRepositoryTest {
         UUID footballId = repository.generateRandomId();
         UUID guitarId = repository.generateRandomId();
 
-        Equipment football = new Equipment(footballId, "Fotboll", "En vanlig fotboll", "BALL", null, null, null);
-        Equipment guitar = new Equipment(guitarId, "Gibson", "En sällsynt Gibson värd 1 miljon", "GUITAR", null, null, null);
+        Equipment football = new Equipment(footballId, "Fotboll", "En vanlig fotboll", "BALL", null, null, null, defaultDate, 12);
+        Equipment guitar = new Equipment(guitarId, "Gibson", "En sällsynt Gibson värd 1 miljon", "GUITAR", null, null, null, defaultDate, 12);
 
         repository.save(football);
         repository.save(guitar);
@@ -64,7 +66,9 @@ public class InMemoryEquipmentRepositoryTest {
                 "BALL",
                 null,
                 null,
-                null
+                null,
+                defaultDate,
+                12
         );
 
         Equipment guitar = new Equipment(
@@ -74,7 +78,9 @@ public class InMemoryEquipmentRepositoryTest {
                 "MUSIC_INSTRUMENTS",
                 null,
                 null,
-                null
+                null,
+                defaultDate,
+                12
         );
 
 

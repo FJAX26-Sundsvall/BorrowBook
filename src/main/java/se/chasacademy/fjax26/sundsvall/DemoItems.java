@@ -6,6 +6,7 @@ import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -41,16 +42,16 @@ public class DemoItems {
         UUID defaultID = UUID.fromString("00000000-0000-0000-0000-000000000001");
         User defaultUser = new User(defaultID, "DefaultUser", "DemoContact@demo.demo", UserRole.ADMIN);
 
-        equipmentService.createEquipment(defaultUser,"OverDueItem", "DelayedItem", "SPORT", "Sleepy", "Alert AB", null);
-        equipmentService.createEquipment(defaultUser, "Football", "Round ball", "SPORT", "Adidas", "Unisport", Map.of("size", "M"));
-        equipmentService.createEquipment(defaultUser, "Baseball", "Small and hard ball", "SPORT", "Nike", "Sports Wholesaler", Map.of("size", "M"));
-        equipmentService.createEquipment(defaultUser, "Mazda", "Reliable car", "VEHICLE_CAR", "Mazda", "Auto Center", Map.of("color", "Red"));
-        equipmentService.createEquipment(defaultUser, "Volvo", "Comfortable car", "VEHICLE_CAR", "Volvo", "Auto Center", Map.of("color", "Blue"));
-        equipmentService.createEquipment(defaultUser, "Yamaha Drums", "Drum kit", "MUSIC_INSTRUMENTS", "Yamaha", "Music Store", Map.of("size", "Large"));
-        equipmentService.createEquipment(defaultUser, "Gibson Guitar", "Electric guitar", "MUSIC_INSTRUMENTS", "Gibson", "Music Store", Map.of("size", "Medium"));
-        equipmentService.createEquipment(defaultUser, "Baseball", "Round ball", "SPORT", null, null, null);
-        equipmentService.createEquipment(defaultUser, "Mazda", "Reliable car", "VEHICLE_CAR", "Mazda", null, Map.of("color", "White", "doors", 5));
-        equipmentService.createEquipment(defaultUser, "Yamaha Drums", "Drum kit", "MUSIC_INSTRUMENTS", null, null, null);
+        equipmentService.createEquipment(defaultUser,"OverDueItem", "DelayedItem", "SPORT", "Sleepy", "Alert AB", null, LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser, "Football", "Round ball", "SPORT", "Adidas", "Unisport", Map.of("size", "M"), LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser, "Baseball", "Small and hard ball", "SPORT", "Nike", "Sports Wholesaler", Map.of("size", "M"), LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser, "Mazda", "Reliable car", "VEHICLE_CAR", "Mazda", "Auto Center", Map.of("color", "Red"), LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser, "Volvo", "Comfortable car", "VEHICLE_CAR", "Volvo", "Auto Center", Map.of("color", "Blue"), LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser, "Yamaha Drums", "Drum kit", "MUSIC_INSTRUMENTS", "Yamaha", "Music Store", Map.of("size", "Large"), LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser, "Gibson Guitar", "Electric guitar", "MUSIC_INSTRUMENTS", "Gibson", "Music Store", Map.of("size", "Medium"), LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser, "Baseball", "Round ball", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser, "Mazda", "Reliable car", "VEHICLE_CAR", "Mazda", null, Map.of("color", "White", "doors", 5), LocalDate.of(1970, 1, 1), 12);
+        equipmentService.createEquipment(defaultUser, "Yamaha Drums", "Drum kit", "MUSIC_INSTRUMENTS", null, null, null, LocalDate.of(1970, 1, 1), 12);
 
         equipmentService.markUnderMaintenance(
                 defaultUser, equipmentService.getEquipmentByName("Mazda").getFirst().getId()
