@@ -14,6 +14,7 @@ import se.chasacademy.fjax26.sundsvall.service.CategoryService;
 import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 import se.chasacademy.fjax26.sundsvall.service.UserService;
 
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 
@@ -46,8 +47,8 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
                 "SPORT",
                 "Adidas",
                 "Unisport",
-                Map.of("size", "M")
-        );
+                Map.of("size", "M"),
+                LocalDate.of(1970, 1, 1), 12);
 
         // Act
         String result =
@@ -87,8 +88,8 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
                 "VEHICLE_CAR",
                 "Mazda",
                 "Auto Center",
-                Map.of("color", "Red")
-        );
+                Map.of("color", "Red"),
+                LocalDate.of(1970, 1, 1), 12);
 
         Equipment equipment = equipmentService.getEquipmentByName("Mazda").getFirst();
 
@@ -122,9 +123,9 @@ class PrintOutAllThroughServicesFromRepositoriesTest {
         UserService userService = new UserService(new InMemoryUserRepository(), equipmentService, mock(ActivityService.class));
 
         Equipment football = equipmentService.createEquipment(
-                defaultUser, "Football", "Round ball", "SPORT", null, null, null);
+                defaultUser, "Football", "Round ball", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
         Equipment volvo = equipmentService.createEquipment(
-                defaultUser, "Volvo", "Comfortable car", "VEHICLE_CAR", null, null, null);
+                defaultUser, "Volvo", "Comfortable car", "VEHICLE_CAR", null, null, null, LocalDate.of(1970, 1, 1), 12);
 
         userService.createUser(defaultUser, "Kalle", "kalle@mail.com", UserRole.MEMBER);
         userService.createUser(defaultUser, "Karin", "karin@mail.com", UserRole.LEADER);

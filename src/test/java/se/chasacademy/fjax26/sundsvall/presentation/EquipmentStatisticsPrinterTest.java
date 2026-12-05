@@ -3,6 +3,7 @@ package se.chasacademy.fjax26.sundsvall.presentation;
 import org.junit.jupiter.api.Test;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -10,6 +11,8 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EquipmentStatisticsPrinterTest {
+
+    LocalDate defaultDate = LocalDate.of(1970, 1, 1);
 
     @Test
     void shouldDisplayEquipmentNameAndUsageCount() {
@@ -24,7 +27,10 @@ class EquipmentStatisticsPrinterTest {
                 "BALL",
                 "Adidas",
                 "Stadium",
-                Map.of()
+                Map.of(),
+                defaultDate,
+                12
+
         );
 
         Map<UUID, Long> usageCount = Map.of(equipmentId, 3L);
@@ -53,7 +59,9 @@ class EquipmentStatisticsPrinterTest {
                 "BALL",
                 "Adidas",
                 "Stadium",
-                Map.of()
+                Map.of(),
+                defaultDate,
+                12
         );
 
         Equipment guitar = new Equipment(
@@ -63,7 +71,9 @@ class EquipmentStatisticsPrinterTest {
                 "MUSIC_INSTRUMENTS",
                 "Gibson",
                 "Thomann",
-                Map.of()
+                Map.of(),
+                defaultDate,
+                12
         );
 
         Equipment car = new Equipment(
@@ -73,7 +83,9 @@ class EquipmentStatisticsPrinterTest {
                 "VEHICLE",
                 "Volvo",
                 "Volvo Cars",
-                Map.of()
+                Map.of(),
+                defaultDate,
+                12
         );
 
         List<Equipment> equipmentList = List.of(

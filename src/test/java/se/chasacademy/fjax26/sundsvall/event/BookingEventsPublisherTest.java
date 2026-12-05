@@ -24,11 +24,7 @@ import se.chasacademy.fjax26.sundsvall.service.EquipmentService;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -109,7 +105,7 @@ class BookingEventsPublisherTest {
     }
 
     private Equipment createEquipment(String name) {
-        return equipmentService.createEquipment(defaultUser, name, "Test item", "SPORT", null, null, null);
+        return equipmentService.createEquipment(defaultUser, name, "Test item", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
     }
 
     private User createUser(UserRole role) {
