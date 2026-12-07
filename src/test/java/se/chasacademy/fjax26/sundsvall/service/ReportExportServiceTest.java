@@ -12,7 +12,6 @@ import se.chasacademy.fjax26.sundsvall.model.BookingStatus;
 import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.model.ExportFormat;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -58,8 +57,8 @@ public class ReportExportServiceTest {
     private Equipment createEquipment(String name) {
         return equipmentService.createEquipment(
                 defaultUser, name, "Test equipment",
-                "SPORT", null, null, null,
-                LocalDate.of(1970, 1, 1), 12);
+                "SPORT", null, null, null
+        );
     }
 
     private Booking saveBookingWithStatus(

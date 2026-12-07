@@ -52,7 +52,7 @@ public class EquipmentStatisticsServiceTest {
     }
 
     private Equipment createEquipment(String name, String categoryId) {
-        return equipmentService.createEquipment(defaultUser, name, "Test equipment", categoryId, null, null, null, LocalDate.of(1970, 1, 1), 12);
+        return equipmentService.createEquipment(defaultUser, name, "Test equipment", categoryId, null, null, null);
     }
 
     private Booking saveReturnedBookingForUser(UUID customerId, LocalDateTime dueDate, Equipment... items) {
@@ -198,8 +198,8 @@ public class EquipmentStatisticsServiceTest {
         Equipment football = createEquipment("Football");
         Equipment basketball = createEquipment("Basketball");
         Equipment hammer = equipmentService.createEquipment(
-                defaultUser, "Hammer", "Test equipment", "TOOL", null, null, null,
-                LocalDate.of(1970, 1, 1), 12);
+                defaultUser, "Hammer", "Test equipment", "TOOL", null, null, null
+        );
 
         saveBookingWithStatus(BookingStatus.BORROWED,
                 football.getId(), basketball.getId(), hammer.getId());
@@ -262,9 +262,9 @@ public class EquipmentStatisticsServiceTest {
     @Test
     void shouldGetBookingCountByCategory() {
         // Arrange
-        Equipment sport1 = equipmentService.createEquipment(defaultUser, "Basketboll", "Rund", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
-        Equipment sport2 = equipmentService.createEquipment(defaultUser, "Fotboll", "Rund", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
-        Equipment tool1 = equipmentService.createEquipment(defaultUser, "Hammar", "Snabb", "TOOL", null, null, null, LocalDate.of(1970, 1, 1), 12);
+        Equipment sport1 = equipmentService.createEquipment(defaultUser, "Basketboll", "Rund", "SPORT", null, null, null);
+        Equipment sport2 = equipmentService.createEquipment(defaultUser, "Fotboll", "Rund", "SPORT", null, null, null);
+        Equipment tool1 = equipmentService.createEquipment(defaultUser, "Hammar", "Snabb", "TOOL", null, null, null);
 
         saveBookingWithStatus(BookingStatus.BORROWED, sport1.getId());
         saveBookingWithStatus(BookingStatus.RETURNED, sport1.getId());

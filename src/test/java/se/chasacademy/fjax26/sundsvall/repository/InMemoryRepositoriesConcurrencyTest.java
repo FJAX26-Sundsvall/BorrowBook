@@ -7,7 +7,6 @@ import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentNotFoundException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.service.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -103,8 +102,8 @@ class InMemoryRepositoriesConcurrencyTest {
                         TEST_CATEGORY_ID,
                         "Makita",
                         "Ahlsell",
-                        Map.of(),
-                        LocalDate.of(1970, 1, 1), 12);
+                        Map.of()
+                );
                 createdIds.add(created.getId());
 
                 assertEquals(name, equipmentService.getEquipmentById(created.getId()).getName());
@@ -181,8 +180,8 @@ class InMemoryRepositoriesConcurrencyTest {
                         TEST_CATEGORY_ID,
                         "Bosch",
                         "Biltema",
-                        Map.of(),
-                        LocalDate.of(1970, 1, 1), 12);
+                        Map.of()
+                );
 
                 Booking booking = bookingService.createBooking(
                         adminUser,

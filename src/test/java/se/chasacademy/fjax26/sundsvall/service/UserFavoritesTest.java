@@ -7,7 +7,6 @@ import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -17,8 +16,6 @@ import static org.mockito.Mockito.*;
 
 public class UserFavoritesTest {
 
-    LocalDate defaultDate = LocalDate.of(1970, 1, 1);
-
     @Test
     public void shouldAddEquipmentToUserFavorites() {
         // Arrange
@@ -26,7 +23,7 @@ public class UserFavoritesTest {
         UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
         when(equipmentService.getAll()).thenReturn(List.of(football));
@@ -45,7 +42,7 @@ public class UserFavoritesTest {
         UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
         when(equipmentService.getAll()).thenReturn(List.of(football));
@@ -68,9 +65,9 @@ public class UserFavoritesTest {
         User kalle = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
         User karin = new User(UUID.randomUUID(), "fakeKarin", "karin@mail.com", UserRole.LEADER);
         User admin = new User(UUID.randomUUID(), "fakeAdmin", "admin@mail.com", UserRole.ADMIN);
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
-        Equipment guitar = new Equipment(UUID.randomUUID(), "fakeGuitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null, defaultDate, 12);
-        Equipment volvo = new Equipment(UUID.randomUUID(), "fakeVolvo", "Car", "VEHICLE_CAR", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "fakeGuitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
+        Equipment volvo = new Equipment(UUID.randomUUID(), "fakeVolvo", "Car", "VEHICLE_CAR", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
         when(equipmentService.getEquipmentById(guitar.getId())).thenReturn(guitar);
@@ -96,8 +93,8 @@ public class UserFavoritesTest {
         UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
-        Equipment guitar = new Equipment(UUID.randomUUID(), "fakeGuitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "fakeGuitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
         when(equipmentService.getEquipmentById(guitar.getId())).thenReturn(guitar);
@@ -120,7 +117,7 @@ public class UserFavoritesTest {
         UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
         when(equipmentService.getAll()).thenReturn(List.of(football));
 
@@ -138,7 +135,7 @@ public class UserFavoritesTest {
         UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
         when(equipmentService.getAll()).thenReturn(List.of(football));
@@ -159,8 +156,8 @@ public class UserFavoritesTest {
         UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
-        Equipment guitar = new Equipment(UUID.randomUUID(), "fakeGuitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
+        Equipment guitar = new Equipment(UUID.randomUUID(), "fakeGuitar", "Acoustic", "MUSIC_INSTRUMENTS", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
         when(equipmentService.getEquipmentById(guitar.getId())).thenReturn(guitar);
@@ -197,7 +194,7 @@ public class UserFavoritesTest {
         EquipmentService equipmentService = mock(EquipmentService.class);
         UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
 
@@ -270,7 +267,7 @@ public class UserFavoritesTest {
         UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
 
@@ -287,7 +284,7 @@ public class UserFavoritesTest {
         EquipmentService equipmentService = mock(EquipmentService.class);
         UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
 
@@ -305,7 +302,7 @@ public class UserFavoritesTest {
         UserService userService = new UserService(mock(UserRepository.class), equipmentService, mock(ActivityService.class));
 
         User user = new User(UUID.randomUUID(), "fakeKalle", "kalle@mail.com", UserRole.MEMBER);
-        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null, defaultDate, 12);
+        Equipment football = new Equipment(UUID.randomUUID(), "fakeFootball", "Round", "SPORT", null, null, null);
 
         when(equipmentService.getEquipmentById(football.getId())).thenReturn(football);
 

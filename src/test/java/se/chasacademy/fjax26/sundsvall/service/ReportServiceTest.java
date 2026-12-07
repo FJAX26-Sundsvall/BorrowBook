@@ -9,7 +9,6 @@ import se.chasacademy.fjax26.sundsvall.model.Equipment;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
 import java.time.Clock;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +32,6 @@ class ReportServiceTest {
     private final UUID kayakId = UUID.fromString("00000000-0000-0000-0000-0000000000a2");
 
     private final LocalDateTime bookingDate = LocalDateTime.of(2026, 11, 1, 10, 0);
-    LocalDate defaultDate = LocalDate.of(1970, 1, 1);
 
     @BeforeEach
     void setUp() {
@@ -47,8 +45,8 @@ class ReportServiceTest {
         bookingService = new BookingService(bookingRepository, activityService, equipmentService, bookingEventPublisher, clock);
         reportService = new ReportService(bookingService, equipmentService);
 
-        equipmentRepository.save(new Equipment(tentId, "Tent", "Two-person tent", "SPORT", null, null, Map.of(), defaultDate, 12));
-        equipmentRepository.save(new Equipment(kayakId, "Kayak", "Single kayak", "SPORT", null, null, Map.of(), defaultDate, 12));
+        equipmentRepository.save(new Equipment(tentId, "Tent", "Two-person tent", "SPORT", null, null, Map.of()));
+        equipmentRepository.save(new Equipment(kayakId, "Kayak", "Single kayak", "SPORT", null, null, Map.of()));
     }
 
     private Booking saveBooking(UUID itemId, LocalDateTime dueDate, BookingStatus status) {

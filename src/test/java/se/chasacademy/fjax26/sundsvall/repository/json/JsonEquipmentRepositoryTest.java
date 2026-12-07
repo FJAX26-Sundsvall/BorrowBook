@@ -9,15 +9,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class JsonEquipmentRepositoryTest {
-
-    LocalDate defaultDate = LocalDate.of(1970, 1, 1);
 
     @TempDir
     Path tempDir;
@@ -35,9 +32,7 @@ class JsonEquipmentRepositoryTest {
                 "Yamaha",
                 "Music Store",
                 Map.of("strings", 6, "color", "black"),
-                EquipmentStatus.BOOKED,
-                defaultDate,
-                12
+                EquipmentStatus.BOOKED
         );
         repository.save(equipment);
 
@@ -63,9 +58,7 @@ class JsonEquipmentRepositoryTest {
                 "BALL",
                 null,
                 null,
-                null,
-                defaultDate,
-                12
+                null
         );
 
         // Act

@@ -4,8 +4,7 @@ public enum EquipmentStatus {
     AVAILABLE("Available"),
     BOOKED("Booked"),
     MAINTENANCE("Maintenance"),
-    RETIRED("Retired"),
-    DECOMMISSIONED("Decommissioned"); // warranty expired
+    RETIRED("Retired");
 
     private final String displayName;
 

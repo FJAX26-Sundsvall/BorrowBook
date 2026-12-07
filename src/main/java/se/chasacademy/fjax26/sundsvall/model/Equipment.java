@@ -2,22 +2,17 @@ package se.chasacademy.fjax26.sundsvall.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import java.time.LocalDate;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
-public record Equipment(
-        UUID id, String name, String description, String categoryId, String manufacturer,
-        String supplier, Map<String, Object> attributes, EquipmentStatus status, LocalDate purchaseDate,
-        int warrantyDurationMonths
-) {
+public record Equipment(UUID id, String name, String description, String categoryId, String manufacturer,
+                         String supplier, Map<String, Object> attributes, EquipmentStatus status) {
 
     public static final String UNKNOWN = "Unknown";
 
-    public Equipment(UUID id, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes, LocalDate purchaseDate, int warrantyDurationMonths) {
-        this(id, name, description, categoryId, manufacturer, supplier, attributes, EquipmentStatus.AVAILABLE, purchaseDate, warrantyDurationMonths);
+    public Equipment(UUID id, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
+        this(id, name, description, categoryId, manufacturer, supplier, attributes, EquipmentStatus.AVAILABLE);
     }
 
     public Equipment {
@@ -25,7 +20,6 @@ public record Equipment(
         Objects.requireNonNull(categoryId, "Category cannot be null");
         Objects.requireNonNull(name, "Name cannot be null");
         Objects.requireNonNull(description, "Description cannot be null");
-        if (warrantyDurationMonths < 0) throw new IllegalArgumentException("Warranty duration cannot be negative");
 
         status = status != null ? status : EquipmentStatus.AVAILABLE;
 
@@ -54,20 +48,6 @@ public record Equipment(
         );
     }
 
-    public Optional<LocalDate> findPurchaseDate() {
-        return Optional.ofNullable(purchaseDate);
-    }
-
-    public Optional<LocalDate> warrantyExpirationDate() {
-        return findPurchaseDate().map(date -> date.plusMonths(warrantyDurationMonths));
-    }
-
-    public boolean isWarrantyExpired(LocalDate date) {
-        return warrantyExpirationDate()
-                .map(date::isAfter)
-                .orElse(false);
-    }
-
     public UUID getId() {
         return id;
     }
@@ -87,7 +67,7 @@ public record Equipment(
 
     public Equipment withStatus(EquipmentStatus newStatus) {
         Objects.requireNonNull(newStatus, "Status cannot be null");
-        return new Equipment(id, name, description, categoryId, manufacturer, supplier, attributes, newStatus, purchaseDate, warrantyDurationMonths);
+        return new Equipment(id, name, description, categoryId, manufacturer, supplier, attributes, newStatus);
     }
 
     @JsonIgnore

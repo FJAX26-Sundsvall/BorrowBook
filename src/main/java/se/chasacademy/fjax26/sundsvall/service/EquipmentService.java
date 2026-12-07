@@ -5,7 +5,6 @@ import se.chasacademy.fjax26.sundsvall.exceptions.UnauthorizedAccessException;
 import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
-import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -29,20 +28,18 @@ public class EquipmentService {
     /// 2. Rejects any unpermitted attributes not defined in the category's allowed attributes.
     /// 3. Ensures all required attributes are present and that all provided values match their expected data types.
     ///
-    /// @param name                   Name of the equipment (e.g., "Snowshovel Automatical 3000").
-    /// @param description            Free-text description providing details about condition, usage, or extra context.
-    /// @param categoryId             ID of the target category governing the allowed attributes.
-    /// @param manufacturer           Brand or manufacturer name (e.g., "Makita", "Salomon"). Optional / can be null.
-    /// @param supplier               Retailer or point of purchase (e.g., "Biltema", "Ahlsell"). Optional / can be null.
-    /// @param attributes             Key-value map holding concrete attribute values (e.g., `{"length_cm": 180, "size": 43}`).
+    /// @param name         Name of the equipment (e.g., "Snowshovel Automatical 3000").
+    /// @param description  Free-text description providing details about condition, usage, or extra context.
+    /// @param categoryId   ID of the target category governing the allowed attributes.
+    /// @param manufacturer Brand or manufacturer name (e.g., "Makita", "Salomon"). Optional / can be null.
+    /// @param supplier     Retailer or point of purchase (e.g., "Biltema", "Ahlsell"). Optional / can be null.
+    /// @param attributes   Key-value map holding concrete attribute values (e.g., `{"length_cm": 180, "size": 43}`).
     ///                   Can be empty or null if the category has no required attributes.
-    /// @param purchaseDate
-    /// @param warrantyDurationMonths
     /// @return The saved Equipment instance with a generated unique ID.
     /// @throws IllegalArgumentException if the category is not found, if unknown attributes are supplied,
     ///                                  if a required attribute is missing, or if an attribute value has the wrong type.
 
-    public Equipment createEquipment(User performedBy, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes, LocalDate purchaseDate, int warrantyDurationMonths) {
+    public Equipment createEquipment(User performedBy, String name, String description, String categoryId, String manufacturer, String supplier, Map<String, Object> attributes) {
         Objects.requireNonNull(performedBy, "Performed by cannot be null");
 
         requireEquipmentPermission(performedBy, "Attempt at creating equipment");
@@ -70,7 +67,7 @@ public class EquipmentService {
             }
         }
 
-        Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId, manufacturer, supplier, inputAttributes, purchaseDate, warrantyDurationMonths);
+        Equipment equipment = new Equipment(repository.generateRandomId(), name, description, categoryId, manufacturer, supplier, inputAttributes);
         repository.save(equipment);
         activityService.logActivity(performedBy.getId(),ActivityType.EQUIPMENT_CREATED, "Equipment successfully created");
         return equipment;
@@ -136,10 +133,6 @@ public class EquipmentService {
         return updateStatus(performedBy, id, EquipmentStatus.RETIRED);
     }
 
-    public Equipment decommissionEquipment(User performedBy, UUID id) {
-        return updateStatus(performedBy, id, EquipmentStatus.DECOMMISSIONED);
-    }
-
     /// Internal helper method handling status updates and state transition validations.
     ///
     /// Ensures business invariants:
@@ -164,10 +157,6 @@ public class EquipmentService {
             throw new IllegalStateException("Cannot change status on retired product");
         }
 
-        if (currentStatus == EquipmentStatus.DECOMMISSIONED && newStatus != EquipmentStatus.DECOMMISSIONED) {
-            throw new IllegalStateException("Cannot change status on decommissioned product");
-        }
-
         if (newStatus == EquipmentStatus.BOOKED && currentStatus != EquipmentStatus.AVAILABLE) {
             throw new IllegalStateException("Cannot only book equipment with available status");
         }
@@ -177,26 +166,6 @@ public class EquipmentService {
         activityService.logActivity(performedBy.getId(), ActivityType.EQUIPMENT_STATUS_CHANGED, "Equipment status changed to " + newStatus.name());
 
         return updatedEquipment;
-    }
-
-    // equipment with expired warranty
-    public List<Equipment> getEquipmentWithExpiredWarranty() {
-        return getEquipmentWithExpiredWarranty(LocalDate.now());
-    }
-    public List<Equipment> getEquipmentWithExpiredWarranty(LocalDate referenceDate) {
-        Objects.requireNonNull(referenceDate, "Reference date cannot be null");
-        return searchEquipment(EquipmentPredicates.warrantyExpired(referenceDate));
-    }
-
-    // equipment that needs to be decommissioned(warranty expired)
-    public List<Equipment> getEquipmentRequiringDecommissioning() {
-        return getEquipmentRequiringDecommissioning(LocalDate.now());
-    }
-    public List<Equipment> getEquipmentRequiringDecommissioning(LocalDate referenceDate) {
-        Objects.requireNonNull(referenceDate, "Reference date cannot be null");
-        Predicate<Equipment> filter = EquipmentPredicates.warrantyExpired(referenceDate)
-                .and(EquipmentPredicates.isActiveInService());
-        return searchEquipment(filter);
     }
 
     public List<Equipment> getEquipmentByCategory(String categoryString) {
