@@ -31,7 +31,7 @@ class BookingValidatorTest {
     // --- Hjälpmetoder ---
 
     private Equipment availableEquipment() {
-        return new Equipment(UUID.randomUUID(), "Football", "A regular football", "SPORT", null, null, null);
+        return new Equipment(UUID.randomUUID(), "Football", "A regular football", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
     }
 
     private Equipment bookedEquipment() {
