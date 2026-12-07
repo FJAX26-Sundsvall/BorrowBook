@@ -13,6 +13,7 @@ import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.*;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,8 +58,8 @@ abstract class AbstractBookingServiceTest {
 
     private Equipment createEquipment() {
         return equipmentService.createEquipment(
-                adminUser, "Football", "A regular football", "SPORT", null, null, null
-        );
+                adminUser, "Football", "A regular football", "SPORT", null, null, null,
+                LocalDate.of(1970, 1, 1), 12);
     }
 
     private User createUser(UserRole role) {
