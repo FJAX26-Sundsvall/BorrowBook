@@ -76,15 +76,15 @@ public class EquipmentService {
         return equipment;
     }
 
-    public List<Equipment> getAll() { // TODO: MAYBE PRIVATE AND WAHEVER
-        return repository.findAll();
+    public List<Equipment> getAll() {
+        return List.copyOf(repository.findAll());
     }
 
     public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
         if (manufacturer == null || manufacturer.isBlank()) {
             throw new IllegalArgumentException("Manufacturer cannot be null or blank");
         }
-        return searchEquipment(EquipmentPredicates.manufacturerContains(manufacturer));
+        return List.copyOf(searchEquipment(EquipmentPredicates.manufacturerContains(manufacturer)));
     }
 
     public Equipment getEquipmentById(UUID id) {
@@ -98,7 +98,7 @@ public class EquipmentService {
             throw new IllegalArgumentException("Name cannot be null or blank");
         }
 
-        return searchEquipment(EquipmentPredicates.nameContains(name));
+        return List.copyOf(searchEquipment(EquipmentPredicates.nameContains(name)));
     }
 
     /// Permanently removes a piece of equipment.
@@ -181,65 +181,65 @@ public class EquipmentService {
 
     // equipment with expired warranty
     public List<Equipment> getEquipmentWithExpiredWarranty() {
-        return getEquipmentWithExpiredWarranty(LocalDate.now());
+        return List.copyOf(getEquipmentWithExpiredWarranty(LocalDate.now()));
     }
     public List<Equipment> getEquipmentWithExpiredWarranty(LocalDate referenceDate) {
         Objects.requireNonNull(referenceDate, "Reference date cannot be null");
-        return searchEquipment(EquipmentPredicates.warrantyExpired(referenceDate));
+        return List.copyOf(searchEquipment(EquipmentPredicates.warrantyExpired(referenceDate)));
     }
 
     // equipment that needs to be decommissioned(warranty expired)
     public List<Equipment> getEquipmentRequiringDecommissioning() {
-        return getEquipmentRequiringDecommissioning(LocalDate.now());
+        return List.copyOf(getEquipmentRequiringDecommissioning(LocalDate.now()));
     }
     public List<Equipment> getEquipmentRequiringDecommissioning(LocalDate referenceDate) {
         Objects.requireNonNull(referenceDate, "Reference date cannot be null");
         Predicate<Equipment> filter = EquipmentPredicates.warrantyExpired(referenceDate)
                 .and(EquipmentPredicates.isActiveInService());
-        return searchEquipment(filter);
+        return List.copyOf(searchEquipment(filter));
     }
 
     public List<Equipment> getEquipmentByCategory(String categoryString) {
         if (categoryString == null || categoryString.isBlank()) {
             throw new IllegalArgumentException("Category string cannot be null or blank");
         }
-        return searchEquipment(EquipmentPredicates.categoryContains(categoryString));
+        return List.copyOf(searchEquipment(EquipmentPredicates.categoryContains(categoryString)));
     }
 
     public List<Equipment> searchEquipment(Predicate<Equipment> filter) {
         Objects.requireNonNull(filter, "Filter cannot be null");
 
-        return getAll().stream()
+        return List.copyOf(getAll().stream()
                 .filter(filter)
-                .toList();
+                .toList());
     }
 
     public List<Equipment> searchEquipmentWithSeveralFilters(String name, String category) {
-        return searchEquipment(EquipmentPredicates.nameFilter(name)
-                .and(EquipmentPredicates.categoryFilter(category)));
+        return List.copyOf(searchEquipment(EquipmentPredicates.nameFilter(name)
+                .and(EquipmentPredicates.categoryFilter(category))));
     }
 
     private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
         List<Equipment> eq = new ArrayList<>(repository.findAll());
         eq.sort(comparator);
-        return eq;
+        return List.copyOf(eq);
     }
 
     public List<Equipment> getEquipmentSortedByName() {
-        return getSortedEquipment(EquipmentComparators.BY_NAME);
+        return List.copyOf(getSortedEquipment(EquipmentComparators.BY_NAME));
     }
 
     public List<Equipment> getEquipmentSortedByCategory() {
-        return getSortedEquipment(EquipmentComparators.BY_CATEGORY);
+        return List.copyOf(getSortedEquipment(EquipmentComparators.BY_CATEGORY));
     }
 
     public List<Equipment> getEquipmentSortedByCategoryAndName() {
-        return getSortedEquipment(EquipmentComparators.BY_CATEGORY_THEN_NAME);
+        return List.copyOf(getSortedEquipment(EquipmentComparators.BY_CATEGORY_THEN_NAME));
 
     }
 
     public List<Equipment> getEquipmentSortedByManufacturer() {
-        return getSortedEquipment(EquipmentComparators.BY_MANUFACTURER_UNKNOWN_LAST);
+        return List.copyOf(getSortedEquipment(EquipmentComparators.BY_MANUFACTURER_UNKNOWN_LAST));
     }
 
     // PRIVATE HELPERS
