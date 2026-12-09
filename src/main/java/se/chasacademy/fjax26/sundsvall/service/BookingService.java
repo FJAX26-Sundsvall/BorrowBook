@@ -218,10 +218,10 @@ public class BookingService {
                 ZoneId.systemDefault()
         );
 
-        List<Booking> overdueDate = repository.findAllActive().stream()
+        List<Booking> overdueDate = List.copyOf(repository.findAllActive().stream()
                 .filter(booking -> booking.dueDate().isBefore(localNow))
                 .filter(booking -> overdueDateBookings.add(booking.id()))
-                .toList();
+                .toList());
 
         for (Booking booking : overdueDate) {
             bookingEventPublisher.notifyListeners(new BookingEvent(
@@ -238,24 +238,24 @@ public class BookingService {
     }
 
     public List<Booking> getAll() {
-        return repository.findAll().stream().toList();
+        return List.copyOf(repository.findAll().stream().toList());
     }
 
     public List<Booking> getAllActiveBookings() {
-        return repository.findAllActive();
+        return List.copyOf(repository.findAllActive());
     }
 
     public List<Booking> getActiveBookings(UUID userId) {
-        return repository.findActiveByCustomerId(userId).stream()
+        return List.copyOf(repository.findActiveByCustomerId(userId).stream()
                 .sorted(Comparator.comparing(Booking::dueDate))
-                .toList();
+                .toList());
     }
 
     public List<Booking> getCompletedBookings(UUID userId) {
-        return repository.findByCustomerId(userId).stream()
+        return List.copyOf(repository.findByCustomerId(userId).stream()
                 .filter(b -> !b.status().isActive())
                 .sorted(Comparator.comparing(Booking::bookingDate).reversed())
-                .toList();
+                .toList());
     }
 
     public Booking findActiveBookingById(UUID id) {
@@ -267,9 +267,9 @@ public class BookingService {
     }
 
     public List<Booking> getBookingHistory(UUID userId) {
-        return repository.findByCustomerId(userId).stream()
+        return List.copyOf(repository.findByCustomerId(userId).stream()
                 .sorted(Comparator.comparing(Booking::bookingDate).reversed())
-                .toList();
+                .toList());
     }
 
     public String getBookingDescription(UUID bookingId) {
