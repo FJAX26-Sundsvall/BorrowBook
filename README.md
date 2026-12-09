@@ -1,219 +1,148 @@
 # BorrowBook
 
-A Java-based equipment booking and resource management system developed as a group project during the **Fullstack Java program at Chas Academy**.
-
-The project is developed incrementally throughout Course 2, with new functionality introduced as the course progresses.
-
-## Project Overview
-
-BorrowBook allows users to manage equipment, organize resources into categories, create bookings, and track equipment usage.
-
-The project focuses on object-oriented programming, clean code, test-driven development, and maintainable software architecture.
-
-## Technologies
-
-- Java 25
-- Gradle
-- JUnit 5
-- Mockito
-- Git & GitHub
-- IntelliJ IDEA
+BorrowBook is a Java application for managing equipment, users, categories, and equipment bookings. It was developed as a group project in the Fullstack Java program at Chas Academy.
 
 ## Features
 
-### Equipment Management
-- Register and remove equipment
-- Organize equipment into categories
-- Track equipment availability and status
-- Search equipment by name, category, and manufacturer
-- Support category-specific attributes
-- Sort equipment by name, category, and manufacturer
+- Create and manage equipment in dynamic categories.
+- Search and sort equipment by name, category, manufacturer, and availability.
+- Support category-specific equipment attributes.
+- Register users and assign `MEMBER`, `LEADER`, or `ADMIN` roles.
+- Create, extend, cancel, return, and inspect bookings.
+- Validate date ranges and prevent overlapping bookings.
+- Apply role-based active-booking limits.
+- Save user favorite equipment.
+- Publish booking events to registered listeners.
+- Log activities and display equipment statistics.
+- Export equipment usage reports as CSV or TXT.
+- Run with in-memory repositories or JSON-backed repositories.
 
-### User Management
-- Register and manage users
-- Assign user roles: Member, Leader, and Admin
-- Manage favorite equipment
+## Requirements
 
-### Booking System
-- Create, cancel, and return bookings
-- Track active and completed bookings
-- View booking history
-- Apply booking limits based on user roles
+- JDK 25
+- No separate Gradle installation required; use the included Gradle Wrapper
 
-### Booking Events
-- Publish an event when a booking is created, cancelled, returned, or becomes overdue
-- Register any number of listeners as lambdas or method references
-- Notify listeners sequentially, in registration order
-- Keep logging and notification separate from booking business logic
+## Getting Started
 
-### Activity Tracking
-- Record booking-related activities
-- Display activity history for administrators
+### Run with in-memory repositories
 
-### Equipment Statistics
-- Track equipment usage
-- Display statistics based on booking history
+Linux/macOS:
 
-## Development Progress
+```bash
+./gradlew run
+```
 
-### Week 1 – Object-Oriented Design and Foundations
+Windows:
 
-**Focus:** Building the foundation of the application.
+```powershell
+.\gradlew.bat run
+```
 
-Implemented:
-- Equipment, User, and Category models
-- Repository interfaces
-- In-memory repositories
-- Service layer
-- Basic equipment and user management
-- Initial JUnit tests
+In-memory mode uses repositories that keep data only while the application is running.
 
-### Week 2 – Extended Functionality and Business Logic
+### Run with JSON repositories
 
-**Focus:** Expanding the system with booking functionality and business rules.
+Linux/macOS:
 
-Implemented:
-- Booking model and repository
-- BookingService
-- Booking status management
-- User-specific booking limits
-- Booking history
-- User favorites
-- Equipment statistics
-- Activity logging
-- Extended search functionality
-- Additional JUnit and Mockito tests
+```bash
+./gradlew run --args="JSON"
+```
 
-**Remaining verification:**
-- Overlapping booking prevention
-- Booking status transitions
-- Integration between bookings and equipment availability
+Windows:
 
-### Week 3 – Collections, Comparators and Sorting
+```powershell
+.\gradlew.bat run --args="JSON"
+```
 
-**Focus:** Flexible sorting and reusable code.
+JSON mode reads and writes:
 
-Implemented:
-- Equipment sorting by name
-- Equipment sorting by category
-- Combined category and name sorting using `thenComparing()`
-- Manufacturer sorting with `"Unknown"` placed last
-- Reusable sorting helper using `Comparator<Equipment>`
-- JUnit tests for sorting behavior
+- `data/equipment.json`
+- `data/bookings.json`
+- `data/categories.json`
+- `data/users.json`
+- `data/activity_log.json`
 
-**Concepts practiced:**
-- `Comparator.comparing()`
-- `thenComparing()`
-- Method references
-- Lambda expressions
-- Generics
-- Refactoring and DRY
+When the repositories are empty, the application seeds demo equipment, users, categories, and bookings.
 
-**Status:** Implementation completed; final test run and PR pending.
-
-### Week 4 – Events and Listeners
-
-**Focus:** Decoupling booking operations from what happens afterwards.
-
-**A5.1.1 – Booking event model and listener interface**
-- `BookingEvent` record with type, booking, item, customer, item name and an `Instant` timestamp
-- `BookingEventType` enum: `CREATED`, `CANCELED`, `RETURNED`, `OVERDUE`
-- `BookingEventListener` functional interface
-- Injectable `Clock` in `BookingService` for event timestamps and overdue detection
-- `checkOverdueBookings()` reporting each overdue booking once
-- `DateFormatter` utility for printing event timestamps
-- `BookingNotFoundException` and a `PENDING` check in `setBookingStatusBorrowed`
-- JUnit contract tests for the event record, the event types and the listener interface
-
-**A5.1.2 – Booking event publisher and listeners**
-- `BookingEventPublisher` with sequential listener notification
-- Publisher injected into `BookingService` through its constructor
-- Event publishing from `createBooking`, `cancelBooking`, `returnBooking` and `checkOverdueBookings`
-- Console logging listener registered in `Main`
-- JUnit tests for listener registration, ordering, removal and every event type
-
-**Concepts practiced:**
-- Observer pattern
-- Records and compact constructors
-- Functional interfaces and `@FunctionalInterface`
-- Lambda expressions and method references
-- Dependency injection
-- `java.time` with `Instant`, `Clock` and `LocalDateTime`
-- Testing with a controllable `Clock`
-
-## Project Architecture
-
-The application follows a layered structure:
+## Project Structure
 
 ```text
 src/
-├── main/java/
-│   └── se/chasacademy/fjax26/sundsvall/
-│       ├── event/
-│       ├── model/
-│       ├── repository/
-│       ├── service/
-│       └── ...
-└── test/java/
-    └── ...
+├── main/java/se/chasacademy/fjax26/sundsvall/
+│   ├── event/         # Booking events and listeners
+│   ├── exceptions/    # Domain and storage exceptions
+│   ├── model/         # Domain records and enums
+│   ├── presentation/  # Console presentation helpers
+│   ├── repository/    # Repository interfaces and implementations
+│   ├── service/       # Business logic and validation
+│   └── util/          # Shared utilities
+└── test/java/se/chasacademy/fjax26/sundsvall/
 ```
 
-**Model:** Represents domain objects and their state.
+The application uses a layered architecture:
 
-**Event:** Defines booking events, the listener interface, and the publisher that notifies registered listeners.
+- **Models** represent domain objects and their state.
+- **Repositories** store and retrieve data through interfaces.
+- **Services** implement validation and business rules.
+- **Events** decouple booking operations from listeners such as console logging.
+- **Presentation** and utility packages handle reporting and shared formatting.
 
-**Repository:** Handles in-memory data storage and retrieval.
-
-**Service:** Contains business logic, validation, searching, sorting, and booking operations.
-
-**Tests:** Verify expected behavior and business rules.
+See [DESIGNBESLUT.md](DESIGNBESLUT.md) for architectural decisions and trade-offs.
 
 ## Testing
 
-The project uses JUnit 5 and Mockito for automated testing.
+The project uses JUnit 5 and Mockito.
 
-Run all tests using:
+Run the complete test suite:
 
 ```bash
 ./gradlew test
 ```
 
-On Windows:
+Run a clean test build:
+
+```bash
+./gradlew clean test
+```
+
+Windows equivalents:
 
 ```powershell
 .\gradlew.bat test
+.\gradlew.bat clean test
 ```
 
-Testing focuses on:
-- Equipment and user management
-- Repository operations
-- Booking rules
-- Booking events and listeners
-- Search and filtering
-- Favorites
-- Sorting
-- Activity logging
-- Equipment statistics
+Tests cover models, repositories, services, booking validation, events, reports, statistics, and JSON persistence.
+
+## Build
+
+Linux/macOS:
+
+```bash
+./gradlew build
+```
+
+Windows:
+
+```powershell
+.\gradlew.bat build
+```
 
 ## Development Workflow
 
-The team follows a branch-based development workflow.
-
 1. Create a feature branch.
-2. Implement functionality and tests.
+2. Implement the change and focused tests.
 3. Run the test suite.
-4. Commit and push changes.
-5. Open a Pull Request.
-6. Review and merge into `master`.
+4. Commit and push the branch.
+5. Open a pull request.
+6. Review and merge after the CI checks pass.
 
-## Future Development
-
-Upcoming functionality will be documented as new course assignments are introduced.
+GitHub Actions runs the test suite for pushes and pull requests targeting `master`.
 
 ## Project Team
 
-Developed as part of a group project at **Chas Academy – Fullstack Java, Course 2**.
+Developed as a group project at Chas Academy for the Fullstack Java program.
 
 ## License
 
-Educational project. No license specified.
+Educational project. No license has been specified.
