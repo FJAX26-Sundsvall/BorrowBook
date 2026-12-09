@@ -18,7 +18,7 @@ Decisions are added as the project evolves throughout Course 2.
 | D006 | Role-based booking limits | Accepted |
 | D007 | Normalize missing manufacturer and supplier values | Accepted |
 | D008 | Reusable equipment sorting with Comparator | Accepted |
-| D009 | Booking availability and overlapping periods | Under review |
+| D009 | Date-based booking availability and interval overlap validation | Accepted |
 | D010 | Booking events as an immutable record with a functional listener | Accepted |
 | D011 | Booking events through an injected publisher | Accepted |
 | D012 | Equipment recommendations in the statistics service | Accepted |
@@ -68,7 +68,7 @@ Decisions are added as the project evolves throughout Course 2.
 
 **Context:** Equipment can have a limited set of defined operational states.
 
-**Decision:** Use `EquipmentStatus` with the values `AVAILABLE`, `BOOKED`, `MAINTENANCE`, and `RETIRED`.
+**Decision:** Use `EquipmentStatus` with the values `AVAILABLE`, `MAINTENANCE`, `RETIRED`, and `DECOMMISSIONED` (previously included `BOOKED`, which was superseded by date-based availability in D009).
 
 **Rationale:**
 - Provides compile-time type safety.
@@ -149,19 +149,34 @@ private List<Equipment> getSortedEquipment(Comparator<Equipment> comparator) {
 
 **Trade-offs:** Sorting rules are currently exposed through separate service methods.
 
-## D009 – Booking Availability and Overlapping Periods
+## D009 – Date-Based Booking Availability and Interval Overlap Validation
 
-**Status:** Under review
+**Status:** Accepted
 
-**Context:** Multiple bookings may target the same equipment during overlapping periods.
+**Context:** Previously, creating a booking mutated the target equipment's global `EquipmentStatus` to `BOOKED`. This prevented users from booking the same item for separate, non-overlapping future periods (e.g., booking an item for 2030 blocked it from being booked in 2026) and duplicated availability state across `EquipmentRepository` and `BookingRepository`.
 
-**Open questions:**
-- How should overlapping booking periods be detected?
-- Should pending bookings reserve equipment immediately?
-- How should equipment status interact with future bookings?
-- Which booking status transitions should be allowed?
+**Alternatives considered:**
+- Keeping `BOOKED` on `EquipmentStatus` and computing dynamic status inside `EquipmentService`. Rejected because it would require injecting `BookingService` or `BookingRepository` into `EquipmentService`, creating a circular service dependency and breaking strict domain encapsulation (where services only access their own repository).
+- Exclusive boundary checks (`ExistingStart < RequestedEnd && ExistingEnd > RequestedStart`). Rejected in favor of inclusive boundary checks to prevent back-to-back handovers without turnaround buffer.
 
-**Decision:** Not finalized.
+**Decision:** Remove `BOOKED` from `EquipmentStatus` so that `Equipment` only tracks physical/lifecycle states (`AVAILABLE`, `MAINTENANCE`, `RETIRED`, `DECOMMISSIONED`), making `BookingRepository` the single source of truth for booking intervals. Validate availability in `BookingValidator` (for both creation and extension) using inclusive interval overlap checks against active bookings (`PENDING` and `BORROWED`):
+
+```java
+!booking.bookingDate().isAfter(requestedEnd) && !booking.dueDate().isBefore(requestedStart)
+```
+
+Expose date-range filtering via `BookingService.getAvailableEquipment(LocalDateTime bookingDate, LocalDateTime dueDate)` so `EquipmentService` remains decoupled from bookings.
+
+**Rationale:**
+- Allows multiple bookings for the same equipment across non-overlapping date ranges while immediately reserving requested dates upon `PENDING` creation.
+- Canceling (`CANCELED`) or returning (`RETURNED`) a booking automatically releases the dates without mutating equipment lifecycle state (preventing accidental resets of items placed in `MAINTENANCE`).
+- Preserves strict layered boundaries: each service communicates exclusively with its own repository, avoiding circular dependencies.
+
+**Trade-offs:**
+- Edge-to-edge bookings where one booking starts at the exact timestamp another ends are treated as conflicts and rejected.
+- Querying available equipment for a given period requires scanning active bookings in `BookingRepository`.
+
+**Related code:** `model.EquipmentStatus`, `service.BookingValidator`, `service.BookingService`, `service.EquipmentService`, `AbstractBookingServiceTest`.
 
 ## D010 – Booking Events as an Immutable Record with a Functional Listener
 
