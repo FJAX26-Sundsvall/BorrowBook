@@ -22,21 +22,21 @@ public class EquipmentStatisticsService {
 
 
     public Map<UUID, Long> getUsageCountByEquipment() {
-        return getBorrowedOrReturnedBookings().stream()
+        return Map.copyOf(getBorrowedOrReturnedBookings().stream()
                 .flatMap(booking -> booking.itemIds().stream())
                 .collect(Collectors.groupingBy(
                         itemId -> itemId,
                         Collectors.counting()
-                ));
+                )));
     }
 
     public List<Equipment> groupEquipmentByUsage(List<Equipment> eqList) {
         Objects.requireNonNull(eqList, "eqList cannot be null");
         Map<UUID, Long> usageCounts = getUsageCountByEquipment();
 
-        return eqList.stream()
+        return List.copyOf(eqList.stream()
                 .sorted(Comparator.comparingLong((Equipment e) -> usageCountOf(e, usageCounts)).reversed())
-                .toList();
+                .toList());
     }
 
     public Map<String, Long> getItemUsageCountByCategory() {
@@ -81,10 +81,10 @@ public class EquipmentStatisticsService {
 
     public List<Equipment> findItemsWithNoBookings(Map<UUID, Long> counts) {
         Objects.requireNonNull(counts, "counts cannot be null");
-        return equipmentService.getAll().stream()
+        return List.copyOf(equipmentService.getAll().stream()
                 .filter(e -> !counts.containsKey(e.getId()))
                 .sorted(Comparator.comparing(Equipment::getName))
-                .toList();
+                .toList());
     }
 
     public List<Equipment> getUserEquipmentRecommendations(UUID userId, Integer notBorrowedInDays) {
@@ -143,16 +143,16 @@ public class EquipmentStatisticsService {
             userEquipmentRecommendations.addAll(equipmentsNotBorrowedAgainInRange);
         }
 
-        return userEquipmentRecommendations;
+        return List.copyOf(userEquipmentRecommendations);
     }
 
     //-----------------Hjälpmetoder-----------------
     List<Booking> getBorrowedOrReturnedBookings() {
-        return bookingService.getAll()
+        return List.copyOf(bookingService.getAll()
                 .stream()
                 .filter(booking -> booking.status() == BookingStatus.BORROWED
                         || booking.status() == BookingStatus.RETURNED)
-                .toList();
+                .toList());
     }
 
     static boolean overlapsPeriod(Booking booking, LocalDateTime from, LocalDateTime to) {
