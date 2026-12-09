@@ -6,6 +6,7 @@ import se.chasacademy.fjax26.sundsvall.model.*;
 import se.chasacademy.fjax26.sundsvall.repository.EquipmentRepository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -126,11 +127,6 @@ public class EquipmentService {
         return updateStatus(performedBy, id, EquipmentStatus.AVAILABLE);
     }
 
-    /// Marks the specified equipment as booked.
-    public Equipment markAsBooked(User performedBy, UUID id) {
-        return updateStatus(performedBy, id, EquipmentStatus.BOOKED);
-    }
-
     /// Permanently retires the specified equipment from service.
     public Equipment retireEquipment(User performedBy, UUID id) {
         return updateStatus(performedBy, id, EquipmentStatus.RETIRED);
@@ -166,10 +162,6 @@ public class EquipmentService {
 
         if (currentStatus == EquipmentStatus.DECOMMISSIONED && newStatus != EquipmentStatus.DECOMMISSIONED) {
             throw new IllegalStateException("Cannot change status on decommissioned product");
-        }
-
-        if (newStatus == EquipmentStatus.BOOKED && currentStatus != EquipmentStatus.AVAILABLE) {
-            throw new IllegalStateException("Cannot only book equipment with available status");
         }
 
         Equipment updatedEquipment = equipment.withStatus(newStatus);

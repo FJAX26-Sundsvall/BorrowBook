@@ -35,7 +35,7 @@ class JsonEquipmentRepositoryTest {
                 "Yamaha",
                 "Music Store",
                 Map.of("strings", 6, "color", "black"),
-                EquipmentStatus.BOOKED,
+                EquipmentStatus.MAINTENANCE,
                 defaultDate,
                 12
         );
@@ -47,7 +47,7 @@ class JsonEquipmentRepositoryTest {
 
         // Assert
         assertEquals(equipment, reloaded);
-        assertEquals(EquipmentStatus.BOOKED, reloaded.getStatus());
+        assertEquals(EquipmentStatus.MAINTENANCE, reloaded.getStatus());
         assertFalse(reloaded.isAvailable());
     }
 

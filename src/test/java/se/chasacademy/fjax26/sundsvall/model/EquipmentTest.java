@@ -49,7 +49,7 @@ class EquipmentTest {
                 12
         );
 
-        equipment = equipment.withStatus(EquipmentStatus.BOOKED);
+        equipment = equipment.withStatus(EquipmentStatus.MAINTENANCE);
 
         // Act
         String result = equipment.toString();
@@ -72,7 +72,7 @@ class EquipmentTest {
                 LocalDate.of(1970, 1, 1),
                 12
         );
-        equipment = equipment.withStatus(EquipmentStatus.BOOKED);
+        equipment = equipment.withStatus(EquipmentStatus.MAINTENANCE);
         Equipment equipmentShouldBeAvailable = equipment.withStatus(EquipmentStatus.AVAILABLE);
 
         // Act

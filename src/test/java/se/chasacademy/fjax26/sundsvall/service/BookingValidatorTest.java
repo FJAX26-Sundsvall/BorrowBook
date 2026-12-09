@@ -34,10 +34,6 @@ class BookingValidatorTest {
         return new Equipment(UUID.randomUUID(), "Football", "A regular football", "SPORT", null, null, null, LocalDate.of(1970, 1, 1), 12);
     }
 
-    private Equipment bookedEquipment() {
-        return availableEquipment().withStatus(EquipmentStatus.BOOKED);
-    }
-
     private User member() {
         return new User(UUID.randomUUID(), "johndoe", "johndoe@example.com", UserRole.MEMBER);
     }
@@ -88,16 +84,6 @@ class BookingValidatorTest {
             // Act + Assert
             assertThrows(InvalidBookingRequestException.class,
                     () -> validator.validateCreate(equipments, member(), END, START));
-        }
-
-        @Test
-        void shouldThrowForBookedEquipment() {
-            // Arrange
-            List<Equipment> equipments = List.of(bookedEquipment());
-
-            // Act + Assert
-            assertThrows(EquipmentUnavailableException.class,
-                    () -> validator.validateCreate(equipments, member(), START, END));
         }
 
         @Test

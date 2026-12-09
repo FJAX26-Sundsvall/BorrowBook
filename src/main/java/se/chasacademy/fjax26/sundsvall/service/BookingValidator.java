@@ -9,6 +9,7 @@ import se.chasacademy.fjax26.sundsvall.repository.BookingRepository;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class BookingValidator {
 
@@ -29,7 +30,16 @@ public class BookingValidator {
         if (equipments.isEmpty()) {
             throw new InvalidBookingRequestException("Booking must include at least one equipment");
         }
+
         equipments.forEach(equipment -> rules.forEach(rule -> rule.ruleCheck(equipment, user)));
+
+        Set<UUID> requestedEquipmentIds = equipments.stream()
+                .map(Equipment::id)
+                .collect(Collectors.toSet());
+
+        if (hasOverlappingActiveBooking(requestedEquipmentIds, bookingDate, dueDate, null)) {
+            throw new BookingConflictException("One or more selected equipment are already booked during requested period");
+        }
     }
 
     public void validateExtend(Booking booking, LocalDateTime extendedDueDate) {
@@ -42,7 +52,7 @@ public class BookingValidator {
             throw new InvalidBookingRequestException("Extended due date is not after current due date");
         }
 
-        if (overlapsOtherActiveBooking(booking, oldDueDate, extendedDueDate)) {
+        if (hasOverlappingActiveBooking(new HashSet<>(booking.itemIds()), booking.bookingDate(), extendedDueDate, booking.id())) {
             throw new BookingConflictException("Extended due date overlaps with an existing booking");
         }
     }
@@ -72,12 +82,11 @@ public class BookingValidator {
         }
     }
 
-    private boolean overlapsOtherActiveBooking(Booking booking, LocalDateTime from, LocalDateTime to) {
-        Set<UUID> itemIds = new HashSet<>(booking.itemIds());
+    private boolean hasOverlappingActiveBooking(Set<UUID> itemIds, LocalDateTime from, LocalDateTime to, UUID excludeBookingId) {
         return repository.findAllActive().stream()
-                .filter(b -> !b.id().equals(booking.id()))
+                .filter(b -> !b.id().equals(excludeBookingId))
                 .filter(b -> b.itemIds().stream().anyMatch(itemIds::contains))
-                .anyMatch(b -> b.bookingDate().isBefore(to) && b.dueDate().isAfter(from));
+                .anyMatch(b -> !b.bookingDate().isAfter(to) && !b.dueDate().isBefore(from));
     }
 
     private List<BookingRule> createRules() {

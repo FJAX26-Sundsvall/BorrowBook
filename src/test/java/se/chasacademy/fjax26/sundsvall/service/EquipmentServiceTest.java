@@ -294,61 +294,6 @@ public class EquipmentServiceTest {
     }
 
     @Test
-    void markAsBookedShouldChangeEquipmentStatusToBooked() {
-        // Arrange
-        EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
-        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
-        CategoryService categoryService = new CategoryService(categoryRepository, new ActivityService(new InMemoryActivityRepository()));
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-
-        List<AttributeDefinition> defs = List.of(
-                new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
-                new AttributeDefinition("transmission", "Transmission", String.class, false)
-        );
-        categoryService.createCategory(defaultUser, "MOTO", "Motorcycle", UUID.randomUUID(), defs);
-        Equipment yamaha = equipmentService.createEquipment(
-                defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
-                "Yamaha", "",
-                Map.of(),
-                LocalDate.of(1970, 1, 1), 12);
-        assertEquals(EquipmentStatus.AVAILABLE, yamaha.getStatus());
-
-        // Act
-        Equipment updatedEquipment = equipmentService.markAsBooked(defaultUser, yamaha.getId());
-
-        // Assert
-        assertEquals(EquipmentStatus.BOOKED, updatedEquipment.getStatus());
-    }
-
-    @Test
-    void markAsBookedWhenUnderMaintenanceShouldThrow() {
-        // Arrange
-        EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
-        CategoryRepository categoryRepository = new InMemoryCategoryRepository();
-        CategoryService categoryService = new CategoryService(categoryRepository, new ActivityService(new InMemoryActivityRepository()));
-        EquipmentService equipmentService = new EquipmentService(equipmentRepository, categoryService, new ActivityService(new InMemoryActivityRepository()));
-
-        List<AttributeDefinition> defs = List.of(
-                new AttributeDefinition("engine_cc", "Engine(cc)", Integer.class, false),
-                new AttributeDefinition("transmission", "Transmission", String.class, false)
-        );
-        categoryService.createCategory(defaultUser, "MOTO", "Motorcycle", UUID.randomUUID(), defs);
-        Equipment yamaha = equipmentService.createEquipment(
-                defaultUser, "Yamaha YZF-R6", "Yamaha motorcycle", "MOTO",
-                "Yamaha", "",
-                Map.of(),
-                LocalDate.of(1970, 1, 1), 12);
-
-        Equipment equipmentMaintenance = equipmentService.markUnderMaintenance(defaultUser, yamaha.getId());
-        assertEquals(EquipmentStatus.MAINTENANCE, equipmentMaintenance.getStatus());
-
-        // Act & Assert
-        assertThrows(IllegalStateException.class, () ->
-                equipmentService.markAsBooked(defaultUser, yamaha.getId())
-        );
-    }
-
-    @Test
     void retiredEquipmentShouldBeUnableToHaveStatusChanged() {
         // Arrange
         EquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
@@ -372,8 +317,6 @@ public class EquipmentServiceTest {
         // Act & Assert
         assertThrows(IllegalStateException.class, () ->
                 equipmentService.markUnderMaintenance(defaultUser, yamaha.getId()));
-        assertThrows(IllegalStateException.class, () ->
-                equipmentService.markAsBooked(defaultUser, yamaha.getId()));
         assertThrows(IllegalStateException.class, () ->
                 equipmentService.markAsAvailable(defaultUser, yamaha.getId()));
 
@@ -969,8 +912,6 @@ public class EquipmentServiceTest {
         assertEquals(EquipmentStatus.DECOMMISSIONED, decommissioned.getStatus());
         assertThrows(IllegalStateException.class, () ->
                 equipmentService.markAsAvailable(defaultUser, equipment.getId()));
-        assertThrows(IllegalStateException.class, () ->
-                equipmentService.markAsBooked(defaultUser, equipment.getId()));
         assertThrows(IllegalStateException.class, () ->
                 equipmentService.markUnderMaintenance(defaultUser, equipment.getId()));
     }
