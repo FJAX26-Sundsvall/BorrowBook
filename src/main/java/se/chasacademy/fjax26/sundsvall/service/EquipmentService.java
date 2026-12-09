@@ -84,7 +84,7 @@ public class EquipmentService {
         if (manufacturer == null || manufacturer.isBlank()) {
             throw new IllegalArgumentException("Manufacturer cannot be null or blank");
         }
-        return List.copyOf(searchEquipment(EquipmentPredicates.manufacturerContains(manufacturer)));
+        return searchEquipment(EquipmentPredicates.manufacturerContains(manufacturer));
     }
 
     public Equipment getEquipmentById(UUID id) {
@@ -98,7 +98,7 @@ public class EquipmentService {
             throw new IllegalArgumentException("Name cannot be null or blank");
         }
 
-        return List.copyOf(searchEquipment(EquipmentPredicates.nameContains(name)));
+        return searchEquipment(EquipmentPredicates.nameContains(name));
     }
 
     /// Permanently removes a piece of equipment.
