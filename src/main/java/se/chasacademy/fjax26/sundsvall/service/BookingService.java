@@ -218,10 +218,10 @@ public class BookingService {
                 ZoneId.systemDefault()
         );
 
-        List<Booking> overdueDate = List.copyOf(repository.findAllActive().stream()
+        List<Booking> overdueDate = repository.findAllActive().stream()
                 .filter(booking -> booking.dueDate().isBefore(localNow))
                 .filter(booking -> overdueDateBookings.add(booking.id()))
-                .toList());
+                .toList();
 
         for (Booking booking : overdueDate) {
             bookingEventPublisher.notifyListeners(new BookingEvent(
@@ -238,7 +238,7 @@ public class BookingService {
     }
 
     public List<Booking> getAll() {
-        return List.copyOf(repository.findAll().stream().toList());
+        return repository.findAll().stream().toList();
     }
 
     public List<Booking> getAllActiveBookings() {
@@ -246,16 +246,16 @@ public class BookingService {
     }
 
     public List<Booking> getActiveBookings(UUID userId) {
-        return List.copyOf(repository.findActiveByCustomerId(userId).stream()
+        return repository.findActiveByCustomerId(userId).stream()
                 .sorted(Comparator.comparing(Booking::dueDate))
-                .toList());
+                .toList();
     }
 
     public List<Booking> getCompletedBookings(UUID userId) {
-        return List.copyOf(repository.findByCustomerId(userId).stream()
+        return repository.findByCustomerId(userId).stream()
                 .filter(b -> !b.status().isActive())
                 .sorted(Comparator.comparing(Booking::bookingDate).reversed())
-                .toList());
+                .toList();
     }
 
     public Booking findActiveBookingById(UUID id) {
@@ -267,9 +267,9 @@ public class BookingService {
     }
 
     public List<Booking> getBookingHistory(UUID userId) {
-        return List.copyOf(repository.findByCustomerId(userId).stream()
+        return repository.findByCustomerId(userId).stream()
                 .sorted(Comparator.comparing(Booking::bookingDate).reversed())
-                .toList());
+                .toList();
     }
 
     public String getBookingDescription(UUID bookingId) {
