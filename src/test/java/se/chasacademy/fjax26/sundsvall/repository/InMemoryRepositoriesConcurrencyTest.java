@@ -214,7 +214,7 @@ class InMemoryRepositoriesConcurrencyTest {
         assertEquals(TOTAL_OPERATIONS, bookingService.getAll().size());
         assertTrue(bookingService.getAllActiveBookings().isEmpty());
         assertEquals(TOTAL_OPERATIONS, equipmentService.getAll().size());
-        assertEquals(initialCount + TOTAL_OPERATIONS * 6, activityRepository.findAll().size());
+        assertEquals(initialCount + TOTAL_OPERATIONS * 4, activityRepository.findAll().size());
     }
 
     // --- Hjälpmetod för synkroniserad trådstart ---

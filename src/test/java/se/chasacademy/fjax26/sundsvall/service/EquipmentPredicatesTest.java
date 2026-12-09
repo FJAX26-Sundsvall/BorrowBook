@@ -75,12 +75,10 @@ class EquipmentPredicatesTest {
     void isActiveInServiceShouldReturnTrueForActiveStatuses() {
         // Arrange
         Equipment available = football.withStatus(EquipmentStatus.AVAILABLE);
-        Equipment booked = football.withStatus(EquipmentStatus.BOOKED);
         Equipment maintenance = football.withStatus(EquipmentStatus.MAINTENANCE);
 
         // Act & Assert
         assertTrue(EquipmentPredicates.isActiveInService().test(available));
-        assertTrue(EquipmentPredicates.isActiveInService().test(booked));
         assertTrue(EquipmentPredicates.isActiveInService().test(maintenance));
     }
 

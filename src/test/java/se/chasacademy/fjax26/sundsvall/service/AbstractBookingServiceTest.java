@@ -87,7 +87,7 @@ abstract class AbstractBookingServiceTest {
     class CreateBookingTests {
 
         @Test
-        void shouldCreatePendingBookingMarkItemsUnavailableAndPublishEvent() {
+        void shouldCreatePendingBookingKeepItemsAvailableAndPublishEvent() {
             // Arrange
             Equipment item1 = createEquipment();
             Equipment item2 = createEquipment();
@@ -105,8 +105,8 @@ abstract class AbstractBookingServiceTest {
             assertEquals(BookingStatus.PENDING, booking.status());
             assertEquals(List.of(item1.getId(), item2.getId()), booking.itemIds());
             assertEquals(customer.getId(), booking.customerId());
-            assertFalse(equipmentService.getEquipmentById(item1.getId()).isAvailable());
-            assertFalse(equipmentService.getEquipmentById(item2.getId()).isAvailable());
+            assertTrue(equipmentService.getEquipmentById(item1.getId()).isAvailable());
+            assertTrue(equipmentService.getEquipmentById(item2.getId()).isAvailable());
             assertEquals(1, events.size());
             assertEquals(BookingEventType.CREATED, events.getFirst().type());
         }
@@ -150,10 +150,10 @@ abstract class AbstractBookingServiceTest {
         }
 
         @Test
-        void shouldThrowWhenEquipmentIsAlreadyBookedAndNotPublishEvent() {
+        void shouldThrowWhenEquipmentIsUnderMaintenanceAndNotPublishEvent() {
             // Arrange
             Equipment equipment = createEquipment();
-            Equipment updatedEquipment = equipmentService.markAsBooked(adminUser, equipment.getId());
+            Equipment updatedEquipment = equipmentService.markUnderMaintenance(adminUser, equipment.getId());
             User customer = createUser(UserRole.MEMBER);
             List<BookingEvent> events = new ArrayList<>();
             bookingEventPublisher.addListener(events::add);
@@ -174,12 +174,33 @@ abstract class AbstractBookingServiceTest {
                 createStandardBooking(member);
             }
             Equipment equipment = createEquipment();
-            Equipment unavailable = equipmentService.markAsBooked(adminUser, equipment.getId());
+            Equipment unavailable = equipmentService.markUnderMaintenance(adminUser, equipment.getId());
 
             // Act & Assert
             assertThrows(EquipmentUnavailableException.class, () ->
                     bookingService.createBooking(adminUser, List.of(unavailable), member, defaultStart(), defaultEnd())
             );
+        }
+
+        @Test
+        void shouldThrowWhenEquipmentHasOverlappingBookingAndNotPublishEvent() {
+            // Arrange
+            Equipment equipment = createEquipment();
+            User customer1 = createUser(UserRole.MEMBER);
+            User customer2 = createUser(UserRole.MEMBER);
+
+            // Creates a first booking, blocking the period
+            bookingService.createBooking(adminUser, List.of(equipment), customer1, defaultStart(), defaultEnd());
+
+            List<BookingEvent> events = new ArrayList<>();
+            bookingEventPublisher.addListener(events::add);
+
+            // Act & Assert
+            assertThrows(BookingConflictException.class, () ->
+                    bookingService.createBooking(adminUser, List.of(equipment), customer2, defaultStart(), defaultEnd())
+            );
+            assertEquals(1, bookingService.getAll().size());
+            assertTrue(events.isEmpty());
         }
 
         @Test
@@ -207,6 +228,71 @@ abstract class AbstractBookingServiceTest {
                     bookingService.createBooking(adminUser, null, customer, defaultStart(), defaultEnd()));
             assertThrows(NullPointerException.class, () ->
                     bookingService.createBooking(adminUser, items, null, defaultStart(), defaultEnd()));
+        }
+
+        @Test
+        void shouldAllowBookingSameEquipmentOnSeparateNonOverlappingDates() {
+            // Arrange
+            Equipment equipment = createEquipment();
+            User customer1 = createUser(UserRole.MEMBER);
+            User customer2 = createUser(UserRole.MEMBER);
+
+            LocalDateTime start2030 = LocalDateTime.of(2030, 5, 1, 10, 0);
+            LocalDateTime end2030 = LocalDateTime.of(2030, 5, 5, 10, 0);
+            LocalDateTime start2026 = LocalDateTime.of(2026, 5, 1, 10, 0);
+            LocalDateTime end2026 = LocalDateTime.of(2026, 5, 5, 10, 0);
+
+            // Act
+            Booking futureBooking = bookingService.createBooking(adminUser, List.of(equipment), customer1, start2030, end2030);
+            Booking nowIshBooking = bookingService.createBooking(adminUser, List.of(equipment), customer2, start2026, end2026);
+
+            // Assert
+            assertNotNull(futureBooking.id());
+            assertNotNull(nowIshBooking.id());
+            assertEquals(2, bookingService.getAll().size());
+        }
+
+        @Test
+        void shouldRejectEdgeToEdgeBookingDates() {
+            // Arrange
+            Equipment equipment = createEquipment();
+            User customer1 = createUser(UserRole.MEMBER);
+            User customer2 = createUser(UserRole.MEMBER);
+
+            LocalDateTime firstStart = LocalDateTime.of(2026, 6, 1, 10, 0);
+            LocalDateTime boundary = LocalDateTime.of(2026, 6, 1, 14, 0);
+            LocalDateTime secondEnd = LocalDateTime.of(2026, 6, 1, 18, 0);
+
+            bookingService.createBooking(adminUser, List.of(equipment), customer1, firstStart, boundary);
+
+            // Act & Assert (secondStart == firstEnd)
+            assertThrows(BookingConflictException.class, () ->
+                    bookingService.createBooking(adminUser, List.of(equipment), customer2, boundary, secondEnd)
+            );
+            assertEquals(1, bookingService.getAll().size());
+        }
+
+        @Test
+        void shouldAllowBookingDatesAfterPreviousBookingIsCanceledOrReturned() {
+            // Arrange
+            Equipment equipment = createEquipment();
+            User customer1 = createUser(UserRole.MEMBER);
+            User customer2 = createUser(UserRole.MEMBER);
+            User customer3 = createUser(UserRole.MEMBER);
+
+            Booking first = bookingService.createBooking(adminUser, List.of(equipment), customer1, defaultStart(), defaultEnd());
+            bookingService.cancelBooking(adminUser, first.id());
+
+            // Act 1: Boka om samma datum efter avbokning
+            Booking second = bookingService.createBooking(adminUser, List.of(equipment), customer2, defaultStart(), defaultEnd());
+            bookingService.returnBooking(adminUser, second.id());
+
+            // Act 2: Boka om samma datum efter återlämning
+            Booking third = bookingService.createBooking(adminUser, List.of(equipment), customer3, defaultStart(), defaultEnd());
+
+            // Assert
+            assertEquals(BookingStatus.PENDING, third.status());
+            assertEquals(3, bookingService.getAll().size());
         }
     }
 
@@ -720,6 +806,153 @@ abstract class AbstractBookingServiceTest {
             assertThrows(NullPointerException.class, () ->
                     bookingService.extendBooking(member, booking.id(), null)
             );
+        }
+
+        @Test
+        void shouldThrowBookingConflictExceptionWhenExtensionTouchesNextBookingEdgeToEdge() {
+            // Arrange
+            User member = createUser(UserRole.MEMBER);
+            User otherMember = createUser(UserRole.MEMBER);
+            Equipment sharedItem = createEquipment();
+
+            Booking booking = bookingService.createBooking(
+                    adminUser, List.of(sharedItem), member, defaultStart(), defaultEnd()
+            );
+            bookingService.setBookingStatusBorrowed(adminUser, booking, member);
+
+            LocalDateTime exactBoundary = defaultEnd().plusDays(2);
+            Booking nextBooking = new Booking(
+                    UUID.randomUUID(),
+                    List.of(sharedItem.getId()),
+                    otherMember.getId(),
+                    exactBoundary,
+                    exactBoundary.plusDays(3),
+                    BookingStatus.PENDING
+            );
+            bookingRepository.save(nextBooking);
+
+            // Act & Assert
+            assertThrows(BookingConflictException.class, () ->
+                    bookingService.extendBooking(member, booking.id(), exactBoundary)
+            );
+            assertEquals(defaultEnd(), bookingRepository.findById(booking.id()).orElseThrow().dueDate());
+        }
+    }
+
+    // =========================================================================
+    // 6. TILLGÄNGLIG UTRUSTNING PER DATUM (getAvailableEquipment)
+    // =========================================================================
+    @Nested
+    class AvailableEquipmentTests {
+
+        @Test
+        void shouldExcludeItemsWithOverlappingActiveBookings() {
+            // Arrange
+            Equipment bookedItem = createEquipment();
+            Equipment freeItem1 = createEquipment();
+            Equipment freeItem2 = createEquipment();
+            User customer = createUser(UserRole.MEMBER);
+
+            LocalDateTime bookedStart = LocalDateTime.of(2026, 5, 10, 10, 0);
+            LocalDateTime bookedEnd = LocalDateTime.of(2026, 5, 15, 10, 0);
+            bookingService.createBooking(adminUser, List.of(bookedItem), customer, bookedStart, bookedEnd);
+
+            // Act
+            List<Equipment> available = bookingService.getAvailableEquipment(
+                    LocalDateTime.of(2026, 5, 12, 10, 0),
+                    LocalDateTime.of(2026, 5, 14, 10, 0)
+            );
+
+            // Assert
+            assertEquals(2, available.size());
+            assertTrue(available.stream().anyMatch(e -> e.getId().equals(freeItem1.getId())));
+            assertTrue(available.stream().anyMatch(e -> e.getId().equals(freeItem2.getId())));
+            assertFalse(available.stream().anyMatch(e -> e.getId().equals(bookedItem.getId())));
+        }
+
+        @Test
+        void shouldIncludeBookedItemsWhenSearchingNonOverlappingDates() {
+            // Arrange
+            Equipment item = createEquipment();
+            User customer = createUser(UserRole.MEMBER);
+
+            bookingService.createBooking(
+                    adminUser,
+                    List.of(item),
+                    customer,
+                    LocalDateTime.of(2026, 5, 10, 10, 0),
+                    LocalDateTime.of(2026, 5, 15, 10, 0)
+            );
+
+            // Act
+            List<Equipment> available = bookingService.getAvailableEquipment(
+                    LocalDateTime.of(2026, 5, 20, 10, 0),
+                    LocalDateTime.of(2026, 5, 25, 10, 0)
+            );
+
+            // Assert
+            assertEquals(1, available.size());
+            assertEquals(item.getId(), available.getFirst().getId());
+        }
+
+        @Test
+        void shouldExcludeItemsOnEdgeToEdgeBoundaries() {
+            // Arrange
+            Equipment item = createEquipment();
+            User customer = createUser(UserRole.MEMBER);
+
+            LocalDateTime bookedStart = LocalDateTime.of(2026, 5, 10, 10, 0);
+            LocalDateTime boundary = LocalDateTime.of(2026, 5, 15, 10, 0);
+            bookingService.createBooking(adminUser, List.of(item), customer, bookedStart, boundary);
+
+            // Act (sökningen startar exakt när bokningen slutar)
+            List<Equipment> available = bookingService.getAvailableEquipment(
+                    boundary,
+                    LocalDateTime.of(2026, 5, 18, 10, 0)
+            );
+
+            // Assert
+            assertTrue(available.isEmpty());
+        }
+
+        @Test
+        void shouldExcludeItemsNotInAvailableStatusRegardlessOfDates() {
+            // Arrange
+            Equipment availableItem = createEquipment();
+            Equipment maintenanceItem = createEquipment();
+            Equipment retiredItem = createEquipment();
+            Equipment decommissionedItem = createEquipment();
+
+            equipmentService.markUnderMaintenance(adminUser, maintenanceItem.getId());
+            equipmentService.retireEquipment(adminUser, retiredItem.getId());
+            equipmentService.decommissionEquipment(adminUser, decommissionedItem.getId());
+
+            // Act
+            List<Equipment> available = bookingService.getAvailableEquipment(defaultStart(), defaultEnd());
+
+            // Assert
+            assertEquals(1, available.size());
+            assertEquals(availableItem.getId(), available.getFirst().getId());
+        }
+
+        @Test
+        void shouldIncludeItemsAgainAfterBookingIsCanceledOrReturned() {
+            // Arrange
+            Equipment item1 = createEquipment();
+            Equipment item2 = createEquipment();
+            User customer = createUser(UserRole.MEMBER);
+
+            Booking b1 = bookingService.createBooking(adminUser, List.of(item1), customer, defaultStart(), defaultEnd());
+            Booking b2 = bookingService.createBooking(adminUser, List.of(item2), customer, defaultStart(), defaultEnd());
+
+            // Act
+            bookingService.cancelBooking(adminUser, b1.id());
+            bookingService.returnBooking(adminUser, b2.id());
+
+            List<Equipment> available = bookingService.getAvailableEquipment(defaultStart(), defaultEnd());
+
+            // Assert
+            assertEquals(2, available.size());
         }
     }
 }

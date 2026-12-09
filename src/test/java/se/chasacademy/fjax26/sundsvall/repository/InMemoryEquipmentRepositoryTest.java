@@ -87,7 +87,7 @@ public class InMemoryEquipmentRepositoryTest {
         repository.save(football);
         repository.save(guitar);
 
-        guitar = equipmentService.markAsBooked(defaultUser, guitar.getId());
+        guitar = equipmentService.markUnderMaintenance(defaultUser, guitar.getId());
 
         // Act
         List<Equipment> allEquipment = repository.findAll();
@@ -101,7 +101,7 @@ public class InMemoryEquipmentRepositoryTest {
         assertTrue(guitar.toString().contains("Category: MUSIC_INSTRUMENTS"));
 
         assertTrue(football.toString().contains("Status: Available"));
-        assertTrue(guitar.toString().contains("Status: Booked"));
+        assertTrue(guitar.toString().contains("Status: Maintenance"));
     }
 
 }

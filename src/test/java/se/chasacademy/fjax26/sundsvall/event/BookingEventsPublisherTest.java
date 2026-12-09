@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import se.chasacademy.fjax26.sundsvall.exceptions.BookingConflictException;
 import se.chasacademy.fjax26.sundsvall.exceptions.BookingLimitExceededException;
 import se.chasacademy.fjax26.sundsvall.exceptions.EquipmentUnavailableException;
 import se.chasacademy.fjax26.sundsvall.model.Booking;
@@ -365,23 +366,6 @@ class BookingEventsPublisherTest {
         }
 
         @Test
-        void theItemIsAlreadyBookedWhenTheListenerHearsOfIt() {
-            // Arrange
-            Equipment football = createEquipment("Football");
-            List<Boolean> availableWhenHeard = new ArrayList<>();
-            bookingEventPublisher.addListener(event -> event.itemIds().forEach(itemId ->
-                            availableWhenHeard.add(
-                                    equipmentService.getEquipmentById(itemId).isAvailable()
-                            )));
-
-            // Act
-            createBooking(football, createUser(UserRole.MEMBER));
-
-            // Assert
-            assertEquals(List.of(false), availableWhenHeard);
-        }
-
-        @Test
         void theBookingIsAlreadySavedWhenTheListenerHearsOfIt() {
             // Arrange
             List<Boolean> savedWhenHeard = new ArrayList<>();
@@ -407,7 +391,7 @@ class BookingEventsPublisherTest {
             Executable act = () -> createBooking(football, other);
 
             // Assert
-            assertThrows(EquipmentUnavailableException.class, act);
+            assertThrows(BookingConflictException.class, act);
             assertTrue(receivedEvents.isEmpty());
         }
 
@@ -1049,7 +1033,7 @@ class BookingEventsPublisherTest {
 
             // Assert
             assertEquals(BookingStatus.PENDING, statusOf(booking));
-            assertFalse(equipmentService.getEquipmentById(football.getId()).isAvailable());
+            assertTrue(equipmentService.getEquipmentById(football.getId()).isAvailable());
         }
 
         @Test

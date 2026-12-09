@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class BookingService {
 
@@ -72,8 +73,6 @@ public class BookingService {
         );
 
         Booking savedBooking = repository.save(booking);
-
-        savedBooking.itemIds().forEach(e -> equipmentService.markAsBooked(performedBy, e));
 
         activityService.logActivity(
                 performedBy.getId(),
@@ -175,8 +174,6 @@ public class BookingService {
     private Booking saveBookingWithNewStatus(User performedBy, Booking booking, BookingStatus status) {
         Booking updatedBooking = booking.withStatus(status);
         Booking savedBooking = repository.save(updatedBooking);
-
-        savedBooking.itemIds().forEach(e -> equipmentService.markAsAvailable(performedBy, e));
 
         BookingEventType eventType;
         ActivityType activityType;
@@ -282,6 +279,21 @@ public class BookingService {
                         booking.status()
                 ))
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
+    }
+
+
+    public List<Equipment> getAvailableEquipment(LocalDateTime bookingDate, LocalDateTime dueDate) {
+        List<Booking> activeBookings = getAllActiveBookings();
+
+        Set<UUID> bookedEquipmentIds = activeBookings.stream()
+                .filter(b -> !b.bookingDate().isAfter(dueDate) && !b.dueDate().isBefore(bookingDate))
+                .flatMap(b -> b.itemIds().stream())
+                .collect(Collectors.toSet());
+
+        return equipmentService.getAll().stream()
+                .filter(e -> e.status() == EquipmentStatus.AVAILABLE)
+                .filter(e -> !bookedEquipmentIds.contains(e.id()))
+                .toList();
     }
 
 
