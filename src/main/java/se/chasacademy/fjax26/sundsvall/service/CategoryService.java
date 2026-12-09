@@ -69,10 +69,10 @@ public class CategoryService {
     /// avoiding the need for a dedicated attribute repository.
 
     public List<AttributeDefinition> getExistingAttributeDefinitions() {
-        return categoryRepository.findAll().stream()
+        return List.copyOf(categoryRepository.findAll().stream()
                 .flatMap(category -> category.allowedAttributes().stream())
                 .distinct()
-                .toList();
+                .toList());
     }
 
     // PRIVATE HELPERS
