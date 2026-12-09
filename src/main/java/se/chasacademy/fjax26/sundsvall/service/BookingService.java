@@ -239,7 +239,7 @@ public class BookingService {
     }
 
     public List<Booking> getAllActiveBookings() {
-        return repository.findAllActive();
+        return List.copyOf(repository.findAllActive());
     }
 
     public List<Booking> getActiveBookings(UUID userId) {

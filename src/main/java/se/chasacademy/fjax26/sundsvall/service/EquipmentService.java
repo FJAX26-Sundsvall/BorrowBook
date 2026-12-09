@@ -77,8 +77,8 @@ public class EquipmentService {
         return equipment;
     }
 
-    public List<Equipment> getAll() { // TODO: MAYBE PRIVATE AND WAHEVER
-        return repository.findAll();
+    public List<Equipment> getAll() {
+        return List.copyOf(repository.findAll());
     }
 
     public List<Equipment> getEquipmentByManufacturer(String manufacturer) {
@@ -175,6 +175,7 @@ public class EquipmentService {
     public List<Equipment> getEquipmentWithExpiredWarranty() {
         return getEquipmentWithExpiredWarranty(LocalDate.now());
     }
+
     public List<Equipment> getEquipmentWithExpiredWarranty(LocalDate referenceDate) {
         Objects.requireNonNull(referenceDate, "Reference date cannot be null");
         return searchEquipment(EquipmentPredicates.warrantyExpired(referenceDate));
