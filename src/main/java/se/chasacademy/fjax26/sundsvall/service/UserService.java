@@ -54,10 +54,10 @@ public class UserService {
 
         List<User> users = getAll();
 
-        return List.copyOf(users.stream()
+        return users.stream()
                 .filter(e -> e.getName().toLowerCase(Locale.ROOT)
                         .contains(name.toLowerCase(Locale.ROOT)))
-                .toList());
+                .toList();
     }
 
     /// @param user User to get Favorites for
@@ -65,9 +65,9 @@ public class UserService {
     public List<Equipment> getUserFavorites(User user) {
         checkUserNotNull(user);
         Set<UUID> favorites = user.getEquipmentFavorites();
-        return List.copyOf(equipmentService.getAll().stream()
+        return equipmentService.getAll().stream()
                 .filter(e -> favorites.contains(e.getId()))
-                .toList());
+                .toList();
     }
 
     /// @param uuid UUID of Equipment
