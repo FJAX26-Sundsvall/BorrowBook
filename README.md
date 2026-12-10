@@ -14,7 +14,7 @@ The project focuses on object-oriented programming, clean code, test-driven deve
 
 - Java 25
 - Gradle
-- JUnit 5
+- JUnit 6
 - Mockito
 - Git & GitHub
 - IntelliJ IDEA
@@ -170,7 +170,7 @@ src/
 
 ## Testing
 
-The project uses JUnit 5 and Mockito for automated testing.
+The project uses JUnit 6 and Mockito for automated testing.
 
 Run all tests using:
 
