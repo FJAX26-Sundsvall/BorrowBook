@@ -1,6 +1,8 @@
 plugins {
     id("java")
     id("application")
+    id("org.springframework.boot") version "4.2.0"
+    id("io.spring.dependency-management") version "1.1.7"
 }
 
 group = "se.chasacademy.fjax26.sundsvall"
@@ -21,6 +23,9 @@ val mockitoAgent: Configuration = configurations.create("mockitoAgent")
 
 
 dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
@@ -36,7 +41,7 @@ dependencies {
 }
 
 application {
-    mainClass.set("se.chasacademy.fjax26.sundsvall.Main")
+    mainClass.set("se.chasacademy.fjax26.sundsvall.BorrowBookApplication")
 }
 
 tasks.test {
