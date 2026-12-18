@@ -1,6 +1,7 @@
 package se.chasacademy.fjax26.sundsvall.repository.postgres;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.annotation.Transactional;
 import se.chasacademy.fjax26.sundsvall.model.User;
 import se.chasacademy.fjax26.sundsvall.model.UserRole;
 import se.chasacademy.fjax26.sundsvall.repository.UserRepository;
@@ -36,8 +37,36 @@ public class PostgresUserRepository implements UserRepository {
     }
 
     @Override
+    @Transactional
     public User save(User user) {
-        return null;
+        // 1. Ny användare → INSERT. Finns id:t redan → UPDATE istället (en "upsert")
+        jdbc.sql("""
+            INSERT INTO users (id, name, contact_info, role)
+            VALUES (:id, :name, :contactInfo, :role)
+            ON CONFLICT (id) DO UPDATE
+            SET name         = EXCLUDED.name,
+                contact_info = EXCLUDED.contact_info,
+                role         = EXCLUDED.role
+            """)
+                .param("id", user.id())
+                .param("name", user.name())
+                .param("contactInfo", user.contactInfo())
+                .param("role", user.role().name())      // "MEMBER", inte "Member"
+                .update();
+
+        // 2. Favoriterna: töm och skriv om, så matchar tabellen exakt det Set som finns i User
+        jdbc.sql("DELETE FROM user_favorites WHERE user_id = :userId")
+                .param("userId", user.id())
+                .update();
+
+        for (UUID equipmentId : user.equipmentFavorites()) {
+            jdbc.sql("INSERT INTO user_favorites (user_id, equipment_id) VALUES (:userId, :equipmentId)")
+                    .param("userId", user.id())
+                    .param("equipmentId", equipmentId)
+                    .update();
+        }
+
+        return user;
     }
 
     @Override
