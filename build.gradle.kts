@@ -25,9 +25,12 @@ val mockitoAgent: Configuration = configurations.create("mockitoAgent")
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-jdbc")
+    implementation("org.springframework.boot:spring-boot-starter-security")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
+    runtimeOnly("org.postgresql:postgresql")
     testRuntimeOnly(libs.junit.platform.launcher)
     testImplementation(libs.mockito.jupiter)
 
