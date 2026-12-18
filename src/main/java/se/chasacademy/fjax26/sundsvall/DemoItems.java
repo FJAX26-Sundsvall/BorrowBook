@@ -57,9 +57,9 @@ public class DemoItems {
                 defaultUser, equipmentService.getEquipmentByName("Mazda").getFirst().getId()
         );
 
-        userService.createUser(defaultUser, "Kalle", "email@example.com, 0701234567", UserRole.MEMBER);
-        userService.createUser(defaultUser, "Mr Admin", "email@example.com, 0701234567", UserRole.ADMIN);
-        userService.createUser(defaultUser, "Mr Leader", "email@example.com, 0701234567", UserRole.LEADER);
+        userService.createUser(defaultUser, "Kalle", "email1@example.com, 0701234567", UserRole.MEMBER);
+        userService.createUser(defaultUser, "Mr Admin", "email2@example.com, 0701234567", UserRole.ADMIN);
+        userService.createUser(defaultUser, "Mr Leader", "email3@example.com, 0701234567", UserRole.LEADER);
         userService.createUser(defaultUser, "Mr Sleepy", "info@www.com", UserRole.MEMBER);
 
         Equipment overDueItem = equipmentService.getEquipmentByName("overDueItem").getFirst();
